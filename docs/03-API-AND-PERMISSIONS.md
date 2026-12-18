@@ -93,3 +93,18 @@ Chi tiết thiết kế và hợp đồng API: [`05-V5-IDENTITY.md`](05-V5-IDENT
 | `POST/PUT deadlines` (+ `legalBasis`, `legalSourceUrl`, `verifySource`) | `deadline:manage` | `STATUTORY` bắt buộc `legalBasis`; danh sách trả `legalBasisMissing`, `sourceVerified` |
 
 Vai trò mẫu mới (nguồn đúng: `SYSTEM_ROLES`): **ACCOUNTANT** (phạm vi ASSIGNED; tạo/sửa việc được giao, tải & xác nhận tài liệu, xử lý yêu cầu khách hàng; không giao việc cho người khác), **DATA_ENTRY** (ASSIGNED; chỉ cập nhật việc/checklist được giao và tải lên; không tải xuống, không dùng công cụ/AI), **INTERNAL_AUDITOR** (ALL; chỉ xem + nhật ký + báo cáo, không sửa dữ liệu nghiệp vụ), **REPORT_VIEWER** (ALL; chỉ dashboard, doanh nghiệp, kỳ, hạn, báo cáo; không thấy công việc/nhật ký).
+
+## V5 – Phase 4–5: AI / OCR
+
+Mặc định tắt cho từng tổ chức (`PUT settings/ai`, quyền `settings:manage`: `enabled`, `monthlyJobLimit` 0–100000, `maxFileMb` 1–100). Chỉ nhà cung cấp nội bộ chạy; `external-ocr` và `external-llm` trả 409 (BLOCKED).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET ai/settings` · `GET ai/usage` · `GET ai/providers` | `ai:use` | cấu hình, hạn mức tháng này, danh sách nhà cung cấp (nội bộ / BLOCKED) |
+| `POST documents/:id/ai-jobs` | `ai:use` + `document:view` | body `{kind: OCR\|INVOICE_EXTRACT, provider?, version?, force?}`; thứ tự kiểm tra: tài liệu thuộc phạm vi → tính năng bật (403) → loại tệp (400) → dung lượng (400) → hạn mức (403) → số tác vụ OCR đang chạy (400) → mã băm tệp (409); trả `reused:true` nếu dùng lại kết quả |
+| `GET ai/jobs` · `GET ai/jobs/:id` | `ai:use` | trong phạm vi tài liệu của người dùng; lọc `status`, `kind`, `documentId`, `reviewStatus`; tự đồng bộ trạng thái từ dịch vụ công cụ |
+| `POST ai/jobs/:id/retry` · `POST ai/jobs/:id/cancel` | `ai:use` | chạy lại tạo lượt mới (`retryOfId`); dừng lượt đang chờ/chạy; lượt đang chạy mà chạy lại → 409 |
+| `POST ai/results/:id/review` | `ai:use` + `document:confirm` | `{action: approve\|edit\|reject, data?, note?}`; chỉ khi `PENDING` (lần hai → 409); từ chối cần lý do; duyệt kết quả suy đoán từ văn bản cần ghi chú đối chiếu; sửa được kiểm tra định dạng |
+| `GET documents/:id/ocr-text` | `ai:use` + `document:view` | văn bản trích xuất mới nhất, từng trang, độ tin cậy, mã băm văn bản |
+
+Ghi nhật ký kiểm toán: `ai.job_create`, `ai.job_cancel`, `ai.review_approve|edit|reject`. Quyền `ai:use` có nhãn cũ "Dùng trợ lý AI" và dùng chung cho trợ lý theo quy tắc và trích xuất AI/OCR.

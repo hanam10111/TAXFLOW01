@@ -49,6 +49,7 @@ erDiagram
 | Doanh nghiệp | `Company`, `CompanyBranch` (V5 Phase 3: chi nhánh/đơn vị phụ thuộc), `CompanyMember`, `Tag`, `CompanyTag`, `TaxPeriod`, `Deadline` |
 | Công việc | `Workflow`, `WorkflowStep`, `TaskType`, `TaskTypeRequiredDoc`, `TaskTemplate`, `TaskTemplateCompany`, `Task`, `TaskRequiredDocument`, `TaskEvent`, `TaskTag`, `TaskChecklist`, `ChecklistItem`, `ChecklistTemplate(+Item)` |
 | Tài liệu | `DocumentCategory`, `Document`, `DocumentVersion` |
+| AI / OCR (V5 Phase 4–5) | `AiJob` (lượt chạy: loại, nhà cung cấp, trạng thái, mã băm đầu vào, số lần thử), `AiResult` (kết quả, độ tin cậy, trường cần kiểm tra, trạng thái xác nhận, dữ liệu cuối), `OcrResult` (văn bản, số trang, độ tin cậy, trang) – đều có `organizationId`, khóa ngoại ghép tới `Document` |
 | Giao tiếp | `Comment`, `CommentMention`, `Notification`, `NotificationRule`, `EmailOutbox`, `ClientRequest` |
 | Hệ thống | `AutomationRule`, `AutomationRun`, `SavedView`, `Setting`, `Counter` (sinh mã `CT-000001`…), `AuditLog`, `Report`, `Backup`, `ImportJob` |
 

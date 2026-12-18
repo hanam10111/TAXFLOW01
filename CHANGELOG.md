@@ -1,5 +1,16 @@
 # CHANGELOG – TaxFlow & TaxAI V2
 
+## V5 – Phase 4–5 (AI/OCR: lượt chạy có kiểm soát, đọc hóa đơn XML, lấy chữ từ PDF/ảnh, người xác nhận kết quả)
+- **CSDL (migration `20261222090000_v5_phase45_ai_ocr`, chỉ thêm bảng, không đụng dữ liệu cũ):** `ai_jobs` (lượt chạy), `ai_results` (kết quả có cấu trúc + trạng thái xác nhận), `ocr_results` (văn bản trích xuất, độ tin cậy từng trang). Có khóa ngoại ghép theo tổ chức; có trong sao lưu/khôi phục.
+- **API (`/api/ai/*`, `documents/:id/ai-jobs`, `documents/:id/ocr-text`):** mặc định **TẮT** cho mỗi tổ chức; admin bật tại trang AI/OCR. Có hạn mức lượt/tháng, giới hạn dung lượng tệp, giới hạn số tác vụ OCR chạy đồng thời, kiểm tra mã băm tệp trong kho trước khi xử lý, dùng lại kết quả của đúng tệp đó (trừ khi chạy lại có chủ ý), chạy lại / dừng / quá hạn chờ tự báo lỗi.
+- **Nhà cung cấp nội bộ (đang chạy thật):** đọc hóa đơn điện tử XML theo cấu trúc TT78 (kiểm tra số học, MST, ngày, tổng); đọc TXT/CSV/Excel; lấy chữ từ PDF/ảnh qua dịch vụ công cụ Python (PDF có lớp chữ lấy thẳng; bản quét/ảnh dùng RapidOCR, không bịa chữ khi không đọc được). PDF/ảnh → trích trường hóa đơn bằng quy tắc: **chỉ là gợi ý (≤ 60%)**, mọi trường đánh dấu "cần đối chiếu".
+- **Nhà cung cấp bên ngoài (OCR đám mây, mô hình ngôn ngữ):** **BLOCKED** – chỉ có chỗ cắm, trả 409, không giả lập kết nối.
+- **Người xác nhận kết quả:** duyệt nguyên trạng / sửa rồi duyệt / từ chối (bắt buộc ghi lý do), cần quyền `ai:use` + `document:confirm`; chỉ xử lý một lần; dữ liệu máy đọc được luôn được giữ nguyên bên cạnh bản đã sửa; ghi nhật ký kiểm toán. Hệ thống **không tự ghi sổ** từ kết quả AI.
+- **Giao diện:** trang **Trích xuất AI/OCR** (hạn mức, cấu hình, nhà cung cấp, danh sách lượt chạy có lọc, chi tiết, xem văn bản, duyệt/sửa/từ chối) và tab **AI/OCR** trong chi tiết tài liệu. Sửa tương phản huy hiệu thông báo ở chế độ tối (phát hiện khi kiểm tra).
+- **Python:** chế độ `ocr` mới trong `tools_service` (ocr.py, jobs.py, run_job.py).
+- **Chưa làm (ghi rõ):** nối TaxAI với công việc/kỳ/doanh nghiệp; chuyển dữ liệu khách của TaxAI (SQLite) sang có `organization_id`; kiểm tra chữ ký số XML và đối chiếu cơ quan thuế; kết nối dịch vụ AI/OCR bên ngoài; Postgres RLS; tính phí theo lượt.
+- Test: `ai-v5.spec.ts` (8, gồm một ca chạy dịch vụ Python thật), `tests/test_ocr.py` (4, gồm nhận dạng ảnh thật), `e2e/v5-phase45.js` (14 bước trình duyệt thật + axe, sáng/tối/mobile). Báo cáo: `TAXFLOW-V5-PHASE-4-5-BAO-CAO.md`.
+
 ## V5 – Phase 3 (Chi nhánh, vai trò mẫu, bản sao hồ sơ trước khi xóa, căn cứ pháp lý của mốc hạn)
 - **CSDL (migration `20261221090000_v5_phase3_branches_legal_source`, chỉ thêm cột/bảng, không đụng dữ liệu cũ):** bảng `company_branches`; `deadlines` thêm `legalBasis`, `legalSourceUrl`, `sourceVerifiedAt`, `sourceVerifiedById`.
 - **Chi nhánh / đơn vị phụ thuộc** theo từng doanh nghiệp: mã tự sinh `CN001…`, loại (chi nhánh, VPĐD, địa điểm kinh doanh, kho, nhà máy…), MST đơn vị phụ thuộc 13 số (10 số đầu phải trùng MST doanh nghiệp, không trùng trong tổ chức), đóng/mở lại, xóa mềm, nhật ký; gộp doanh nghiệp trùng MST chuyển cả chi nhánh; có trong sao lưu. Route `GET/POST companies/:id/branches`, `PUT/DELETE companies/:id/branches/:branchId`. Giao diện: tab **Chi nhánh** ở hồ sơ doanh nghiệp.

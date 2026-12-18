@@ -139,6 +139,7 @@ docker compose down        # dừng (dữ liệu vẫn giữ). KHÔNG thêm -v, 
 
 - **Một máy chủ duy nhất**: nếu máy hỏng hoặc đang bảo trì thì cả team không vào được. Vì vậy **sao lưu** ở trên là bắt buộc.
 - **Email chưa hoạt động** cho tới khi bạn điền thông tin SMTP (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`) vào file `/opt/TaxFlow/.env` rồi chạy `bash scripts/chay.sh`. Khi chưa cấu hình, các thông báo email được ghi nhận là "bỏ qua", không giả vờ đã gửi.
+- **AI/OCR** mặc định tắt; admin bật tại menu **Trích xuất AI/OCR**. Đọc hóa đơn XML chạy ngay; lấy chữ từ PDF/ảnh cần dịch vụ công cụ (tools worker) chạy kèm và đã cài RapidOCR (có trong `apps/tools/requirements.txt`). Biến tùy chọn: `AI_QUEUE_TIMEOUT_MIN` (mặc định 10, chờ quá lâu thì báo lỗi), `AI_MAX_ACTIVE_PER_ORG` (mặc định 3 tác vụ OCR chạy cùng lúc), `OCR_MAX_PAGES` (mặc định 100 trang). Kết quả chỉ là gợi ý và luôn do người xác nhận; dịch vụ AI/OCR bên ngoài **chưa kết nối**. TaxAI vẫn chưa cách ly dữ liệu theo tổ chức: chỉ nên triển khai cho **một** tổ chức.
 - Cổng khách hàng (Customer Portal) chưa được xây dựng; trợ lý AI là trợ lý theo quy tắc.
 - Mình chưa đánh giá bảo mật độc lập (pentest). Với dữ liệu thật của khách hàng, nên nhờ chuyên gia kiểm tra trước khi mở rộng.
 - Toàn bộ dữ liệu nằm trên máy chủ bạn thuê: bạn chịu trách nhiệm bảo vệ mật khẩu `root`, giữ máy chủ được cập nhật (`apt-get update && apt-get upgrade`) và quản lý ai có quyền vào.

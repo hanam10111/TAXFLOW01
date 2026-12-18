@@ -21,15 +21,16 @@ const xml = (num, total, mst) => Buffer.from(`<?xml version="1.0" encoding="UTF-
   const before = await (await ctx.request.get(BASE + '/api/ai/usage', { headers: H })).json();
   // 1. Trang AI/OCR + cấu hình
   await p.goto(BASE + '/ai'); await p.waitForSelector('text=Trạng thái & hạn mức'); ok('mở được trang Trích xuất AI/OCR', true);
-  ok('liệt kê nhà cung cấp nội bộ hoạt động và dịch vụ bên ngoài BLOCKED', (await p.locator('text=BLOCKED').count()) >= 2 && (await p.locator('text=Hoạt động').count()) >= 3);
+  await p.waitForSelector('text=BLOCKED'); ok('liệt kê nhà cung cấp nội bộ hoạt động và dịch vụ bên ngoài BLOCKED', (await p.locator('text=BLOCKED').count()) >= 2 && (await p.locator('text=Hoạt động').count()) >= 3);
   await p.getByRole('button', { name: 'Cấu hình' }).click(); await p.getByLabel('Bật AI/OCR cho tổ chức này').check(); await p.getByLabel('Hạn mức lượt mỗi tháng').fill('200'); await scan('ai-cau-hinh');
   await p.getByRole('button', { name: 'Lưu', exact: true }).click(); await p.waitForSelector('text=Đang bật'); ok('bật AI/OCR và lưu hạn mức', /200/.test(await p.locator('text=Tháng này').first().textContent())); await p.waitForTimeout(5500);
   // 2. Tải hóa đơn XML lên (qua API với token của phiên) rồi dùng giao diện để chạy
-  const up = async (name, buf) => { const r = await ctx.request.post(BASE + '/api/documents/upload', { headers: H, multipart: { files: { name, mimeType: 'application/xml', buffer: buf } } }); const j = await r.json(); return j.results?.[0]?.documentId; };
+  const cid = (await (await ctx.request.get(BASE + '/api/companies?pageSize=1', { headers: H })).json()).items?.[0]?.id;
+  const up = async (name, buf) => { const r = await ctx.request.post(BASE + '/api/documents/upload', { headers: H, multipart: { companyId: cid, files: { name, mimeType: 'application/xml', buffer: buf } } }); const j = await r.json(); return j.results?.[0]?.documentId; };
   const good = 'hd-thu-' + stamp + '.xml', bad = 'hd-sai-' + stamp + '.xml';
   const idGood = await up(good, xml('1' + Math.floor(Math.random() * 9000), '1100000', '0312345678')); const idBad = await up(bad, xml('7' + Math.floor(Math.random() * 9000), '9999999', '12345'));
   ok('tải được 2 hóa đơn XML thử', !!idGood && !!idBad);
-  await p.goto(BASE + '/documents?q=' + encodeURIComponent(good)); await p.waitForSelector('text=' + good); await p.getByText(good).first().click();
+  await p.goto(BASE + '/documents'); await p.waitForSelector('text=' + good); await p.getByText(good).first().click();
   await p.getByRole('tab', { name: 'AI/OCR' }).click(); await p.waitForSelector('text=Lượt chạy gần đây'); await scan('tai-lieu-ai');
   await p.getByRole('button', { name: 'Chạy trên phiên bản hiện tại' }).click(); await p.waitForSelector('li:has-text("Hoàn tất")', { timeout: 30000 }); ok('chạy trích xuất XML từ tab tài liệu: hoàn tất', true); await p.waitForTimeout(5500);
   // 3. Xem & duyệt
@@ -37,23 +38,24 @@ const xml = (num, total, mst) => Buffer.from(`<?xml version="1.0" encoding="UTF-
   const dlg = p.getByRole('dialog'); ok('hiện số hóa đơn, MST và tổng tiền đã đọc', /0312345678/.test(await dlg.textContent()) && /1\.100\.000|1,100,000/.test(await dlg.textContent()));
   ok('luôn cảnh báo chưa kiểm chữ ký số / cơ quan thuế', /chữ ký/i.test(await dlg.textContent())); await scan('ai-chi-tiet');
   await dlg.getByRole('button', { name: 'Xem văn bản' }).click(); await p.waitForSelector('textarea[aria-label="Văn bản trích xuất"]'); ok('xem được văn bản gốc', true);
-  await dlg.getByRole('button', { name: 'Duyệt nguyên trạng' }).click(); await p.waitForSelector('text=Đã duyệt'); ok('duyệt nguyên trạng → trạng thái Đã duyệt', true); await p.waitForTimeout(5500);
+  await dlg.getByRole('button', { name: 'Duyệt nguyên trạng' }).click(); await dlg.getByText('Đã duyệt', { exact: true }).waitFor(); ok('duyệt nguyên trạng → trạng thái Đã duyệt', true); await p.waitForTimeout(5500);
   ok('sau khi duyệt không còn nút duyệt lần hai', (await dlg.getByRole('button', { name: 'Duyệt nguyên trạng' }).count()) === 0);
   await dlg.getByRole('button', { name: /Đóng|Close/ }).first().click().catch(() => p.keyboard.press('Escape'));
   // 4. Hóa đơn sai số học: độ tin cậy thấp, sửa rồi duyệt
-  await p.goto(BASE + '/documents?q=' + encodeURIComponent(bad)); await p.waitForSelector('text=' + bad); await p.getByText(bad).first().click(); await p.getByRole('tab', { name: 'AI/OCR' }).click(); await p.getByRole('button', { name: 'Chạy trên phiên bản hiện tại' }).click();
+  await p.goto(BASE + '/documents'); await p.waitForSelector('text=' + bad); await p.getByText(bad).first().click(); await p.getByRole('tab', { name: 'AI/OCR' }).click(); await p.getByRole('button', { name: 'Chạy trên phiên bản hiện tại' }).click();
   await p.waitForSelector('li:has-text("Hoàn tất")', { timeout: 30000 }); await p.waitForTimeout(5500);
   await p.goto(BASE + '/ai'); await p.getByRole('button', { name: 'Xem lượt chạy ' + bad }).click(); await p.waitForSelector('text=Cần kiểm tra');
   ok('hóa đơn sai tổng/MST được đánh dấu cần kiểm tra', /MST|tổng/i.test(await p.getByRole('dialog').textContent()));
   await p.getByRole('dialog').getByRole('button', { name: 'Sửa rồi duyệt' }).click(); await p.getByLabel('MST người bán').fill('0312345678'); await p.getByLabel('Tổng thanh toán').fill('1100000'); await scan('ai-sua');
-  await p.getByRole('button', { name: 'Lưu và duyệt' }).click(); await p.waitForSelector('text=Đã sửa & duyệt'); ok('sửa dữ liệu rồi duyệt → Đã sửa & duyệt', true); await p.waitForTimeout(5500);
+  await p.getByRole('button', { name: 'Lưu và duyệt' }).click(); await p.getByRole('dialog').getByText('Đã sửa & duyệt', { exact: true }).waitFor(); ok('sửa dữ liệu rồi duyệt → Đã sửa & duyệt', true); await p.waitForTimeout(5500);
   await p.keyboard.press('Escape');
   // 5. Lọc & chạy lại
   await p.getByLabel('Lọc xác nhận').selectOption('EDITED'); await p.waitForSelector('text=' + bad.slice(0, 12)); ok('lọc theo mức xác nhận hoạt động', true);
   await scan('ai-danh-sach');
   // dọn: đưa tài liệu thử vào thùng rác, trả cấu hình AI về ban đầu
-  for (const id of [idGood, idBad]) if (id) await ctx.request.delete(BASE + '/api/documents/' + id, { headers: H });
-  await ctx.request.put(BASE + '/api/settings/ai', { headers: H, data: { value: { enabled: before.enabled, allowExternal: false, monthlyJobLimit: before.monthlyJobLimit, maxFileMb: before.maxFileMb } } });
+  const H2 = { Authorization: 'Bearer ' + (await (await ctx.request.post(BASE + '/api/auth/login', { data: { email: ADMIN, password: ADMIN_PW } })).json()).accessToken }; // phiên cũ có thể đã bị thu hồi khi trình duyệt đăng nhập lại
+  for (const id of [idGood, idBad]) { const r = await ctx.request.delete(BASE + '/api/documents/' + id, { headers: H2 }); ok('dọn tài liệu thử (vào thùng rác)', r.ok(), r.ok() ? '' : String(r.status())); }
+  await ctx.request.put(BASE + '/api/settings/ai', { headers: H2, data: { value: { enabled: before.enabled, allowExternal: false, monthlyJobLimit: before.monthlyJobLimit, maxFileMb: before.maxFileMb } } });
   console.log('AXE', JSON.stringify(viol)); const badN = Object.values(viol).flat().length; ok('axe + cuộn ngang: không vi phạm', badN === 0, badN ? JSON.stringify(viol) : '');
   await b.close(); const fail = results.filter((r) => !r[1]).length; console.log(`${results.length - fail}/${results.length} đạt`); process.exit(fail ? 1 : 0);
 })().catch((e) => { console.error('LỖI', e.message); process.exit(2); });
