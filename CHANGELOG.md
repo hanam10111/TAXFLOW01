@@ -1,5 +1,7 @@
 # CHANGELOG – TaxFlow & TaxAI V2
 
+> Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
+
 ## V5 – Phase 4–5 (AI/OCR: lượt chạy có kiểm soát, đọc hóa đơn XML, lấy chữ từ PDF/ảnh, người xác nhận kết quả)
 - **CSDL (migration `20261222090000_v5_phase45_ai_ocr`, chỉ thêm bảng, không đụng dữ liệu cũ):** `ai_jobs` (lượt chạy), `ai_results` (kết quả có cấu trúc + trạng thái xác nhận), `ocr_results` (văn bản trích xuất, độ tin cậy từng trang). Có khóa ngoại ghép theo tổ chức; có trong sao lưu/khôi phục.
 - **API (`/api/ai/*`, `documents/:id/ai-jobs`, `documents/:id/ocr-text`):** mặc định **TẮT** cho mỗi tổ chức; admin bật tại trang AI/OCR. Có hạn mức lượt/tháng, giới hạn dung lượng tệp, giới hạn số tác vụ OCR chạy đồng thời, kiểm tra mã băm tệp trong kho trước khi xử lý, dùng lại kết quả của đúng tệp đó (trừ khi chạy lại có chủ ý), chạy lại / dừng / quá hạn chờ tự báo lỗi.
