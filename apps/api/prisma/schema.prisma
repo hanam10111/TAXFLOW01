@@ -1,0 +1,1494 @@
+// TaxFlow – production schema.
+// Quy ước:
+//  * Mọi bảng nghiệp vụ có organizationId (multi-tenant).
+//  * Quan hệ trọng yếu dùng composite FK (organizationId, id) => DB chặn tham chiếu chéo tổ chức.
+//  * Soft delete bằng deletedAt cho dữ liệu quan trọng; audit_logs bất biến (trigger trong migration SQL).
+//  * Các ràng buộc không biểu diễn được trong Prisma (CHECK, partial unique, trigram index, trigger)
+//    nằm trong migration "…_integrity_and_search".
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── ENUMS ─────────────────────────────
+
+enum UserType {
+  STAFF
+  CLIENT
+}
+
+enum UserStatus {
+  ACTIVE
+  LOCKED
+  INVITED // đã mời qua email, chưa chấp nhận
+}
+
+enum OrgStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum AuthTokenPurpose {
+  EMAIL_VERIFY
+  PASSWORD_RESET
+  INVITE
+}
+
+enum DataScope {
+  ALL
+  TEAM
+  ASSIGNED
+  DEPARTMENT
+}
+
+enum CompanyStatus {
+  ACTIVE
+  SUSPENDED
+  TERMINATED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MemberRole {
+  PRIMARY
+  ASSISTANT
+  REVIEWER
+  APPROVER
+  VIEWER
+}
+
+enum TeamRole {
+  LEAD
+  MEMBER
+}
+
+enum PeriodType {
+  MONTH
+  QUARTER
+  HALF_YEAR
+  YEAR
+  CUSTOM
+}
+
+enum TaskGroup {
+  GTGT
+  TNCN
+  TNDN
+  HDDT
+  BCTC
+  QUYET_TOAN
+  LAO_DONG
+  BHXH
+  KE_TOAN
+  NGAN_HANG
+  CONG_NO
+  KHAC
+}
+
+enum TaskStatus {
+  NOT_STARTED
+  ASSIGNED
+  IN_PROGRESS
+  WAITING_DOCS
+  WAITING_REVIEW
+  WAITING_APPROVAL
+  NEEDS_REVISION
+  COMPLETED
+  LOCKED
+  CANCELLED
+}
+
+enum Priority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum Recurrence {
+  MONTHLY
+  QUARTERLY
+  HALF_YEARLY
+  YEARLY
+  ONCE
+}
+
+enum DeadlineBase {
+  PERIOD_START
+  PERIOD_END
+  FIXED
+}
+
+enum ScopeMode {
+  ALL_ACTIVE
+  SELECTED
+  BY_TAG
+}
+
+enum ChecklistStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  NOT_APPLICABLE
+}
+
+enum DocStatus {
+  CONFIRMED
+  NEEDS_CONFIRMATION
+  REJECTED
+}
+
+enum NotificationCategory {
+  TASK
+  DEADLINE
+  DOCUMENT
+  APPROVAL
+  SYSTEM
+}
+
+enum EmailStatus {
+  PENDING
+  SENT
+  FAILED
+  SKIPPED
+}
+
+enum DeadlineKind {
+  STATUTORY
+  CUSTOM
+}
+
+enum RequestStatus {
+  OPEN
+  IN_PROGRESS
+  WAITING_CLIENT
+  DONE
+  CANCELLED
+}
+
+enum BackupScope {
+  ALL
+  COMPANY
+  COMPANIES
+  RANGE
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+enum ImportStatus {
+  UPLOADED
+  VALIDATED
+  IMPORTED
+  FAILED
+}
+
+enum RunStatus {
+  SUCCESS
+  SKIPPED
+  FAILED
+}
+
+// ─────────────────────────── ORGANIZATION / IAM ───────────────────────────
+
+model Organization {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String
+  slug            String    @unique
+  status          OrgStatus @default(ACTIVE)
+  suspendedAt     DateTime?
+  suspendedReason String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  deletedAt       DateTime?
+
+  authTokens          AuthToken[]
+  users               User[]
+  roles               Role[]
+  teams               Team[]
+  departments         Department[]
+  taxObligations      TaxObligation[]
+  companies           Company[]
+  periods             TaxPeriod[]
+  taskTypes           TaskType[]
+  tasks               Task[]
+  documents           Document[]
+  approvalDelegations ApprovalDelegation[]
+  auditLogs           AuditLog[]
+  toolJobs            ToolJob[]
+  aiJobs              AiJob[]
+  aiResults           AiResult[]
+  ocrResults          OcrResult[]
+  settings            Setting[]
+  categories          DocumentCategory[]
+  workflows           Workflow[]
+
+  @@map("organizations")
+}
+
+model Permission {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  key         String           @unique // vd: task:create
+  module      String
+  action      String
+  description String?
+  roles       RolePermission[]
+
+  @@map("permissions")
+}
+
+model Role {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @db.Uuid
+  key            String // SUPER_ADMIN, ADMIN, CHIEF_ACCOUNTANT, MANAGER, STAFF, REVIEWER hoặc custom
+  name           String
+  description    String?
+  dataScope      DataScope        @default(ASSIGNED)
+  isSystem       Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  organization   Organization     @relation(fields: [organizationId], references: [id])
+  permissions    RolePermission[]
+  users          User[]
+
+  @@unique([organizationId, key])
+  @@unique([organizationId, id])
+  @@map("roles")
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model User {
+  id                 String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String     @db.Uuid
+  email              String // lưu lowercase; duy nhất trong từng tổ chức (một người có thể có tài khoản ở nhiều tổ chức)
+  emailVerifiedAt    DateTime?  @default(now()) // tự đăng ký tổ chức thì đặt null cho tới khi bấm liên kết xác thực
+  passwordHash       String
+  fullName           String
+  phone              String?
+  department         String? // chuỗi cũ, giữ để tương thích; đồng bộ theo departmentId khi có
+  departmentId       String?    @db.Uuid
+  position           String?
+  roleId             String     @db.Uuid
+  userType           UserType   @default(STAFF)
+  clientCompanyId    String?    @db.Uuid // Customer Portal (giai đoạn sau)
+  status             UserStatus @default(ACTIVE)
+  startDate          DateTime?  @db.Date
+  lastLoginAt        DateTime?
+  failedLogins       Int        @default(0)
+  lockedUntil        DateTime?
+  mustChangePassword Boolean    @default(false)
+  passwordChangedAt  DateTime?
+  totpSecret         String? // mã hóa AES-256-GCM, không bao giờ trả ra API
+  totpEnabledAt      DateTime?
+  totpLastStep       Int? // chống dùng lại cùng một mã
+  totpRecovery       Json? // mảng băm SHA-256 của mã khôi phục chưa dùng
+  preferences        Json       @default("{}") @db.JsonB
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+  deletedAt          DateTime?
+
+  organization      Organization @relation(fields: [organizationId], references: [id])
+  role              Role         @relation(fields: [organizationId, roleId], references: [organizationId, id])
+  departmentRef     Department?  @relation("DepartmentMembers", fields: [organizationId, departmentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  departmentsHeaded Department[] @relation("DepartmentHead")
+
+  sessions         Session[]
+  teamMemberships  TeamMember[]
+  companyMembers   CompanyMember[]
+  notifications    Notification[]
+  savedViews       SavedView[]
+  tasksAssigned    Task[]               @relation("TaskAssignee")
+  tasksAssigned_by Task[]               @relation("TaskAssigner")
+  tasksReview      Task[]               @relation("TaskReviewer")
+  tasksApprove     Task[]               @relation("TaskApprover")
+  documents        Document[]
+  delegationsOut   ApprovalDelegation[] @relation("DelegationFrom")
+  delegationsIn    ApprovalDelegation[] @relation("DelegationTo")
+  comments         Comment[]
+  toolJobs         ToolJob[]
+  authTokens       AuthToken[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, email])
+  @@index([email])
+  @@index([organizationId, status])
+  @@index([organizationId, roleId])
+  @@index([organizationId, departmentId])
+  @@map("users")
+}
+
+model Session {
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @db.Uuid
+  familyId  String    @db.Uuid // phát hiện reuse refresh token
+  tokenHash String    @unique
+  userAgent String?
+  ip        String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+// ───────────────────────────── DEPARTMENTS ─────────────────────────────
+
+model Department {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  code           String?
+  name           String
+  description    String?
+  parentId       String?      @db.Uuid
+  headUserId     String?      @db.Uuid
+  sortOrder      Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  parent         Department?  @relation("DepartmentTree", fields: [organizationId, parentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  children       Department[] @relation("DepartmentTree")
+  head           User?        @relation("DepartmentHead", fields: [organizationId, headUserId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  members        User[]       @relation("DepartmentMembers")
+
+  @@unique([organizationId, id])
+  @@index([organizationId, parentId])
+  @@map("departments")
+}
+
+// ───────────────────────────── TEAMS ─────────────────────────────
+
+model Team {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String        @db.Uuid
+  name           String
+  description    String?
+  createdAt      DateTime      @default(now())
+  deletedAt      DateTime?
+  organization   Organization  @relation(fields: [organizationId], references: [id])
+  members        TeamMember[]
+  companies      TeamCompany[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId])
+  @@map("teams")
+}
+
+model TeamMember {
+  teamId         String   @db.Uuid
+  userId         String   @db.Uuid
+  organizationId String   @db.Uuid
+  role           TeamRole @default(MEMBER)
+  team           Team     @relation(fields: [organizationId, teamId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  user           User     @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([teamId, userId])
+  @@index([userId])
+  @@map("team_members")
+}
+
+model TeamCompany {
+  teamId         String  @db.Uuid
+  companyId      String  @db.Uuid
+  organizationId String  @db.Uuid
+  team           Team    @relation(fields: [organizationId, teamId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  company        Company @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([teamId, companyId])
+  @@index([companyId])
+  @@map("team_companies")
+}
+
+// ───────────────────────────── COMPANIES ─────────────────────────────
+
+model Company {
+  id                  String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String        @db.Uuid
+  code                String
+  name                String
+  taxCode             String
+  businessType        String? // TNHH, CP, DNTN, HKD...
+  industry            String?
+  address             String?
+  legalRepresentative String?
+  groupName           String? // phân nhóm khách hàng
+  servicePackage      String?
+  serviceStartDate    DateTime?     @db.Date
+  serviceEndDate      DateTime?     @db.Date
+  status              CompanyStatus @default(ACTIVE)
+  isLocked            Boolean       @default(false)
+  notes               String?
+  riskScore           Int           @default(0)
+  riskLevel           RiskLevel     @default(LOW)
+  healthScore         Int           @default(100)
+  scoresUpdatedAt     DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+  deletedAt           DateTime?
+
+  organization Organization          @relation(fields: [organizationId], references: [id])
+  members      CompanyMember[]
+  teams        TeamCompany[]
+  tags         CompanyTag[]
+  tasks        Task[]
+  documents    Document[]
+  deadlines    Deadline[]
+  requests     ClientRequest[]
+  templates    TaskTemplateCompany[]
+  obligations  TaxObligation[]
+  contacts     CompanyContact[]
+  branches     CompanyBranch[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status])
+  @@index([organizationId, groupName])
+  @@index([organizationId, riskLevel])
+  @@map("companies")
+}
+
+// Người liên hệ của doanh nghiệp (kế toán/giám đốc phía khách hàng…). Xóa mềm.
+model CompanyContact {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  companyId      String    @db.Uuid
+  fullName       String
+  position       String?
+  email          String?
+  phone          String?
+  isPrimary      Boolean   @default(false)
+  notes          String?
+  createdById    String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  company        Company   @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, companyId, deletedAt])
+  @@map("company_contacts")
+}
+
+// Chi nhánh / đơn vị phụ thuộc / địa điểm kinh doanh của doanh nghiệp khách hàng. Xóa mềm; MST đơn vị phụ thuộc dạng 0123456789-001.
+model CompanyBranch {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  companyId      String    @db.Uuid
+  code           String
+  name           String
+  kind           String    @default("BRANCH") // BRANCH | REP_OFFICE | BUSINESS_LOCATION | WAREHOUSE | FACTORY | OTHER
+  taxCode        String?
+  address        String?
+  province       String?
+  managerName    String?
+  phone          String?
+  email          String?
+  status         String    @default("ACTIVE") // ACTIVE | CLOSED
+  openedAt       DateTime? @db.Date
+  closedAt       DateTime? @db.Date
+  notes          String?
+  createdById    String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+  company        Company   @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, companyId, deletedAt])
+  @@index([organizationId, taxCode])
+  @@map("company_branches")
+}
+
+model CompanyMember {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String     @db.Uuid
+  companyId      String     @db.Uuid
+  userId         String     @db.Uuid
+  memberRole     MemberRole @default(PRIMARY)
+  createdAt      DateTime   @default(now())
+  company        Company    @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  user           User       @relation(fields: [organizationId, userId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([companyId, userId, memberRole])
+  @@index([userId])
+  @@index([organizationId, companyId])
+  @@map("company_members")
+}
+
+// ───────────────────────────── TAX PERIODS ─────────────────────────────
+
+model TaxPeriod {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  type           PeriodType
+  year           Int
+  index          Int // tháng 1-12 | quý 1-4 | nửa năm 1-2 | năm 1 | custom: số thứ tự
+  label          String
+  startDate      DateTime     @db.Date
+  endDate        DateTime     @db.Date
+  isClosed       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  deletedAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  tasks          Task[]
+  documents      Document[]
+  deadlines      Deadline[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, type, year, index])
+  @@index([organizationId, startDate, endDate])
+  @@map("tax_periods")
+}
+
+// ───────────────────────────── WORKFLOW ─────────────────────────────
+
+model Workflow {
+  id               String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String         @db.Uuid
+  name             String
+  description      String?
+  isDefault        Boolean        @default(false)
+  requireReview    Boolean        @default(true)
+  requireApproval  Boolean        @default(false)
+  requireDocuments Boolean        @default(true)
+  requireChecklist Boolean        @default(false)
+  separateDuties   Boolean        @default(false) // nguyên tắc 4 mắt: người thực hiện không được tự kiểm tra / phê duyệt việc của mình
+  slaHours         Int? // hạn xử lý mỗi bước chờ kiểm tra / chờ duyệt (giờ); null = không đặt
+  createdAt        DateTime       @default(now())
+  deletedAt        DateTime?
+  organization     Organization   @relation(fields: [organizationId], references: [id])
+  steps            WorkflowStep[]
+  taskTypes        TaskType[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId])
+  @@map("workflows")
+}
+
+// Ủy quyền kiểm tra / phê duyệt trong một khoảng ngày (người được ủy quyền hành động thay người được giao).
+model ApprovalDelegation {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  fromUserId     String    @db.Uuid
+  toUserId       String    @db.Uuid
+  scope          String // REVIEW | APPROVE | BOTH
+  startDate      DateTime  @db.Date
+  endDate        DateTime  @db.Date
+  reason         String?
+  createdById    String    @db.Uuid
+  revokedAt      DateTime?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  from         User         @relation("DelegationFrom", fields: [organizationId, fromUserId], references: [organizationId, id])
+  to           User         @relation("DelegationTo", fields: [organizationId, toUserId], references: [organizationId, id])
+
+  @@index([organizationId, toUserId, startDate, endDate])
+  @@index([organizationId, fromUserId])
+  @@map("approval_delegations")
+}
+
+// Một cạnh trong đồ thị trạng thái: from → to, ai được phép, điều kiện.
+model WorkflowStep {
+  id          String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  workflowId  String     @db.Uuid
+  fromStatus  TaskStatus
+  toStatus    TaskStatus
+  actors      String[] // ASSIGNEE | REVIEWER | APPROVER | ASSIGNER | MANAGER | ADMIN
+  conditions  String[] // REQUIRES_REVIEW | NO_REVIEW | REQUIRES_APPROVAL | NO_APPROVAL
+  requireNote Boolean    @default(false)
+  sortOrder   Int        @default(0)
+  workflow    Workflow   @relation(fields: [workflowId], references: [id], onDelete: Cascade)
+
+  @@unique([workflowId, fromStatus, toStatus])
+  @@map("workflow_steps")
+}
+
+// ───────────────────────────── TASK TYPES / TEMPLATES ─────────────────────────────
+
+model TaskType {
+  id                 String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String                @db.Uuid
+  code               String
+  name               String
+  group              TaskGroup             @default(KHAC)
+  color              String?
+  workflowId         String?               @db.Uuid
+  isActive           Boolean               @default(true)
+  sortOrder          Int                   @default(0)
+  createdAt          DateTime              @default(now())
+  deletedAt          DateTime?
+  organization       Organization          @relation(fields: [organizationId], references: [id])
+  workflow           Workflow?             @relation(fields: [organizationId, workflowId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  requiredDocs       TaskTypeRequiredDoc[]
+  tasks              Task[]
+  templates          TaskTemplate[]
+  checklistTemplates ChecklistTemplate[]
+  deadlines          Deadline[]
+  obligations        TaxObligation[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@map("task_types")
+}
+
+model TaskTypeRequiredDoc {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskTypeId  String           @db.Uuid
+  categoryId  String           @db.Uuid
+  label       String
+  isMandatory Boolean          @default(true)
+  taskType    TaskType         @relation(fields: [taskTypeId], references: [id], onDelete: Cascade)
+  category    DocumentCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([taskTypeId, categoryId])
+  @@map("task_type_required_docs")
+}
+
+model ChecklistTemplate {
+  id             String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String                  @db.Uuid
+  name           String
+  taskTypeId     String?                 @db.Uuid
+  createdAt      DateTime                @default(now())
+  deletedAt      DateTime?
+  taskType       TaskType?               @relation(fields: [taskTypeId], references: [id])
+  items          ChecklistTemplateItem[]
+  taskTemplates  TaskTemplate[]
+
+  @@index([organizationId])
+  @@map("checklist_templates")
+}
+
+model ChecklistTemplateItem {
+  id         String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  templateId String            @db.Uuid
+  title      String
+  sortOrder  Int               @default(0)
+  template   ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@map("checklist_template_items")
+}
+
+model TaskTemplate {
+  id                  String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String                @db.Uuid
+  name                String
+  titlePattern        String                @default("{{taskType}} – {{period}} – {{company}}")
+  taskTypeId          String                @db.Uuid
+  checklistTemplateId String?               @db.Uuid
+  recurrence          Recurrence            @default(MONTHLY)
+  generateBase        DeadlineBase          @default(PERIOD_END)
+  generateOffsetDays  Int                   @default(1)
+  deadlineBase        DeadlineBase          @default(PERIOD_END)
+  deadlineOffsetDays  Int                   @default(20)
+  fixedMonth          Int?
+  fixedDay            Int?
+  fixedYearOffset     Int                   @default(0)
+  priority            Priority              @default(NORMAL)
+  assigneeStrategy    String                @default("COMPANY_PRIMARY") // COMPANY_PRIMARY | COMPANY_ASSISTANT | USER | NONE
+  reviewerStrategy    String                @default("COMPANY_REVIEWER") // COMPANY_REVIEWER | USER | NONE
+  approverStrategy    String                @default("COMPANY_APPROVER")
+  defaultAssigneeId   String?               @db.Uuid
+  defaultReviewerId   String?               @db.Uuid
+  defaultApproverId   String?               @db.Uuid
+  scopeMode           ScopeMode             @default(ALL_ACTIVE)
+  tagIds              String[]
+  isActive            Boolean               @default(true)
+  lastGeneratedAt     DateTime?
+  createdAt           DateTime              @default(now())
+  deletedAt           DateTime?
+  taskType            TaskType              @relation(fields: [organizationId, taskTypeId], references: [organizationId, id])
+  checklistTemplate   ChecklistTemplate?    @relation(fields: [checklistTemplateId], references: [id])
+  companies           TaskTemplateCompany[]
+  tasks               Task[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, isActive])
+  @@map("task_templates")
+}
+
+model TaskTemplateCompany {
+  templateId     String       @db.Uuid
+  companyId      String       @db.Uuid
+  organizationId String       @db.Uuid
+  template       TaskTemplate @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  company        Company      @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([templateId, companyId])
+  @@map("task_template_companies")
+}
+
+// ───────────────────────────── TASKS ─────────────────────────────
+
+model Task {
+  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String     @db.Uuid
+  code           String
+  title          String
+  description    String?
+  companyId      String     @db.Uuid
+  periodId       String     @db.Uuid
+  taskTypeId     String     @db.Uuid
+  templateId     String?    @db.Uuid
+  obligationId   String?    @db.Uuid
+  workflowId     String?    @db.Uuid
+  assignerId     String?    @db.Uuid
+  assigneeId     String?    @db.Uuid
+  reviewerId     String?    @db.Uuid
+  approverId     String?    @db.Uuid
+  assignedDate   DateTime   @default(now()) @db.Date
+  deadline       DateTime   @db.Date
+  priority       Priority   @default(NORMAL)
+  status         TaskStatus @default(NOT_STARTED)
+  progress       Int        @default(0)
+  completedAt    DateTime?
+  lockedAt       DateTime?
+  version        Int        @default(1)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization   @relation(fields: [organizationId], references: [id])
+  company      Company        @relation(fields: [organizationId, companyId], references: [organizationId, id])
+  period       TaxPeriod      @relation(fields: [organizationId, periodId], references: [organizationId, id])
+  taskType     TaskType       @relation(fields: [organizationId, taskTypeId], references: [organizationId, id])
+  template     TaskTemplate?  @relation(fields: [organizationId, templateId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  obligation   TaxObligation? @relation(fields: [organizationId, obligationId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  assigner     User?          @relation("TaskAssigner", fields: [organizationId, assignerId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  assignee     User?          @relation("TaskAssignee", fields: [organizationId, assigneeId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  reviewer     User?          @relation("TaskReviewer", fields: [organizationId, reviewerId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  approver     User?          @relation("TaskApprover", fields: [organizationId, approverId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  checklists   TaskChecklist[]
+  requiredDocs TaskRequiredDocument[]
+  documents    Document[]
+  comments     Comment[]
+  events       TaskEvent[]
+  tags         TaskTag[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status, deadline])
+  @@index([organizationId, companyId, periodId, status])
+  @@index([organizationId, assigneeId, status])
+  @@index([organizationId, reviewerId, status])
+  @@index([organizationId, approverId, status])
+  @@index([organizationId, taskTypeId])
+  @@index([organizationId, deadline])
+  @@map("tasks")
+}
+
+model TaskRequiredDocument {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  taskId      String           @db.Uuid
+  categoryId  String           @db.Uuid
+  label       String
+  isMandatory Boolean          @default(true)
+  task        Task             @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  category    DocumentCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([taskId, categoryId])
+  @@map("task_required_documents")
+}
+
+model TaskEvent {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  taskId         String   @db.Uuid
+  type           String // CREATED, ASSIGNED, STATUS_CHANGED, DEADLINE_CHANGED, DOC_UPLOADED, COMMENT, CHECKLIST...
+  actorId        String?  @db.Uuid
+  actorName      String?
+  fromValue      String?
+  toValue        String?
+  note           String?
+  meta           Json?    @db.JsonB
+  createdAt      DateTime @default(now())
+  task           Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([taskId, createdAt])
+  @@map("task_events")
+}
+
+model TaskChecklist {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String          @db.Uuid
+  taskId         String          @db.Uuid
+  name           String
+  sortOrder      Int             @default(0)
+  createdAt      DateTime        @default(now())
+  task           Task            @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  items          ChecklistItem[]
+
+  @@index([taskId])
+  @@map("task_checklists")
+}
+
+model ChecklistItem {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String          @db.Uuid
+  checklistId    String          @db.Uuid
+  taskId         String          @db.Uuid
+  title          String
+  status         ChecklistStatus @default(TODO)
+  assigneeId     String?         @db.Uuid
+  doneById       String?         @db.Uuid
+  doneAt         DateTime?
+  note           String?
+  sortOrder      Int             @default(0)
+  checklist      TaskChecklist   @relation(fields: [checklistId], references: [id], onDelete: Cascade)
+  documents      Document[]
+
+  @@index([checklistId])
+  @@index([taskId])
+  @@map("checklist_items")
+}
+
+// ───────────────────────────── DOCUMENTS ─────────────────────────────
+
+model DocumentCategory {
+  id             String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String                 @db.Uuid
+  key            String
+  name           String
+  requiresPeriod Boolean                @default(true)
+  keywords       String[]
+  sortOrder      Int                    @default(0)
+  isSystem       Boolean                @default(false)
+  deletedAt      DateTime?
+  organization   Organization           @relation(fields: [organizationId], references: [id])
+  documents      Document[]
+  taskTypeDocs   TaskTypeRequiredDoc[]
+  taskDocs       TaskRequiredDocument[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, key])
+  @@map("document_categories")
+}
+
+model Document {
+  id                   String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId       String    @db.Uuid
+  companyId            String?   @db.Uuid
+  periodId             String?   @db.Uuid
+  categoryId           String?   @db.Uuid
+  taskId               String?   @db.Uuid
+  checklistItemId      String?   @db.Uuid
+  commentId            String?   @db.Uuid
+  clientRequestId      String?   @db.Uuid
+  name                 String
+  description          String?
+  status               DocStatus @default(CONFIRMED)
+  currentVersion       Int       @default(1)
+  classificationSource String    @default("USER") // USER | AUTO
+  confidence           Float?
+  suggestion           Json?     @db.JsonB // {companyId, periodId, categoryId, taskId, scores, reasons}
+  uploaderId           String    @db.Uuid
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+  deletedAt            DateTime?
+
+  organization  Organization      @relation(fields: [organizationId], references: [id])
+  company       Company?          @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  period        TaxPeriod?        @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  category      DocumentCategory? @relation(fields: [organizationId, categoryId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  task          Task?             @relation(fields: [organizationId, taskId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  uploader      User              @relation(fields: [organizationId, uploaderId], references: [organizationId, id])
+  checklistItem ChecklistItem?    @relation(fields: [checklistItemId], references: [id], onDelete: SetNull)
+  versions      DocumentVersion[]
+  aiJobs        AiJob[]
+  ocrResults    OcrResult[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, companyId, periodId, categoryId])
+  @@index([organizationId, status])
+  @@index([organizationId, taskId])
+  @@index([organizationId, uploaderId])
+  @@index([organizationId, createdAt])
+  @@map("documents")
+}
+
+model DocumentVersion {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  documentId     String   @db.Uuid
+  version        Int
+  fileName       String
+  mimeType       String
+  size           Int
+  sha256         String
+  storageKey     String
+  uploaderId     String   @db.Uuid
+  changeNote     String?
+  createdAt      DateTime @default(now())
+  document       Document @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([documentId, version])
+  @@index([organizationId, sha256])
+  @@map("document_versions")
+}
+
+// ───────────────────────────── COMMENTS / NOTIFICATIONS ─────────────────────────────
+
+model Comment {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String           @db.Uuid
+  taskId          String?          @db.Uuid
+  companyId       String?          @db.Uuid
+  clientRequestId String?          @db.Uuid
+  parentId        String?          @db.Uuid
+  authorId        String           @db.Uuid
+  body            String
+  isPinned        Boolean          @default(false)
+  editedAt        DateTime?
+  createdAt       DateTime         @default(now())
+  deletedAt       DateTime?
+  task            Task?            @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author          User             @relation(fields: [authorId], references: [id])
+  parent          Comment?         @relation("Replies", fields: [parentId], references: [id])
+  replies         Comment[]        @relation("Replies")
+  mentions        CommentMention[]
+
+  @@index([taskId, createdAt])
+  @@index([organizationId, companyId, createdAt])
+  @@map("comments")
+}
+
+model CommentMention {
+  commentId String  @db.Uuid
+  userId    String  @db.Uuid
+  comment   Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, userId])
+  @@map("comment_mentions")
+}
+
+model Notification {
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String               @db.Uuid
+  userId         String               @db.Uuid
+  category       NotificationCategory
+  title          String
+  body           String?
+  entityType     String?
+  entityId       String?              @db.Uuid
+  link           String?
+  isRead         Boolean              @default(false)
+  readAt         DateTime?
+  isImportant    Boolean              @default(false)
+  dedupeKey      String?
+  createdAt      DateTime             @default(now())
+  user           User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dedupeKey])
+  @@index([userId, isRead, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationRule {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  event          String // task.assigned | task.overdue | deadline.alert | task.review_requested ...
+  inApp          Boolean  @default(true)
+  email          Boolean  @default(false)
+  recipients     String[] // ASSIGNEE | REVIEWER | APPROVER | ASSIGNER | CHIEF | MANAGER_TEAM
+  isActive       Boolean  @default(true)
+
+  @@unique([organizationId, event])
+  @@map("notification_rules")
+}
+
+model EmailOutbox {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String      @db.Uuid
+  userId         String?     @db.Uuid
+  toEmail        String
+  subject        String
+  bodyHtml       String
+  bodyText       String
+  status         EmailStatus @default(PENDING)
+  attempts       Int         @default(0)
+  lastError      String?
+  dedupeKey      String?
+  sentAt         DateTime?
+  createdAt      DateTime    @default(now())
+
+  @@unique([toEmail, dedupeKey])
+  @@index([status, createdAt])
+  @@map("email_outbox")
+}
+
+// ───────────────────────────── DEADLINES ─────────────────────────────
+
+model Deadline {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String       @db.Uuid
+  companyId          String?      @db.Uuid
+  periodId           String?      @db.Uuid
+  taskTypeId         String?      @db.Uuid
+  title              String
+  dueDate            DateTime     @db.Date
+  kind               DeadlineKind @default(STATUTORY)
+  description        String?
+  legalBasis         String? // căn cứ pháp lý của hạn (số/ký hiệu văn bản, điều khoản)
+  legalSourceUrl     String? // liên kết tới nguồn chính thức (nếu có)
+  sourceVerifiedAt   DateTime? // người có quyền đã đối chiếu nguồn
+  sourceVerifiedById String?      @db.Uuid
+  createdById        String?      @db.Uuid
+  createdAt          DateTime     @default(now())
+  deletedAt          DateTime?
+  company            Company?     @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  period             TaxPeriod?   @relation(fields: [organizationId, periodId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  taskType           TaskType?    @relation(fields: [organizationId, taskTypeId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([organizationId, dueDate])
+  @@map("deadlines")
+}
+
+// ───────────────────────────── NGHĨA VỤ THUẾ THEO DOANH NGHIỆP ─────────────────────────────
+// Mỗi dòng = một nghĩa vụ của MỘT doanh nghiệp trong một khoảng hiệu lực. Quy tắc hạn do người dùng nhập + căn cứ pháp lý;
+// hệ thống không có hạn "mặc định theo luật" và không tự áp sang doanh nghiệp khác. Sửa quy tắc đã xác nhận = tạo dòng mới (supersedesId).
+
+model TaxObligation {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String          @db.Uuid
+  companyId      String          @db.Uuid
+  kind           String // VAT | CIT | PIT | FCT | LICENSE | FS | INVOICE | INSURANCE | OTHER
+  name           String
+  frequency      String // MONTHLY | QUARTERLY | HALF_YEARLY | YEARLY
+  dueRule        Json            @db.JsonB // { monthsAfterPeriodEnd, day }
+  legalBasis     String?
+  ruleStatus     String          @default("DRAFT") // DRAFT | CONFIRMED
+  confirmedById  String?         @db.Uuid
+  confirmedAt    DateTime?
+  effectiveFrom  DateTime        @db.Date
+  effectiveTo    DateTime?       @db.Date
+  taskTypeId     String?         @db.Uuid
+  notes          String?
+  supersedesId   String?         @db.Uuid
+  createdById    String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+  organization   Organization    @relation(fields: [organizationId], references: [id])
+  company        Company         @relation(fields: [organizationId, companyId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  taskType       TaskType?       @relation(fields: [organizationId, taskTypeId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  supersedes     TaxObligation?  @relation("ObligationHistory", fields: [organizationId, supersedesId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  revisions      TaxObligation[] @relation("ObligationHistory")
+  tasks          Task[]
+
+  @@unique([organizationId, id])
+  @@index([organizationId, companyId, kind])
+  @@index([organizationId, kind, ruleStatus])
+  @@map("tax_obligations")
+}
+
+// ───────────────────────────── AUTOMATION ─────────────────────────────
+
+model AutomationRule {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String          @db.Uuid
+  name           String
+  description    String?
+  trigger        String // TASK_CREATED | STATUS_CHANGED | DEADLINE_APPROACHING | TASK_OVERDUE | DOCUMENT_UPLOADED | DOCS_COMPLETE
+  triggerConfig  Json            @default("{}") @db.JsonB
+  conditions     Json            @default("[]") @db.JsonB
+  actions        Json            @default("[]") @db.JsonB
+  isActive       Boolean         @default(true)
+  runCount       Int             @default(0)
+  lastRunAt      DateTime?
+  createdById    String?         @db.Uuid
+  createdAt      DateTime        @default(now())
+  deletedAt      DateTime?
+  runs           AutomationRun[]
+
+  @@index([organizationId, trigger, isActive])
+  @@map("automation_rules")
+}
+
+model AutomationRun {
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String         @db.Uuid
+  ruleId         String         @db.Uuid
+  entityType     String
+  entityId       String         @db.Uuid
+  dedupeKey      String
+  status         RunStatus
+  message        String?
+  createdAt      DateTime       @default(now())
+  rule           AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@unique([ruleId, entityId, dedupeKey])
+  @@index([organizationId, createdAt])
+  @@map("automation_runs")
+}
+
+// ───────────────────────────── TAGS / VIEWS / SETTINGS ─────────────────────────────
+
+model Tag {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  color          String       @default("#64748b")
+  createdAt      DateTime     @default(now())
+  companies      CompanyTag[]
+  tasks          TaskTag[]
+
+  @@unique([organizationId, name])
+  @@map("tags")
+}
+
+model CompanyTag {
+  companyId String  @db.Uuid
+  tagId     String  @db.Uuid
+  company   Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([companyId, tagId])
+  @@map("company_tags")
+}
+
+model TaskTag {
+  taskId String @db.Uuid
+  tagId  String @db.Uuid
+  task   Task   @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, tagId])
+  @@map("task_tags")
+}
+
+model SavedView {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  userId         String   @db.Uuid
+  module         String // tasks | companies | documents | calendar
+  name           String
+  filters        Json     @default("{}") @db.JsonB
+  columns        Json?    @db.JsonB
+  isPinned       Boolean  @default(false)
+  isDefault      Boolean  @default(false)
+  isShared       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, module, name])
+  @@map("saved_views")
+}
+
+model Setting {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  key            String
+  value          Json         @db.JsonB
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation(fields: [organizationId], references: [id])
+
+  @@unique([organizationId, key])
+  @@map("settings")
+}
+
+model Counter {
+  organizationId String
+  key            String
+  value          Int    @default(0)
+
+  @@id([organizationId, key])
+  @@map("counters")
+}
+
+// ───────────────────────────── CLIENT REQUESTS ─────────────────────────────
+
+model ClientRequest {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String        @db.Uuid
+  code           String
+  companyId      String        @db.Uuid
+  requesterName  String
+  title          String
+  content        String?
+  deadline       DateTime?     @db.Date
+  assigneeId     String?       @db.Uuid
+  priority       Priority      @default(NORMAL)
+  status         RequestStatus @default(OPEN)
+  completedAt    DateTime?
+  createdById    String?       @db.Uuid
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+  company        Company       @relation(fields: [organizationId, companyId], references: [organizationId, id])
+
+  @@unique([organizationId, code])
+  @@index([organizationId, status, deadline])
+  @@map("client_requests")
+}
+
+// ───────────────────────────── AUDIT / REPORTS / BACKUP / IMPORT ─────────────────────────────
+
+model AuditLog {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  actorId        String?      @db.Uuid
+  actorName      String?
+  action         String // vd: task.update, auth.login
+  entityType     String?
+  entityId       String?
+  companyId      String?      @db.Uuid
+  summary        String
+  before         Json?        @db.JsonB
+  after          Json?        @db.JsonB
+  ip             String?
+  userAgent      String?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt(sort: Desc)])
+  @@index([organizationId, entityType, entityId])
+  @@index([organizationId, companyId, createdAt(sort: Desc)])
+  @@index([organizationId, actorId, createdAt(sort: Desc)])
+  @@map("audit_logs")
+}
+
+model Report {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  name           String
+  type           String // tasks | companies | employees | deadlines | documents | progress
+  params         Json     @default("{}") @db.JsonB
+  createdById    String   @db.Uuid
+  createdAt      DateTime @default(now())
+
+  @@index([organizationId, createdById])
+  @@map("reports")
+}
+
+model Backup {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String      @db.Uuid
+  scope          BackupScope
+  params         Json        @default("{}") @db.JsonB
+  status         JobStatus   @default(PENDING)
+  storageKey     String?
+  sizeBytes      Int?
+  stats          Json?       @db.JsonB
+  error          String?
+  createdById    String      @db.Uuid
+  createdAt      DateTime    @default(now())
+  completedAt    DateTime?
+  restoredAt     DateTime?
+
+  @@index([organizationId, createdAt])
+  @@map("backups")
+}
+
+model ImportJob {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  entity         String // companies | employees | tasks | deadlines | checklists | task_types
+  status         ImportStatus @default(UPLOADED)
+  fileName       String
+  storageKey     String
+  headers        Json?        @db.JsonB
+  mapping        Json?        @db.JsonB
+  summary        Json?        @db.JsonB
+  createdById    String       @db.Uuid
+  createdAt      DateTime     @default(now())
+
+  @@index([organizationId, createdAt])
+  @@map("import_jobs")
+}
+
+/// Công việc của mục "Công cụ" (tờ khai hải quan, hóa đơn nước ngoài, tỷ giá…). File nguồn/kết quả nằm trong volume dùng chung
+/// với dịch vụ tools (thư mục jobs/<id>); bảng này giữ quyền sở hữu, trạng thái và lịch sử.
+model ToolJob {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @db.Uuid
+  userId         String       @db.Uuid
+  mode           String // tokhai | fct | tygia | vat | basic | tax
+  status         String       @default("QUEUED") // QUEUED | RUNNING | DONE | ERROR | CANCELLED | EXPIRED
+  fileCount      Int          @default(0)
+  inputBytes     BigInt       @default(0)
+  options        Json?        @db.JsonB
+  message        String?
+  error          String?
+  resultName     String?
+  resultSize     Int?
+  createdAt      DateTime     @default(now())
+  finishedAt     DateTime?
+  expiresAt      DateTime?
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  user           User         @relation(fields: [userId], references: [id])
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+  @@map("tool_jobs")
+}
+
+/// Token dùng một lần (xác thực email, đặt lại mật khẩu, lời mời). Chỉ lưu BĂM SHA-256 của token.
+model AuthToken {
+  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String           @db.Uuid
+  userId         String           @db.Uuid
+  purpose        AuthTokenPurpose
+  tokenHash      String           @unique
+  expiresAt      DateTime
+  usedAt         DateTime?
+  createdById    String?          @db.Uuid
+  createdAt      DateTime         @default(now())
+  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([organizationId])
+  @@map("auth_tokens")
+}
+
+/// Quản trị viên NỀN TẢNG: danh tính riêng, tách hoàn toàn khỏi User của tổ chức; không có API đọc dữ liệu nghiệp vụ của tổ chức.
+model PlatformAdmin {
+  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email         String     @unique
+  passwordHash  String
+  fullName      String
+  status        UserStatus @default(ACTIVE)
+  tokenVersion  Int        @default(0) // tăng lên = thu hồi mọi token đang dùng
+  failedLogins  Int        @default(0)
+  lockedUntil   DateTime?
+  totpSecret    String?
+  totpEnabledAt DateTime?
+  totpLastStep  Int?
+  lastLoginAt   DateTime?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  @@map("platform_admins")
+}
+
+model PlatformAuditLog {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  adminId    String?  @db.Uuid
+  adminEmail String?
+  action     String
+  targetType String?
+  targetId   String?
+  summary    String
+  meta       Json?    @db.JsonB
+  ip         String?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@map("platform_audit_logs")
+}
+
+// ───────────────────────────── V5 PHASE 4–5: AI / OCR CÓ KIỂM SOÁT ───────────────────────────
+
+/// Một lần chạy trích xuất/OCR trên MỘT phiên bản tài liệu. Đầu vào được băm; kết quả luôn qua người xác nhận trước khi dùng.
+model AiJob {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String    @db.Uuid
+  kind            String // OCR | INVOICE_EXTRACT
+  provider        String // xml-invoice | text-file | worker-ocr (nhà cung cấp ngoài: chưa kết nối)
+  status          String    @default("QUEUED") // QUEUED | RUNNING | DONE | FAILED | CANCELLED
+  documentId      String?   @db.Uuid
+  documentVersion Int?
+  companyId       String?   @db.Uuid
+  periodId        String?   @db.Uuid
+  taskId          String?   @db.Uuid
+  inputName       String
+  inputBytes      Int
+  inputSha256     String
+  engineVersion   String?
+  attempts        Int       @default(0)
+  retryOfId       String?   @db.Uuid
+  error           String?
+  createdById     String    @db.Uuid
+  createdAt       DateTime  @default(now())
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  deletedAt       DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  document     Document?    @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+  results      AiResult[]
+  ocr          OcrResult?
+
+  @@unique([organizationId, id])
+  @@index([organizationId, status, createdAt])
+  @@index([organizationId, documentId])
+  @@index([organizationId, createdAt])
+  @@map("ai_jobs")
+}
+
+/// Dữ liệu có cấu trúc do máy trích ra (data) + bản người đã xác nhận/sửa (finalData). Chỉ finalData mới được coi là "đã xác nhận".
+model AiResult {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  jobId          String    @db.Uuid
+  kind           String // INVOICE | TEXT
+  data           Json      @db.JsonB
+  confidence     Float?
+  fieldsToCheck  Json      @default("[]") @db.JsonB // [{field, reason}]
+  warnings       Json      @default("[]") @db.JsonB
+  reviewStatus   String    @default("PENDING") // PENDING | APPROVED | EDITED | REJECTED
+  finalData      Json?     @db.JsonB
+  reviewedById   String?   @db.Uuid
+  reviewedAt     DateTime?
+  reviewNote     String?
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  job          AiJob        @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, reviewStatus, createdAt])
+  @@index([organizationId, jobId])
+  @@map("ai_results")
+}
+
+/// Văn bản nhận dạng được từ tài liệu (theo trang), kèm engine và độ tin cậy trung bình.
+model OcrResult {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  jobId          String   @db.Uuid
+  documentId     String?  @db.Uuid
+  engine         String
+  pageCount      Int
+  avgConfidence  Float?
+  text           String
+  textSha256     String
+  pages          Json     @db.JsonB // [{n, source: text-layer|ocr|none, confidence, chars}]
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id])
+  job          AiJob        @relation(fields: [organizationId, jobId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+  document     Document?    @relation(fields: [organizationId, documentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@unique([organizationId, jobId])
+  @@index([organizationId, documentId])
+  @@map("ocr_results")
+}

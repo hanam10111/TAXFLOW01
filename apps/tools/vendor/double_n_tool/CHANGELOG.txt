@@ -1,0 +1,32 @@
+v1.4.0
+  + TaxAI: nguồn dữ liệu thay hoàn toàn bằng 97 văn bản pháp luật nguyên văn (tệp PDF/Word chính thức), bỏ PDF tổng hợp cũ
+  + Bộ nạp mới: trích chữ (kể cả số Điều/khoản tự đánh số trong Word) -> Chương/Điều/khoản/phụ lục -> CSDL; kiểm tra thứ tự điều
+  + Công cụ tính GTGT và TNDN đối chiếu nguyên văn Luật 48/2024/QH15, Luật 67/2025/QH15, NĐ 320/2025/NĐ-CP
+  + 154/183 câu hỏi trắc nghiệm cũ được giữ vì trích dẫn nguyên văn khớp văn bản mới; 29 câu dẫn văn bản hợp nhất bị loại
+  + Công cụ khấu hao TSCĐ và dự phòng tạm dừng (báo rõ thiếu văn bản căn cứ) cho tới khi bổ sung văn bản vào danh mục
+  + Mẫu biểu (trích từ PDF cũ) tạm gỡ; sẽ nạp lại từ phụ lục của văn bản mới
+v1.3.0
+  + Hóa đơn: đọc hóa đơn PDF của BẤT KỲ nhà cung cấp nước ngoài (TikTok, Google, Agoda, Microsoft, Meta…), cả bản scan (OCR)
+  + Bảng kê thuế nhà thầu: GTGT/TNDN tính theo sheet "Tham số thuế" (sửa được), bỏ qua khi NCC đã thu thuế / tự nộp / chưa thanh toán
+  + Mỗi chứng từ có độ tin cậy, sheet "Cần rà soát"; trường không chắc để trống, không tự đoán
+  + Tự điền tỷ giá mua chuyển khoản theo ngày hóa đơn từ file tab Tỷ giá ngân hàng tạo ra
+  + Tỷ giá: đọc BẤT KỲ ngân hàng (PDF chữ, scan, Excel, CSV, TXT); mỗi ngân hàng một sheet; sheet "Tra cứu tỷ giá"; cảnh báo số liệu bất thường
+  + Dòng lệnh: --mode fct (--fx-file, --fx-bank); --mode tygia dùng bộ đọc mới
+  (Lưu ý: bản này bỏ các sheet theo tháng của tỷ giá VietinBank cũ; dùng bộ lọc ở sheet Chi tiết)
+v1.2.0
+  + Tích hợp TaxAI (module bán riêng): tab ⚖ TaxAI chạy TaxAI nền trên máy, mở trình duyệt và tự đăng nhập
+  + Cấu hình API key Gemini ngay trong phần mềm (tuỳ chọn), có nút kiểm tra kết nối
+  + Dữ liệu TaxAI của người dùng nằm ở thư mục dữ liệu người dùng (không mất khi cập nhật, không cần quyền ghi vào Program Files)
+  + Vá app.py của TaxAI (tương thích ngược): TAXAI_HOME / TAXAI_STATE, đăng nhập một lần qua /__launch
+  + Lệnh tự kiểm tra: DOUBLE_N_TOOL.exe --selftest-taxai
+v1.1.0
+  + Tab Tờ khai hải quan: đọc HQ7X/HQ7N -> Excel 3 sheet (THEO DÕI HỒ SƠ / TỔNG HỢP / KIỂM TRA)
+  + Ngày và số trong Excel là dữ liệu thật (lọc, sắp xếp, tính toán được); dòng tổng dùng SUBTOTAL
+  + Tự loại tờ khai trùng, bỏ qua file tạm ~$, báo lỗi/cảnh báo từng file
+  + Giao diện mới: nút Dừng, tiến độ %, nhật ký màu, nhớ thư mục & cài đặt, mở file kết quả sau khi xong
+  + Tab Giới thiệu: mở thư mục nhật ký, sao chép thông tin hệ thống để hỗ trợ khách
+  + Giải nén an toàn (chặn zip-slip), không bật cửa sổ console khi gọi 7-Zip/OCR trên Windows
+  + Đọc đúng số dạng thật của Excel (trước đây 14686.2 có thể bị hiểu thành 146862)
+  + Tách module (engine / to_khai / common), có bộ kiểm thử tự động và cấu hình đóng gói PyInstaller
+v1.0.0
+  Bản đầu: hợp nhất Meta Invoice Tool + tờ khai hải quan, đổi tên DOUBLE N TOOL

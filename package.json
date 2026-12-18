@@ -1,0 +1,14 @@
+{
+  "name": "taxflow",
+  "private": true,
+  "version": "1.0.0",
+  "description": "TaxFlow – Enterprise Accounting & Tax Work Management Platform",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "build:shared": "pnpm --filter @taxflow/shared build",
+    "dev:api": "pnpm --filter @taxflow/api start:dev",
+    "dev:web": "pnpm --filter @taxflow/web dev",
+    "test": "pnpm --filter @taxflow/api test",
+    "db:migrate": "pnpm --filter @taxflow/api prisma:deploy"
+  }
+}

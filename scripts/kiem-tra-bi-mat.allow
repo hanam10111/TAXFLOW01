@@ -1,0 +1,9 @@
+# Danh sách cho phép của kiem-tra-bi-mat.py. Mỗi dòng:  <mẫu đường dẫn kết thúc bằng>  |  <lý do>
+# Chỉ thêm khi đã xem từng dòng và chắc chắn đó KHÔNG phải bí mật thật.
+.github/workflows/ci.yml | chuỗi kết nối tới CSDL thử nghiệm tạm thời trong CI (localhost)
+apps/api/.env.example | mẫu cấu hình máy phát triển (localhost); bản chạy thật do trình cài đặt tạo ngẫu nhiên
+apps/api/prisma/dev-seed.ts | dữ liệu mẫu cho phát triển, tự từ chối khi NODE_ENV=production
+apps/api/test/global-setup.ts | CSDL thử nghiệm tạm thời (localhost)
+apps/api/test/setup-env.ts | CSDL thử nghiệm tạm thời (localhost)
+apps/api/test/helpers.ts | mật khẩu tài khoản giả trong bộ kiểm thử
+apps/api/test/tools.spec.ts | mật khẩu tài khoản giả trong bộ kiểm thử

@@ -1,0 +1,12 @@
+# Công cụ nghiệp vụ (DOUBLE N TOOL)
+pdfplumber>=0.11
+openpyxl>=3.1
+Pillow>=10.0
+pymupdf>=1.24
+rapidocr-onnxruntime>=1.3
+# TaxAI
+flask>=3.0
+numpy
+scikit-learn
+gunicorn>=22
+lxml>=5

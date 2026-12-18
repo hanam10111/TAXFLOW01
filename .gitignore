@@ -1,0 +1,15 @@
+node_modules
+dist
+.next
+.env
+.env.local
+/storage/
+/apps/api/storage/
+*.log
+coverage
+dump.rdb
+.ca-test.crt
+*.zip
+*.tsbuildinfo
+__pycache__/
+*.pyc

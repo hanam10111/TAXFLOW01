@@ -1,0 +1,50 @@
+import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { Job, Queue, Worker } from 'bullmq';
+import IORedis from 'ioredis';
+
+type Handler = (data: any) => Promise<unknown>;
+
+/**
+ * Hàng đợi BullMQ. QUEUE_DISABLED=1 → chạy handler trực tiếp (inline) – dùng cho test/triển khai nhỏ không có Redis.
+ * DISABLE_WORKERS=1 → process này chỉ đẩy job, không xử lý (tách API / worker).
+ */
+@Injectable()
+export class QueueService implements OnApplicationBootstrap, OnModuleDestroy {
+  private log = new Logger('Queue');
+  private handlers = new Map<string, Handler>();
+  private schedules: { name: string; pattern: string; tz?: string }[] = [];
+  private queue?: Queue;
+  private worker?: Worker;
+  private conn?: IORedis;
+  readonly inline = process.env.QUEUE_DISABLED === '1';
+
+  register(name: string, fn: Handler) { this.handlers.set(name, fn); }
+  schedule(name: string, pattern: string, tz = 'Asia/Ho_Chi_Minh') { this.schedules.push({ name, pattern, tz }); }
+
+  async onApplicationBootstrap() {
+    if (this.inline) return;
+    this.conn = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379', { maxRetriesPerRequest: null });
+    this.queue = new Queue('taxflow', { connection: this.conn, defaultJobOptions: { attempts: 3, backoff: { type: 'exponential', delay: 5000 }, removeOnComplete: 500, removeOnFail: 1000 } });
+    if (process.env.DISABLE_WORKERS !== '1') {
+      this.worker = new Worker('taxflow', async (job: Job) => {
+        const h = this.handlers.get(job.name);
+        if (!h) throw new Error(`Không có handler cho job ${job.name}`);
+        return h(job.data);
+      }, { connection: this.conn, concurrency: 4 });
+      this.worker.on('failed', (job, err) => this.log.error(`Job ${job?.name} lỗi: ${err.message}`));
+      for (const s of this.schedules) {
+        await this.queue.upsertJobScheduler(`sched:${s.name}`, { pattern: s.pattern, tz: s.tz }, { name: s.name, data: {} });
+      }
+    }
+  }
+  async onModuleDestroy() { await this.worker?.close(); await this.queue?.close(); this.conn?.disconnect(); }
+
+  async add(name: string, data: any = {}, opts: { delay?: number; jobId?: string } = {}) {
+    if (this.inline || !this.queue) {
+      const h = this.handlers.get(name);
+      if (h) await h(data);
+      return;
+    }
+    await this.queue.add(name, data, opts);
+  }
+}

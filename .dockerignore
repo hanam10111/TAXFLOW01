@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.next
+**/.env
+/storage
+/apps/api/storage
+.git
+.ca-test.crt
+**/dump.rdb

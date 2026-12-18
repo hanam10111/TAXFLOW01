@@ -1,0 +1,95 @@
+# 03 — API Architecture & Permission Matrix
+
+Swagger/OpenAPI: `GET /api/docs` (hiện bật ở mọi môi trường; khi triển khai công khai nên chặn đường dẫn này ở reverse proxy). Tiền tố mọi route: `/api`. Tất cả route (trừ `auth/login|refresh|setup`, `settings/public`, `health`) yêu cầu `Authorization: Bearer <access token>`.
+
+## Lớp xử lý một request
+
+`Auth guard (JWT) → Permission guard (module:action) → controller (ValidationPipe: whitelist + forbidNonWhitelisted) → service (orgId từ AuthUser, AccessService áp data-scope) → Prisma → AuditService (ghi nhật ký bất biến) → ExceptionFilter (lỗi thân thiện, không lộ 500 thô)`.
+
+* **Cách ly tenant**: `organizationId` lấy từ token, không nhận từ client; thực thể ngoài tổ chức/ngoài phạm vi → **404**.
+* **Data scope** (`AccessService`): `ALL` (toàn tổ chức) · `TEAM` (công ty của team mình quản lý/tham gia + được giao) · `ASSIGNED` (chỉ việc/công ty được giao hoặc mình là người kiểm tra/duyệt).
+* **Phân trang** `page`/`pageSize` (+ sort); danh sách lớn dùng aggregate SQL và index (kiểm thử tải: 500 công ty / ~105k việc).
+* **Xác thực**: access JWT 15 phút; refresh cookie `rt` (httpOnly, `Path=/api/auth`, SameSite=Strict) có rotation + phát hiện tái sử dụng; kiểm tra `Origin` với `CORS_ORIGINS`; khóa tạm thời khi sai mật khẩu nhiều lần; rate-limit.
+* **Optimistic lock**: chi tiết việc trả `version`; cập nhật sai version → 409 với thông điệp tiếng Việt.
+
+## Nhóm endpoint (93 route nghiệp vụ + health)
+
+| Module | Route chính |
+|---|---|
+| auth | `GET auth/setup/status`, `POST auth/setup`, `login`, `refresh`, `logout`, `GET auth/me`, `PATCH auth/me/preferences`, `POST auth/change-password`, `GET/DELETE auth/sessions`, 2FA TOTP: `GET auth/2fa`, `POST auth/2fa/setup`, `POST auth/2fa/enable`, `POST auth/2fa/disable` (đăng nhập nhận thêm `otp` = mã 6 số hoặc mã khôi phục; mã sai tính vào khóa tạm). Tài khoản buộc đổi mật khẩu / buộc bật 2FA bị máy chủ chặn mọi API khác (403 `PASSWORD_CHANGE_REQUIRED` / `TWO_FACTOR_SETUP_REQUIRED`) |
+| companies | `GET companies` (+ `lookup`, `facets`, `export`), `POST companies`, `POST companies/bulk`, `POST companies/bulk-assign`, `GET/PUT/DELETE companies/:id`, `:id/overview`, `PUT :id/members`, `PUT :id/tags`, `POST :id/lock|unlock|duplicate`, comments công ty · `POST companies/merge` (gộp MST trùng, có `dryRun`), `GET companies/contacts/export` |
+| tax-periods | `GET/POST tax-periods`, `POST generate-year`, `POST :id/close|open`, `GET company/:companyId` · `POST tax-periods/close-year|open-year` (có `dryRun`), `GET obligations/matrix`, `POST obligations/sync-deadlines` |
+| tasks | `GET tasks` (+ `summary`, `export`), `POST tasks`, `POST tasks/bulk`, `GET/PUT/DELETE tasks/:id`, `POST tasks/:id/status`, `GET :id/timeline`, `PUT :id/tags`, comments, checklists (+ from-template), checklist-items, checklist-templates · `POST tasks/bulk` (`background` + tối đa 10.000 việc), `GET tasks/bulk/jobs/:id`, `POST tasks/bulk/jobs/:id/cancel` |
+| task-templates / task-types / document-categories | CRUD; `POST task-templates/:id/preview|generate`, `POST task-templates/run-due` |
+| documents | `POST documents/upload` (multi-file), `GET documents` (+ `export`), `GET vault/:companyId`, `GET required/:taskId`, `GET/PUT/DELETE :id`, `POST :id/confirm|reject|versions`, `POST :id/versions/:n/restore` (phiên bản mới từ bản cũ), `GET :id/activity`, `GET :id/download`, `GET documents/stats`, `POST documents/bulk` (xóa/xác nhận/đổi loại-kỳ; quyền kiểm tra từng hành động), `POST documents/download-zip` (≤100 tài liệu). Kỳ đã đóng / DN bị khóa / việc đã khóa → chặn mọi thay đổi tài liệu; `reject` chỉ cho tài liệu đang chờ xác nhận |
+| deadlines | `GET calendar`, `calendar/summary`, `GET/POST/PUT/DELETE deadlines` · `GET deadlines/overview` (điểm nóng theo người/DN, mốc 30 ngày; theo phạm vi dữ liệu; `deadline:view`) · `POST deadlines/scan` (quét & nhắc ngay, idempotent; `deadline:manage`) |
+| notifications | `GET notifications`, `unread-count`, `POST read|read-all`, `PATCH :id/important`, `PUT preferences`, `GET/PUT notification-rules` |
+| employees / roles / teams | CRUD, lock/unlock, reset-password, transfer; `GET permissions`; `PUT teams/:id/members|companies` · `POST employees/:id/reset-2fa` |
+| workflows / approvals | `POST workflows/check` (kiểm tra cấu hình + số việc sẽ kẹt, không ghi); CRUD workflow (bước bắt buộc, không ngõ cụt, không làm kẹt việc đang chạy → 409; cờ `separateDuties` 4 mắt, `slaHours`); `GET approvals` (hộp thư `scope=mine|all`, `kind`), `POST approvals/bulk` (duyệt / trả lại), `GET approvals/delegates`, `GET/POST approvals/delegations`, `DELETE approvals/delegations/:id` (ủy quyền ≤90 ngày, không bắc cầu) |
+| workflows / automation | CRUD + `POST workflows/:id/default`; `GET automation/meta|rules|runs` (runs lọc `ruleId`,`status`; kèm mã việc), `POST rules/:id/test` (body `{taskId}`; giải thích từng điều kiện, chạy được cả quy tắc đang tắt), `POST rules/:id/preview` (đếm việc đang mở khớp điều kiện), `PATCH rules/:id/toggle` (body `{isActive}`); tối đa 100 quy tắc/tổ chức |
+| dashboard / reports | `dashboard/summary|smart-home|command-center|risk`, `reports/workload|employees|companies|management|periods|overdue` (đọc: `report:view`; **xuất file `?format=xlsx|csv` cần thêm `report:export` và được ghi nhật ký `report.export`**). Tham số sai định dạng (`companyId`, `minLevel`, `limit`, `from>to`) trả 400; việc đã hủy không tính vào "đang mở"/"hoàn thành". |
+| imports | `GET imports/template/:entity`, `POST imports` (upload), `PUT :id/mapping`, `POST :id/validate`, `POST :id/confirm` · thực thể: companies, tasks, deadlines, obligations, employees (trả mật khẩu tạm một lần), contacts; `?createTags=true` |
+| platform | `settings`, `views` (saved views), `search` (Ctrl+K), `audit-logs`, `trash` (+ restore / purge), `client-requests` |
+| backups | `GET/POST backups`, `:id/preview|download|restore`, `DELETE :id` |
+| assistant | `GET assistant/suggestions`, `POST assistant/ask` (rule-based, không dùng LLM) |
+
+Quy ước kết quả: bulk task → `{ ok, failed:[{id, code, reason}] }`; bulk company → `{ affected }`; lỗi → `{ statusCode, code, message }` với `message` tiếng Việt.
+
+## Permission Matrix
+
+Quyền dạng `module:action` (định nghĩa ở `packages/shared/src/permissions.ts`, ~70 quyền, lưu DB; vai trò tuỳ chỉnh được tạo ở UI "Nhân viên & Team → Vai trò").
+
+| Nhóm quyền | SUPER_ADMIN | ADMIN | KẾ TOÁN TRƯỞNG | QUẢN LÝ | KIỂM TRA | NHÂN VIÊN |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|
+| Data scope | ALL | ALL | ALL | TEAM | ASSIGNED | ASSIGNED |
+| dashboard:view | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| company: view | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| company: create / delete / lock / import | ✔ | ✔ | ✔ | – | – | – |
+| company: update / assign / export | ✔ | ✔ | ✔ | ✔ | – | – |
+| employee / team / role quản trị | ✔ | ✔ | xem + team | xem | – | – |
+| period:manage · template:manage · tag:manage | ✔ | ✔ | ✔ | – | – | – |
+| task: view / update | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| task: create / assign / bulk / override_status | ✔ | ✔ | ✔ | ✔ | – | – |
+| task: review | ✔ | ✔ | ✔ | ✔ | ✔ | – |
+| task: approve | ✔ | ✔ | ✔ | – | ✔ | – |
+| task: delete / import | ✔ | ✔ | ✔ | – | – | – |
+| document: view / upload / download | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ |
+| document: confirm | ✔ | ✔ | ✔ | ✔ | ✔ | – |
+| document: delete / category_manage | ✔ | ✔ | ✔ | – | – | – |
+| deadline:manage | ✔ | ✔ | ✔ | – | – | – |
+| workflow / automation: manage | ✔ | ✔ | xem | – | – | – |
+| report:view | ✔ | ✔ | ✔ | ✔ | ✔ | ✔ (phạm vi của mình) |
+| report:view_all · audit:view | ✔ | ✔ | ✔ | – | – | – |
+| settings:manage · notification:manage | ✔ | ✔ | – | – | – | – |
+| backup:manage · trash:purge | ✔ | – | – | – | – | – |
+| trash: view / restore | ✔ | ✔ | ✔ | xem | – | – |
+| request: view / manage | ✔ | ✔ | ✔ | ✔ | xem | ✔ |
+
+> Bảng trên là tóm tắt; **nguồn đúng duy nhất** là `SYSTEM_ROLES` trong `packages/shared/src/permissions.ts` (vai trò hệ thống có thể chỉnh quyền qua UI). Giao diện ẩn mục menu/nút theo quyền, nhưng **kiểm tra thật ở API** — ẩn nút không phải cơ chế bảo mật.
+
+## V5 – Phase 2: API danh tính & vòng đời tài khoản
+
+Chi tiết thiết kế và hợp đồng API: [`05-V5-IDENTITY.md`](05-V5-IDENTITY.md). Tóm tắt endpoint mới (đều có giới hạn tần suất riêng):
+
+| Endpoint | Ai gọi | Ghi chú |
+|---|---|---|
+| `POST /auth/login` `{email,password,otp?,organizationId?}` | công khai | email thuộc nhiều tổ chức → `{needsOrganization:true,organizations:[{id,name}]}` (chưa cấp token) |
+| `POST /auth/forgot-password` · `POST /auth/reset-password` | công khai | phản hồi không lộ email có tồn tại; token một lần 60 phút |
+| `POST /auth/register` · `/auth/verify-email` · `/auth/resend-verification` | công khai | chỉ khi `SELF_REGISTRATION=1`, nếu không `403` |
+| `POST /auth/accept-invite` | công khai | token INVITE 7 ngày, một lần |
+| `POST /auth/logout-all` | đã đăng nhập | thu hồi mọi phiên của chính mình |
+| `GET/POST /invitations` · `POST /invitations/:id/resend` · `DELETE /invitations/:id` | quyền `employee:create` | vai trò Super Admin chỉ Super Admin được mời |
+| `/platform-admin/*` | quản trị nền tảng (JWT riêng) | `auth/login`, `auth/2fa/*`, `auth/logout-all`, `me`, `organizations` (GET/POST), `organizations/:id/suspend|activate`, `audit-logs`. Không có endpoint dữ liệu nghiệp vụ. |
+
+## V5 – Phase 3: chi nhánh, vai trò mẫu, bản sao hồ sơ, căn cứ pháp lý
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET companies/:id/branches` | `company:view` | trong phạm vi dữ liệu; ngoài tổ chức/ngoài phạm vi → 404 |
+| `POST companies/:id/branches` · `PUT/DELETE companies/:id/branches/:branchId` | `company:update` | doanh nghiệp bị khóa → 403; MST 13 số, 10 số đầu = MST doanh nghiệp; trùng MST → 409; xóa mềm |
+| `GET companies/:id/delete-preview` | `company:view` | số lượng dữ liệu liên quan, `blockers` (còn việc dở dang, bị khóa), `canDelete` |
+| `GET companies/:id/archive?files=false` | `company:export` | ZIP bản sao hồ sơ; header `X-Archive-Files: included|metadata-only`; ghi nhật ký `company.archive_export` |
+| `POST roles/install-templates` | `role:manage` | thêm vai trò mẫu còn thiếu (theo `key`), trả `{created, skipped, alreadyHad}`; không sửa vai trò có sẵn |
+| `POST/PUT deadlines` (+ `legalBasis`, `legalSourceUrl`, `verifySource`) | `deadline:manage` | `STATUTORY` bắt buộc `legalBasis`; danh sách trả `legalBasisMissing`, `sourceVerified` |
+
+Vai trò mẫu mới (nguồn đúng: `SYSTEM_ROLES`): **ACCOUNTANT** (phạm vi ASSIGNED; tạo/sửa việc được giao, tải & xác nhận tài liệu, xử lý yêu cầu khách hàng; không giao việc cho người khác), **DATA_ENTRY** (ASSIGNED; chỉ cập nhật việc/checklist được giao và tải lên; không tải xuống, không dùng công cụ/AI), **INTERNAL_AUDITOR** (ALL; chỉ xem + nhật ký + báo cáo, không sửa dữ liệu nghiệp vụ), **REPORT_VIEWER** (ALL; chỉ dashboard, doanh nghiệp, kỳ, hạn, báo cáo; không thấy công việc/nhật ký).

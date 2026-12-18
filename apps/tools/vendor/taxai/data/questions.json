@@ -1,0 +1,2938 @@
+[
+ {
+  "id": "tncn-01",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "10",
+  "q": "Theo Luật Thuế TNCN số 109/2025/QH15, mức giảm trừ gia cảnh đối với bản thân người nộp thuế (cá nhân cư trú) là bao nhiêu?",
+  "options": [
+   "11 triệu đồng/tháng",
+   "15,5 triệu đồng/tháng (186 triệu đồng/năm)",
+   "6,2 triệu đồng/tháng",
+   "132 triệu đồng/năm"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 10: mức giảm trừ đối với người nộp thuế là 15,5 triệu đồng/tháng (186 triệu đồng/năm). Khoản 2 cho phép điều chỉnh theo biến động giá cả, thu nhập.",
+  "evidence": [
+   "Mức giảm trừ đối với người nộp thuế là 15,5 triệu đồng/tháng (186 triệu đồng/năm)"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "tncn-02",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "10",
+  "q": "Mức giảm trừ đối với mỗi người phụ thuộc là bao nhiêu?",
+  "options": [
+   "4,4 triệu đồng/tháng",
+   "6,2 triệu đồng/tháng",
+   "15,5 triệu đồng/tháng",
+   "8 triệu đồng/tháng"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 10: mỗi người phụ thuộc được giảm trừ 6,2 triệu đồng/tháng.",
+  "evidence": [
+   "Mức giảm trừ đối với mỗi người phụ thuộc là 6,2 triệu đồng/tháng"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "tncn-03",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "10",
+  "q": "Một người phụ thuộc (ví dụ con) có thể được hai người nộp thuế cùng tính giảm trừ không?",
+  "options": [
+   "Có, mỗi người được tính một nửa",
+   "Có, cả hai cùng tính đủ",
+   "Không, mỗi người phụ thuộc chỉ được tính giảm trừ một lần vào một người nộp thuế",
+   "Chỉ khi hai người nộp thuế là vợ chồng và cùng đồng ý bằng văn bản"
+  ],
+  "answer": 2,
+  "explain": "Khoản 3 Điều 10: mỗi người phụ thuộc chỉ được tính giảm trừ một lần vào một người nộp thuế.",
+  "evidence": [
+   "mỗi người phụ thuộc chỉ được tính giảm trừ một lần vào một người nộp thuế"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "tncn-04",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "8",
+  "q": "Thu nhập tính thuế từ tiền lương, tiền công của cá nhân cư trú được tính bằng cách nào?",
+  "options": [
+   "Tổng thu nhập chịu thuế trừ các khoản đóng góp bảo hiểm bắt buộc theo quy định và các khoản giảm trừ tại Điều 10 và Điều 11",
+   "Tổng thu nhập chịu thuế, không được trừ gì",
+   "Chỉ trừ giảm trừ gia cảnh, không trừ bảo hiểm",
+   "Tổng thu nhập nhân với 10%"
+  ],
+  "answer": 0,
+  "explain": "Khoản 2 Điều 8: thu nhập tính thuế = tổng thu nhập chịu thuế nhận được trong kỳ tính thuế trừ các khoản đóng góp BHXH, BHYT, BHTN... (đúng mức Chính phủ quy định đối với một số khoản) và các khoản giảm trừ tại Điều 10, Điều 11.",
+  "evidence": [
+   "các khoản đóng góp bảo hiểm xã hội, bảo hiểm y tế, bảo hiểm thất nghiệp",
+   "các khoản giảm trừ quy định tại Điều 10 và Điều 11 của Luật này"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "tncn-05",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "9",
+  "q": "Theo biểu thuế lũy tiến từng phần, phần thu nhập tính thuế/tháng trên 30 đến 60 triệu đồng chịu thuế suất nào?",
+  "options": [
+   "10%",
+   "15%",
+   "20%",
+   "25%"
+  ],
+  "answer": 2,
+  "explain": "Khoản 2 Điều 9, bậc 3: phần thu nhập tính thuế/tháng trên 30 đến 60 triệu đồng (trên 360 đến 720 triệu/năm) chịu thuế suất 20%.",
+  "evidence": [
+   "Trên 360 đến 720 Trên 30 đến 60 20"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "tncn-06",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "9",
+  "q": "Theo biểu thuế lũy tiến từng phần, phần thu nhập tính thuế/tháng trên 100 triệu đồng chịu thuế suất cao nhất là bao nhiêu?",
+  "options": [
+   "30%",
+   "35%",
+   "40%",
+   "45%"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 9, bậc 5: phần thu nhập tính thuế/tháng trên 100 triệu đồng (trên 1.200 triệu/năm) chịu thuế suất 35%.",
+  "evidence": [
+   "Trên 1.200 Trên 100 35"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "tncn-07",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "9",
+  "q": "Cá nhân cư trú có lương 25 triệu đồng/tháng. Giả định: không có khoản đóng góp bảo hiểm nào được trừ, không có người phụ thuộc, không có khoản giảm trừ nào khác. Thuế TNCN tháng đó là bao nhiêu?",
+  "options": [
+   "1.250.000 đồng",
+   "475.000 đồng",
+   "950.000 đồng",
+   "0 đồng"
+  ],
+  "answer": 1,
+  "explain": "Điều 8 khoản 2 và Điều 10: thu nhập tính thuế = 25 − 15,5 = 9,5 triệu đồng/tháng. Theo Điều 9, phần đến 10 triệu/tháng chịu thuế suất 5%, nên thuế = 9,5 × 5% = 0,475 triệu = 475.000 đồng. Thực tế phải trừ thêm bảo hiểm bắt buộc và người phụ thuộc (nếu có) nên số thuế có thể thấp hơn. Số liệu do người soạn tự đặt. (Mức giảm trừ 15,5 triệu/tháng nằm tại khoản 1 Điều 10.)",
+  "evidence": [
+   "Đến 120 Đến 10 5"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "tncn-08",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "21",
+  "q": "Cá nhân KHÔNG cư trú có thu nhập từ tiền lương, tiền công do làm việc tại Việt Nam chịu thuế TNCN thế nào?",
+  "options": [
+   "Theo biểu thuế lũy tiến từng phần",
+   "Tổng tiền lương, tiền công nhận được do làm việc tại Việt Nam nhân với thuế suất 20%, không phân biệt nơi trả thu nhập",
+   "Nhân với thuế suất 10%",
+   "Được miễn thuế"
+  ],
+  "answer": 1,
+  "explain": "Điều 21: thuế TNCN của cá nhân không cư trú = tổng số tiền lương, tiền công nhận được do thực hiện công việc tại Việt Nam nhân với thuế suất 20%, không phân biệt nơi trả thu nhập.",
+  "evidence": [
+   "nhân (x) với thuế suất 20%, không phân biệt nơi trả thu nhập"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "tncn-09",
+  "field": "Thuế TNCN",
+  "doc": "109/2025/QH15",
+  "art": "8",
+  "q": "Thời điểm xác định thu nhập tính thuế từ tiền lương, tiền công là thời điểm nào?",
+  "options": [
+   "Ngày 31/12 hằng năm",
+   "Thời điểm tổ chức, cá nhân trả thu nhập hoặc thời điểm người nộp thuế nhận được thu nhập",
+   "Ngày ký hợp đồng lao động",
+   "Ngày nộp tờ khai quyết toán"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 8: thời điểm xác định thu nhập tính thuế từ tiền lương, tiền công là thời điểm tổ chức, cá nhân trả thu nhập cho người nộp thuế hoặc thời điểm người nộp thuế nhận được thu nhập.",
+  "evidence": [
+   "là thời điểm tổ chức, cá nhân trả thu nhập cho người nộp thuế hoặc thời điểm người nộp thuế nhận được thu nhập"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-01",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "12",
+  "q": "Người nộp thuế gặp bất khả kháng nên không nộp được hồ sơ KHAI QUYẾT TOÁN thuế đúng hạn. Thời gian gia hạn tối đa theo khoản 4 Điều 12 là bao lâu?",
+  "options": [
+   "15 ngày",
+   "30 ngày",
+   "60 ngày kể từ ngày hết thời hạn nộp hồ sơ khai quyết toán",
+   "90 ngày"
+  ],
+  "answer": 2,
+  "explain": "Điểm a khoản 4 Điều 12: khai thuế theo tháng, quý, năm, từng lần phát sinh được gia hạn không quá 30 ngày; riêng khai quyết toán thuế được gia hạn không quá 60 ngày kể từ ngày hết thời hạn nộp hồ sơ. Trường hợp cần kéo dài thêm do Chính phủ quy định.",
+  "evidence": [
+   "thời gian gia hạn không quá 60 ngày kể từ ngày hết thời hạn nộp hồ sơ khai quyết toán thuế"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "qlt-02",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "12",
+  "q": "Với hồ sơ khai thuế theo tháng, quý, năm hoặc từng lần phát sinh, người nộp thuế bất khả kháng được gia hạn nộp hồ sơ tối đa bao lâu?",
+  "options": [
+   "Không quá 30 ngày kể từ ngày hết thời hạn nộp hồ sơ khai thuế",
+   "Không quá 60 ngày",
+   "Không quá 10 ngày",
+   "Không giới hạn"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 4 Điều 12: không quá 30 ngày kể từ ngày hết thời hạn nộp hồ sơ khai thuế, khoản thu khác.",
+  "evidence": [
+   "thời gian gia hạn không quá 30 ngày kể từ ngày hết thời hạn nộp hồ sơ khai thuế"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-03",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "12",
+  "q": "Người nộp thuế phát hiện hồ sơ khai thuế đã nộp có sai, sót và chưa bị công bố quyết định thanh tra, kiểm tra thì được khai bổ sung trong thời hạn nào?",
+  "options": [
+   "06 tháng",
+   "01 năm",
+   "03 năm",
+   "05 năm kể từ ngày hết thời hạn nộp hồ sơ khai thuế của kỳ tính thuế có sai, sót"
+  ],
+  "answer": 3,
+  "explain": "Khoản 5 Điều 12: được khai bổ sung trong thời hạn 05 năm kể từ ngày hết thời hạn nộp hồ sơ khai thuế của kỳ tính thuế có sai, sót, với các trường hợp nêu tại các điểm a, b, c (trong đó có trường hợp trước khi công bố quyết định thanh tra, kiểm tra).",
+  "evidence": [
+   "trong thời hạn 05 năm kể từ ngày hết thời hạn nộp hồ sơ khai"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "qlt-04",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "12",
+  "q": "Số thuế đã được tổ chức, cá nhân khấu trừ, khai thay, nộp thay cho người nộp thuế thì người nộp thuế xử lý thế nào?",
+  "options": [
+   "Vẫn phải nộp lại lần nữa",
+   "Không phải nộp số tiền thuế, khoản thu khác đã được khấu trừ, khai thay, nộp thay",
+   "Chỉ không phải nộp nếu số tiền dưới 10 triệu đồng",
+   "Phải nộp bổ sung 50%"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 3 Điều 12: người nộp thuế không phải nộp số tiền thuế, khoản thu khác đã được khấu trừ, khai thay, nộp thay.",
+  "evidence": [
+   "Người nộp thuế không phải nộp số tiền thuế, khoản thu khác đã được khấu trừ, khai thay, nộp thay"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-05",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "14",
+  "q": "Trường hợp người nộp thuế tự tính thuế, thời hạn nộp thuế chậm nhất là ngày nào?",
+  "options": [
+   "Ngày cuối cùng của thời hạn nộp hồ sơ khai thuế",
+   "Ngày đầu tiên của kỳ tính thuế sau",
+   "30 ngày kể từ ngày nộp hồ sơ khai",
+   "Ngày 31/12 hằng năm"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 1 Điều 14: người nộp thuế tự tính thuế thì thời hạn nộp thuế chậm nhất là ngày cuối cùng của thời hạn nộp hồ sơ khai thuế. Trường hợp khai bổ sung, thời hạn nộp là thời hạn nộp hồ sơ khai của kỳ tính thuế có sai, sót.",
+  "evidence": [
+   "thời hạn nộp thuế, khoản thu khác chậm nhất là ngày cuối cùng của thời hạn nộp hồ sơ khai thuế"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-06",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "14",
+  "q": "Người nộp thuế đang khiếu nại hoặc khởi kiện về số tiền thuế phải nộp. Trong thời gian giải quyết, họ xử lý thế nào?",
+  "options": [
+   "Được tạm ngừng nộp cho đến khi có kết quả",
+   "Vẫn phải nộp đủ số tiền thuế, tiền chậm nộp, tiền phạt, trừ khi cơ quan có thẩm quyền quyết định tạm đình chỉ thực hiện thông báo, quyết định",
+   "Chỉ phải nộp 50%",
+   "Được nộp sau khi hết thời hiệu khiếu nại"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 14: trong thời gian giải quyết khiếu nại, khởi kiện, người nộp thuế vẫn phải nộp đủ, trừ trường hợp cơ quan nhà nước có thẩm quyền quyết định tạm đình chỉ việc thực hiện thông báo nộp thuế, quyết định, văn bản xử lý.",
+  "evidence": [
+   "người nộp thuế vẫn phải nộp đủ số tiền thuế, khoản thu khác, tiền chậm nộp, tiền phạt phải nộp, trừ trường hợp cơ quan nhà nước có thẩm quyền quyết định tạm đình chỉ"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "qlt-07",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "14",
+  "q": "Người nộp thuế khai thuế bằng đồng tiền nào thì nộp thuế bằng đồng tiền nào?",
+  "options": [
+   "Luôn nộp bằng đồng Việt Nam",
+   "Khai bằng đồng tiền nào thì nộp bằng đồng tiền đó",
+   "Luôn nộp bằng USD",
+   "Do cơ quan thuế chỉ định từng lần"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 14: đồng tiền nộp thuế là đồng tiền khai thuế; người nộp thuế khai thuế bằng đồng tiền nào thì nộp bằng đồng tiền đó.",
+  "evidence": [
+   "Người nộp thuế khai thuế, khoản thu khác bằng đồng tiền nào thì nộp bằng đồng tiền đó"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-08",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "16",
+  "q": "Theo điểm a khoản 2 Điều 16, mức tính tiền chậm nộp đối với số thuế do cơ quan thuế quản lý thu là bao nhiêu?",
+  "options": [
+   "0,01%/ngày",
+   "0,03%/ngày",
+   "0,05%/ngày",
+   "0,1%/ngày"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 16: mức tính tiền chậm nộp bằng 0,03%/ngày trên số tiền thuế, khoản thu khác chậm nộp. Khoản 6 cho phép Chính phủ điều chỉnh mức này theo từng thời kỳ.",
+  "evidence": [
+   "Mức tính tiền chậm nộp bằng 0,03%/ngày tính trên số tiền thuế"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-09",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "16",
+  "q": "Người nộp thuế chậm nộp 100 triệu đồng tiền thuế trong 10 ngày. Giả định thời gian tính chậm nộp là đủ 10 ngày. Tiền chậm nộp theo mức tại Điều 16 là bao nhiêu?",
+  "options": [
+   "30.000 đồng",
+   "300.000 đồng",
+   "3.000.000 đồng",
+   "30.000.000 đồng"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 16: 0,03%/ngày. Tiền chậm nộp = 100.000.000 × 0,03% × 10 = 300.000 đồng. Thời gian tính chậm nộp thực tế theo quy định của Chính phủ (điểm b khoản 2), số liệu do người soạn tự đặt.",
+  "evidence": [
+   "Mức tính tiền chậm nộp bằng 0,03%/ngày tính trên số tiền thuế",
+   "Thời gian tính tiền chậm nộp thực hiện theo quy định của Chính phủ"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "qlt-10",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "16",
+  "q": "Người nộp thuế khai bổ sung hồ sơ khai thuế làm TĂNG số tiền thuế phải nộp. Có phải nộp tiền chậm nộp không?",
+  "options": [
+   "Có, thuộc trường hợp phải nộp tiền chậm nộp",
+   "Không, vì tự nguyện khai bổ sung",
+   "Chỉ phải nộp khi bị thanh tra",
+   "Chỉ phải nộp nếu số tiền trên 100 triệu đồng"
+  ],
+  "answer": 0,
+  "explain": "Điểm b khoản 1 Điều 16 liệt kê trường hợp khai bổ sung làm tăng số tiền thuế phải nộp (hoặc giảm số được miễn, giảm, hoàn, không thu) là trường hợp phải nộp tiền chậm nộp.",
+  "evidence": [
+   "khai bổ sung hồ sơ khai thuế, khoản thu khác làm tăng số tiền thuế"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "qlt-11",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "16",
+  "q": "Người nộp thuế thuộc trường hợp phải nộp tiền chậm nộp được miễn tiền chậm nộp trong trường hợp nào?",
+  "options": [
+   "Khi doanh nghiệp đang thua lỗ",
+   "Khi thuộc trường hợp bất khả kháng theo khoản 21 Điều 4 của Luật",
+   "Khi nộp chậm dưới 10 ngày",
+   "Khi đã khai bổ sung"
+  ],
+  "answer": 1,
+  "explain": "Khoản 5 Điều 16: được miễn tiền chậm nộp nếu thuộc trường hợp bất khả kháng quy định tại khoản 21 Điều 4.",
+  "evidence": [
+   "được miễn tiền chậm nộp nếu thuộc trường hợp bất khả kháng"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-12",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "16",
+  "q": "Người nộp thuế đã nộp thuế nhưng chưa tự xác định số tiền chậm nộp. Sau bao lâu kể từ ngày nộp thuế thì cơ quan quản lý thuế xác định và thông báo số tiền chậm nộp?",
+  "options": [
+   "Sau 10 ngày",
+   "Sau 30 ngày",
+   "Sau 90 ngày",
+   "Sau 01 năm"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 16: người nộp thuế tự xác định tiền chậm nộp; sau 30 ngày kể từ ngày nộp thuế, khoản thu khác, tiền phạt mà chưa xác định thì cơ quan quản lý thuế xác định và thông báo.",
+  "evidence": [
+   "Sau 30 ngày kể từ ngày người nộp thuế nộp tiền thuế, khoản thu khác,",
+   "thì cơ quan quản lý thuế xác định số tiền"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "qlt-13",
+  "field": "Quản lý thuế",
+  "doc": "108/2025/QH15",
+  "art": "18",
+  "q": "Ai quyết định việc hoàn thuế (trừ trường hợp hoàn thuế tự động)?",
+  "options": [
+   "Bộ trưởng Bộ Tài chính trong mọi trường hợp",
+   "Thủ trưởng cơ quan quản lý thuế",
+   "Kế toán trưởng của người nộp thuế",
+   "Kho bạc Nhà nước"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 5 Điều 18: Thủ trưởng cơ quan quản lý thuế quyết định việc hoàn thuế, trừ trường hợp hoàn thuế tự động (điểm b) do cơ quan thuế quyết định.",
+  "evidence": [
+   "Thủ trưởng cơ quan quản lý thuế quyết định việc hoàn thuế, trừ trường hợp"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-01",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "31",
+  "q": "Thông tư 99/2025/TT-BTC có hiệu lực từ ngày nào và áp dụng cho năm tài chính nào?",
+  "options": [
+   "Từ 01/01/2025, cho năm tài chính bắt đầu từ ngày đó",
+   "Từ 01/01/2026 và áp dụng cho năm tài chính bắt đầu từ hoặc sau ngày 01/01/2026",
+   "Từ 01/7/2026 cho mọi doanh nghiệp",
+   "Từ 01/01/2027"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 31: Thông tư có hiệu lực từ 01/01/2026 và áp dụng cho năm tài chính bắt đầu từ hoặc sau ngày 01/01/2026.",
+  "evidence": [
+   "kể từ ngày 01/01/2026 và áp dụng cho năm tài chính bắt đầu từ hoặc sau ngày 01/01/2026"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-02",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "31",
+  "q": "Thông tư 99/2025/TT-BTC thay thế thông tư nào về chế độ kế toán doanh nghiệp?",
+  "options": [
+   "Thông tư 133/2016/TT-BTC",
+   "Thông tư 200/2014/TT-BTC (trừ các nội dung nêu tại khoản 2 Điều 31)",
+   "Thông tư 132/2018/TT-BTC",
+   "Quyết định 48/2006/QĐ-BTC"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 31: Thông tư 99 thay thế Thông tư 200/2014/TT-BTC (trừ trường hợp tại khoản 2), cùng các Thông tư 75/2015, 53/2016 và 195/2012. Thông tư 133/2016 không nằm trong danh sách bị thay thế tại điều này.",
+  "evidence": [
+   "Thông tư này thay thế cho các Thông tư số 200/2014/TT-BTC"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "kt99-03",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "31",
+  "q": "Doanh nghiệp vừa và nhỏ có bắt buộc phải áp dụng Thông tư 99/2025/TT-BTC không?",
+  "options": [
+   "Bắt buộc từ năm 2026",
+   "Không bắt buộc: được lựa chọn áp dụng Thông tư này để phù hợp với đặc điểm hoạt động và yêu cầu quản lý",
+   "Cấm áp dụng",
+   "Chỉ áp dụng khi có kiểm toán"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 31: các doanh nghiệp vừa và nhỏ, cơ sở ngoài công lập, các đơn vị kế toán khác được lựa chọn áp dụng Thông tư này; phải thực hiện nhất quán tối thiểu trong một kỳ kế toán năm.",
+  "evidence": [
+   "Các doanh nghiệp vừa và nhỏ, cơ sở ngoài công lập, các đơn vị kế toán khác được lựa chọn áp dụng Thông tư này"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "kt99-04",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "31",
+  "q": "Khi doanh nghiệp tự chọn áp dụng Thông tư 99, phải thực hiện nhất quán trong thời gian tối thiểu bao lâu?",
+  "options": [
+   "Một quý",
+   "Một kỳ kế toán năm",
+   "Hai kỳ kế toán năm",
+   "Ba năm"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 31: các đơn vị phải thực hiện nhất quán tối thiểu trong một kỳ kế toán năm; khi thay đổi chế độ kế toán thì trình bày lại số liệu so sánh và giải trình lý do, ảnh hưởng trong thuyết minh Báo cáo tài chính.",
+  "evidence": [
+   "phải thực hiện nhất quán tối thiểu trong một kỳ kế toán năm"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt99-05",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "25",
+  "q": "Thời hạn nộp Báo cáo tài chính năm cho cơ quan có thẩm quyền theo Điều 25 là bao lâu?",
+  "options": [
+   "Chậm nhất 30 ngày kể từ ngày kết thúc kỳ kế toán năm",
+   "Chậm nhất 60 ngày",
+   "Chậm nhất 90 ngày kể từ ngày kết thúc kỳ kế toán năm",
+   "Chậm nhất 120 ngày"
+  ],
+  "answer": 2,
+  "explain": "Điều 25: doanh nghiệp phải nộp Báo cáo tài chính năm cho cơ quan có thẩm quyền chậm nhất là 90 ngày kể từ ngày kết thúc kỳ kế toán năm. Báo cáo quý, bán niên theo pháp luật liên quan.",
+  "evidence": [
+   "chậm nhất là 90 ngày, kể từ ngày kết thúc kỳ kế toán năm"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-06",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "4",
+  "q": "Đơn vị tiền tệ trong kế toán của doanh nghiệp theo Điều 4 là gì, và khi nào được chọn ngoại tệ?",
+  "options": [
+   "Luôn là Đồng Việt Nam, không có ngoại lệ",
+   "Là Đồng Việt Nam; doanh nghiệp chủ yếu thu, chi bằng ngoại tệ và đáp ứng các yếu tố tại khoản 2, 3, 4 thì được chọn một loại ngoại tệ",
+   "Là USD nếu có giao dịch xuất khẩu",
+   "Do cơ quan thuế quyết định"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 4: đơn vị tiền tệ trong kế toán là Đồng Việt Nam; trường hợp doanh nghiệp chủ yếu thu, chi bằng ngoại tệ và đáp ứng các yếu tố quy định thì được chọn một loại ngoại tệ và chịu trách nhiệm về lựa chọn đó trước pháp luật.",
+  "evidence": [
+   "Trường hợp doanh nghiệp chủ yếu thu, chi bằng ngoại tệ"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt99-07",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "4",
+  "q": "Sau khi đã xác định đơn vị tiền tệ trong kế toán, doanh nghiệp có được thay đổi không?",
+  "options": [
+   "Được thay đổi bất cứ lúc nào",
+   "Không được thay đổi, trừ khi có sự thay đổi lớn về hoạt động quản lý và kinh doanh dẫn đến thay đổi trọng yếu trong các giao dịch, sự kiện, điều kiện",
+   "Chỉ được thay đổi vào đầu năm",
+   "Chỉ được thay đổi khi cơ quan thuế đồng ý"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 4: sau khi xác định, doanh nghiệp không được thay đổi, trừ khi có sự thay đổi lớn về hoạt động quản lý và kinh doanh dẫn đến thay đổi trọng yếu trong các giao dịch, sự kiện và điều kiện đó.",
+  "evidence": [
+   "không được thay đổi, trừ khi có sự thay đổi lớn về hoạt động quản lý và kinh doanh"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt99-08",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "1",
+  "q": "Theo Điều 1 Thông tư 99, nghĩa vụ thuế của doanh nghiệp đối với ngân sách nhà nước được xác định theo quy định nào?",
+  "options": [
+   "Theo Thông tư 99 vì đây là chế độ kế toán",
+   "Theo quy định của pháp luật về thuế",
+   "Theo chuẩn mực kế toán",
+   "Theo thỏa thuận với kiểm toán viên"
+  ],
+  "answer": 1,
+  "explain": "Điều 1: việc xác định nghĩa vụ thuế của doanh nghiệp đối với Ngân sách nhà nước được thực hiện theo quy định của pháp luật về thuế (không phải theo Thông tư kế toán).",
+  "evidence": [
+   "Việc xác định nghĩa vụ thuế của doanh nghiệp đối với Ngân sách nhà nước được thực hiện theo quy định của pháp luật về thuế"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-09",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "2",
+  "q": "Đối tượng nào thực hiện chế độ kế toán theo hướng dẫn của Ngân hàng Nhà nước Việt Nam mà không theo Thông tư 99?",
+  "options": [
+   "Doanh nghiệp xây dựng",
+   "Các tổ chức tín dụng, chi nhánh ngân hàng nước ngoài",
+   "Công ty cổ phần niêm yết",
+   "Doanh nghiệp siêu nhỏ"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 2: tổ chức tín dụng, chi nhánh ngân hàng nước ngoài thực hiện chế độ kế toán hoặc văn bản quy phạm pháp luật về kế toán theo hướng dẫn của Ngân hàng Nhà nước Việt Nam. Khoản 1: Thông tư áp dụng cho doanh nghiệp thuộc mọi lĩnh vực, mọi thành phần kinh tế.",
+  "evidence": [
+   "Các tổ chức tín dụng, chi nhánh ngân hàng nước ngoài thực hiện chế độ kế toán"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-10",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "16",
+  "q": "Doanh nghiệp thuê đơn vị dịch vụ kế toán làm kế toán trưởng hoặc lập Báo cáo tài chính thì phần người lập, kế toán trưởng trên Báo cáo tài chính phải ghi gì?",
+  "options": [
+   "Chỉ ghi họ tên người hành nghề",
+   "Ghi rõ số Giấy phép hành nghề dịch vụ kế toán của người hành nghề và tên đơn vị cung cấp dịch vụ kế toán",
+   "Không cần ghi thêm gì",
+   "Ghi mã số thuế của đơn vị thuê"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 16: trường hợp thuê đơn vị kinh doanh dịch vụ kế toán thực hiện dịch vụ lập và trình bày Báo cáo tài chính, dịch vụ làm kế toán trưởng thì phải ghi rõ số Giấy phép hành nghề dịch vụ kế toán của người hành nghề và tên đơn vị cung cấp dịch vụ.",
+  "evidence": [
+   "phải ghi rõ số Giấy phép hành nghề dịch vụ kế toán của người hành nghề và tên đơn vị"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt99-11",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "15",
+  "q": "Báo cáo tài chính giữa niên độ theo Điều 15 gồm những loại nào?",
+  "options": [
+   "Chỉ Báo cáo tài chính tháng",
+   "Báo cáo tài chính quý (bao gồm cả quý IV) và Báo cáo tài chính bán niên (6 tháng)",
+   "Chỉ Báo cáo tài chính năm",
+   "Báo cáo tài chính quý (không gồm quý IV)"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 15: Báo cáo tài chính giữa niên độ gồm Báo cáo tài chính quý (bao gồm cả quý IV) và Báo cáo tài chính bán niên (6 tháng).",
+  "evidence": [
+   "Báo cáo tài chính giữa niên độ gồm Báo cáo tài chính quý (bao gồm cả quý IV) và Báo cáo tài chính bán niên"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt99-12",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "30",
+  "q": "Doanh nghiệp TỰ NGUYỆN thay đổi chính sách kế toán thì áp dụng phương pháp nào theo Điều 30?",
+  "options": [
+   "Phi hồi tố",
+   "Hồi tố",
+   "Hồi tố đơn giản",
+   "Tùy ý lựa chọn"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 1 Điều 30: trường hợp doanh nghiệp tự nguyện thay đổi chính sách kế toán thì phải áp dụng hồi tố đối với thay đổi đó.",
+  "evidence": [
+   "Trường hợp doanh nghiệp tự nguyện thay đổi chính sách kế toán thì phải áp dụng hồi tố"
+  ],
+  "level": "Khó"
+ },
+ {
+  "id": "kt99-13",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "99/2025/TT-BTC",
+  "art": "28",
+  "q": "Theo Điều 28, khi sửa chữa dữ liệu đã ghi sổ trên phần mềm kế toán, phần mềm phải bảo đảm điều gì?",
+  "options": [
+   "Xóa dữ liệu cũ để tránh trùng lắp",
+   "Lưu lại dấu vết các nội dung đã ghi sổ kế toán theo trình tự thời gian",
+   "Chỉ cho phép sửa vào cuối năm",
+   "Không cần lưu vết nếu người sửa là kế toán trưởng"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 28: việc xử lý các quy trình kế toán, thông tin, số liệu phải chính xác, phù hợp, không trùng lắp; khi sửa chữa phải lưu lại dấu vết các nội dung đã ghi sổ kế toán theo trình tự thời gian.",
+  "evidence": [
+   "Khi sửa chữa phải lưu lại dấu vết các nội dung đã ghi sổ kế toán theo trình tự thời gian"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt133-01",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "133/2016/TT-BTC",
+  "art": "2",
+  "q": "Thông tư 133/2016/TT-BTC KHÔNG áp dụng cho đối tượng nào sau đây?",
+  "options": [
+   "Doanh nghiệp siêu nhỏ",
+   "Doanh nghiệp nhỏ và vừa tư nhân",
+   "Doanh nghiệp do Nhà nước sở hữu trên 50% vốn điều lệ",
+   "Công ty TNHH hai thành viên có quy mô nhỏ"
+  ],
+  "answer": 2,
+  "explain": "Khoản 1 Điều 2: Thông tư áp dụng cho doanh nghiệp nhỏ và vừa (kể cả siêu nhỏ) thuộc mọi lĩnh vực, mọi thành phần kinh tế, trừ doanh nghiệp Nhà nước, doanh nghiệp do Nhà nước sở hữu trên 50% vốn điều lệ, công ty đại chúng theo pháp luật chứng khoán, hợp tác xã và liên hiệp hợp tác xã.",
+  "evidence": [
+   "trừ doanh nghiệp Nhà nước, doanh nghiệp do Nhà nước sở hữu trên 50% vốn điều lệ, công ty đại chúng"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt133-02",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "133/2016/TT-BTC",
+  "art": "93",
+  "q": "Thông tư 133/2016/TT-BTC có hiệu lực áp dụng cho năm tài chính nào?",
+  "options": [
+   "Bắt đầu hoặc sau ngày 1/1/2016",
+   "Bắt đầu hoặc sau ngày 1/1/2017",
+   "Bắt đầu hoặc sau ngày 1/1/2018",
+   "Bắt đầu hoặc sau ngày 1/1/2026"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 93: Thông tư có hiệu lực áp dụng cho năm tài chính bắt đầu hoặc sau ngày 1/1/2017. Văn bản này đã thay thế các nội dung áp dụng cho doanh nghiệp nhỏ và vừa tại Quyết định 48/2006/QĐ-BTC và Thông tư 138/2011/TT-BTC.",
+  "evidence": [
+   "Thông tư này có hiệu lực áp dụng cho năm tài chính bắt đầu hoặc sau ngày 1/1/2017"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "kt58-01",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "58/2026/TT-BTC",
+  "art": "12",
+  "q": "Thông tư 58/2026/TT-BTC (chế độ kế toán doanh nghiệp siêu nhỏ) có hiệu lực từ ngày nào, và thông tư nào hết hiệu lực kể từ ngày đó?",
+  "options": [
+   "Từ 01/01/2026; Thông tư 133/2016 hết hiệu lực",
+   "Từ 01/7/2026, áp dụng cho năm tài chính bắt đầu từ hoặc sau ngày đó; Thông tư 132/2018/TT-BTC hết hiệu lực",
+   "Từ 01/7/2026; Thông tư 99/2025 hết hiệu lực",
+   "Từ 01/01/2027; Thông tư 200/2014 hết hiệu lực"
+  ],
+  "answer": 1,
+  "explain": "Điều 12: Thông tư 58 có hiệu lực từ 01/7/2026 và áp dụng cho năm tài chính bắt đầu từ ngày hoặc sau ngày 01/7/2026; Thông tư 132/2018/TT-BTC hướng dẫn chế độ kế toán cho doanh nghiệp siêu nhỏ hết hiệu lực kể từ ngày Thông tư này có hiệu lực.",
+  "evidence": [
+   "kể từ ngày 01/7/2026 và áp dụng cho năm tài chính bắt đầu từ ngày",
+   "hết hiệu lực kể từ ngày Thông tư này có hiệu lực thi hành"
+  ],
+  "level": "Trung bình"
+ },
+ {
+  "id": "kt58-02",
+  "field": "Kế toán doanh nghiệp",
+  "doc": "58/2026/TT-BTC",
+  "art": "2",
+  "q": "Hộ kinh doanh, cá nhân kinh doanh có được áp dụng Thông tư 58/2026/TT-BTC không?",
+  "options": [
+   "Bắt buộc áp dụng",
+   "Không được áp dụng",
+   "Nếu có nhu cầu thì được lựa chọn áp dụng để thực hiện công tác kế toán",
+   "Chỉ áp dụng khi doanh thu trên 3 tỷ đồng"
+  ],
+  "answer": 2,
+  "explain": "Khoản 2 Điều 2: hộ kinh doanh, cá nhân kinh doanh nếu có nhu cầu thì được lựa chọn áp dụng Thông tư này để thực hiện công tác kế toán. Khoản 1: đối tượng chính là doanh nghiệp siêu nhỏ theo tiêu chí của pháp luật về hỗ trợ doanh nghiệp nhỏ và vừa.",
+  "evidence": [
+   "Hộ kinh doanh, cá nhân kinh doanh nếu có nhu cầu thì được lựa chọn áp dụng Thông tư này"
+  ],
+  "level": "Dễ"
+ },
+ {
+  "id": "nd252-01",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Dễ",
+  "q": "Theo Điều 10 Nghị định 252/2026/NĐ-CP, loại thuế khai THEO THÁNG phải nộp hồ sơ khai thuế chậm nhất vào ngày nào?",
+  "options": [
+   "Ngày thứ 10 của tháng tiếp theo",
+   "Ngày thứ 20 của tháng tiếp theo tháng phát sinh nghĩa vụ thuế",
+   "Ngày cuối cùng của tháng tiếp theo",
+   "Ngày thứ 30 của tháng tiếp theo"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 10: thời hạn nộp hồ sơ khai thuế theo tháng chậm nhất là ngày thứ 20 của tháng tiếp theo tháng phát sinh nghĩa vụ thuế.",
+  "evidence": [
+   "thời hạn nộp hồ sơ khai thuế chậm nhất là ngày thứ 20 của tháng tiếp theo tháng phát sinh nghĩa vụ thuế"
+  ]
+ },
+ {
+  "id": "nd252-02",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Dễ",
+  "q": "Loại thuế khai THEO QUÝ phải nộp hồ sơ khai thuế chậm nhất vào ngày nào?",
+  "options": [
+   "Ngày thứ 20 của tháng đầu quý tiếp theo",
+   "Ngày cuối cùng của tháng đầu của quý tiếp theo quý phát sinh nghĩa vụ thuế",
+   "Ngày cuối cùng của quý phát sinh",
+   "Ngày thứ 30 kể từ ngày kết thúc quý"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 10: thời hạn nộp hồ sơ khai thuế theo quý chậm nhất là ngày cuối cùng của tháng đầu của quý tiếp theo quý phát sinh nghĩa vụ thuế.",
+  "evidence": [
+   "thời hạn nộp hồ sơ khai thuế chậm nhất là ngày cuối cùng của tháng đầu của quý tiếp theo quý phát sinh nghĩa vụ thuế"
+  ]
+ },
+ {
+  "id": "nd252-03",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Dễ",
+  "q": "Loại thuế khai THEO NĂM phải nộp hồ sơ khai thuế chậm nhất vào ngày nào?",
+  "options": [
+   "Ngày cuối cùng của tháng đầu tiên của năm dương lịch (hoặc năm tài chính) tiếp theo",
+   "Ngày 31/3 của năm sau",
+   "Ngày thứ 90 kể từ ngày kết thúc năm",
+   "Ngày thứ 20 của tháng đầu năm sau"
+  ],
+  "answer": 0,
+  "explain": "Khoản 4 Điều 10: chậm nhất là ngày cuối cùng của tháng đầu tiên của năm dương lịch tiếp theo hoặc của năm tài chính tiếp theo.",
+  "evidence": [
+   "ngày cuối cùng của tháng đầu tiên của năm dương lịch tiếp theo hoặc của năm tài chính tiếp theo"
+  ]
+ },
+ {
+  "id": "nd252-04",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Dễ",
+  "q": "Loại thuế khai THEO TỪNG LẦN PHÁT SINH phải nộp hồ sơ khai thuế chậm nhất vào ngày nào (trừ trường hợp phải khai và nộp trước khi được cấp hóa đơn điện tử có mã)?",
+  "options": [
+   "Ngày thứ 05 kể từ ngày phát sinh",
+   "Ngày thứ 10 kể từ ngày tiếp theo ngày phát sinh nghĩa vụ thuế",
+   "Ngày thứ 20 kể từ ngày phát sinh",
+   "Ngày thứ 30 kể từ ngày phát sinh"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 10: chậm nhất là ngày thứ 10 kể từ ngày tiếp theo ngày phát sinh nghĩa vụ thuế.",
+  "evidence": [
+   "thời hạn nộp hồ sơ khai thuế chậm nhất là ngày thứ 10 kể từ ngày tiếp theo ngày phát sinh nghĩa vụ thuế"
+  ]
+ },
+ {
+  "id": "nd252-05",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Trung bình",
+  "q": "Hồ sơ KHAI QUYẾT TOÁN thuế (trường hợp chung) phải nộp chậm nhất khi nào?",
+  "options": [
+   "Ngày cuối cùng của tháng thứ 03 kể từ ngày kết thúc kỳ quyết toán thuế",
+   "Ngày cuối cùng của tháng thứ 04 kể từ ngày kết thúc kỳ quyết toán",
+   "Ngày thứ 45 kể từ ngày kết thúc kỳ quyết toán",
+   "Ngày cuối cùng của tháng thứ 02"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 5 Điều 10: chậm nhất là ngày cuối cùng của tháng thứ 03 kể từ ngày kết thúc kỳ quyết toán thuế. Riêng cá nhân trực tiếp quyết toán TNCN từ tiền lương, tiền công là tháng thứ 04 (điểm c).",
+  "evidence": [
+   "Chậm nhất là ngày cuối cùng của tháng thứ 03 kể từ ngày kết thúc kỳ quyết toán thuế"
+  ]
+ },
+ {
+  "id": "nd252-06",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Trung bình",
+  "q": "Người nộp thuế có quyết định giải thể, chấm dứt hoạt động, sáp nhập... phải nộp hồ sơ khai quyết toán thuế chậm nhất khi nào?",
+  "options": [
+   "Ngày thứ 30 kể từ ngày có quyết định",
+   "Ngày thứ 45 kể từ ngày có quyết định",
+   "Ngày thứ 60 kể từ ngày có quyết định",
+   "Ngày cuối cùng của tháng thứ 03"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 5 Điều 10: chậm nhất là ngày thứ 45 kể từ ngày người nộp thuế có quyết định về việc chấm dứt hoạt động, giải thể, phá sản, chấm dứt hợp đồng, cổ phần hóa doanh nghiệp nhà nước, chia, tách, sáp nhập, hợp nhất.",
+  "evidence": [
+   "Chậm nhất là ngày thứ 45 kể từ ngày người nộp thuế có quyết định về việc chấm dứt hoạt động"
+  ]
+ },
+ {
+  "id": "nd252-07",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Trung bình",
+  "q": "Cá nhân có thu nhập từ tiền lương, tiền công TRỰC TIẾP quyết toán thuế TNCN phải nộp hồ sơ quyết toán chậm nhất khi nào?",
+  "options": [
+   "Ngày cuối cùng của tháng thứ 03 kể từ ngày kết thúc năm dương lịch",
+   "Ngày cuối cùng của tháng thứ 04 kể từ ngày kết thúc năm dương lịch",
+   "Ngày 31/5 hằng năm",
+   "Ngày thứ 45 kể từ ngày kết thúc năm"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 5 Điều 10: chậm nhất là ngày cuối cùng của tháng thứ 04 kể từ ngày kết thúc năm dương lịch đối với hồ sơ quyết toán thuế TNCN của cá nhân có thu nhập từ tiền lương, tiền công trực tiếp quyết toán thuế.",
+  "evidence": [
+   "Chậm nhất là ngày cuối cùng của tháng thứ 04 kể từ ngày kết thúc năm dương lịch đối với hồ sơ quyết toán"
+  ]
+ },
+ {
+  "id": "nd252-08",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Khó",
+  "q": "Cá nhân cư trú là người nước ngoài kết thúc hợp đồng lao động tại Việt Nam phải làm gì về hồ sơ quyết toán TNCN?",
+  "options": [
+   "Nộp vào tháng thứ 04 của năm sau",
+   "Nộp trước khi xuất cảnh, nhưng không quá 45 ngày kể từ ngày kết thúc hợp đồng lao động",
+   "Nộp trong vòng 90 ngày sau khi xuất cảnh",
+   "Không phải quyết toán"
+  ],
+  "answer": 1,
+  "explain": "Điểm d khoản 5 Điều 10: nộp trước khi xuất cảnh đối với cá nhân cư trú là người nước ngoài kết thúc hợp đồng lao động tại Việt Nam, nhưng không quá 45 ngày kể từ ngày kết thúc hợp đồng lao động.",
+  "evidence": [
+   "Trước khi xuất cảnh đối với cá nhân cư trú là người nước ngoài kết thúc hợp đồng lao động tại Việt Nam"
+  ]
+ },
+ {
+  "id": "nd252-09",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Khó",
+  "q": "Cá nhân chuyển nhượng bất động sản đã được cấp Giấy chứng nhận quyền sử dụng đất. Thời hạn nộp hồ sơ khai thuế TNCN chậm nhất là khi nào?",
+  "options": [
+   "Ngày thứ 10 kể từ ngày ký hợp đồng",
+   "Ngày cuối cùng của thời hạn phải đăng ký biến động tại cơ quan có thẩm quyền theo pháp luật về đất đai",
+   "Ngày cuối cùng của tháng sau tháng ký hợp đồng",
+   "Ngày thứ 45 kể từ ngày ký hợp đồng"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 8 Điều 10: bất động sản đã được cấp Giấy chứng nhận thì hạn khai chậm nhất là ngày cuối cùng của thời hạn phải đăng ký biến động. Với nhà hình thành trong tương lai (điểm b) là ngày thứ 10 kể từ ngày tiếp theo ngày hợp đồng có hiệu lực.",
+  "evidence": [
+   "chậm nhất là ngày cuối cùng của thời hạn phải đăng ký biến động tại cơ quan có thẩm quyền"
+  ]
+ },
+ {
+  "id": "nd252-10",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "10",
+  "level": "Dễ",
+  "q": "Hộ kinh doanh, cá nhân kinh doanh thực hiện thời hạn nộp hồ sơ khai thuế theo văn bản nào?",
+  "options": [
+   "Theo chính Nghị định 252/2026/NĐ-CP",
+   "Theo Nghị định số 68/2026/NĐ-CP",
+   "Theo Thông tư 99/2025/TT-BTC",
+   "Theo Luật Thuế TNDN"
+  ],
+  "answer": 1,
+  "explain": "Khoản 9 Điều 10: thời hạn nộp hồ sơ khai thuế đối với hộ kinh doanh, cá nhân kinh doanh thực hiện theo Nghị định số 68/2026/NĐ-CP.",
+  "evidence": [
+   "Thời hạn nộp hồ sơ khai thuế đối với hộ kinh doanh, cá nhân kinh doanh thực hiện theo quy định tại",
+   "Nghị định số 68/2026/NĐ-CP"
+  ]
+ },
+ {
+  "id": "nd252-11",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "24",
+  "level": "Trung bình",
+  "q": "Tạm nộp thuế TNDN theo quý: tổng số đã tạm nộp của 04 quý không được thấp hơn bao nhiêu so với số thuế phải nộp theo quyết toán năm?",
+  "options": [
+   "50%",
+   "70%",
+   "80%",
+   "90%"
+  ],
+  "answer": 2,
+  "explain": "Điểm a khoản 3 Điều 24: tổng số đã tạm nộp của 04 quý không được thấp hơn 80% số thuế phải nộp theo quyết toán năm của người nộp thuế tự kê khai.",
+  "evidence": [
+   "không được thấp hơn 80% số thuế, khoản thu khác phải nộp theo quyết toán năm"
+  ]
+ },
+ {
+  "id": "nd252-12",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "24",
+  "level": "Khó",
+  "q": "Doanh nghiệp tạm nộp thuế TNDN quý I năm 2027. Theo khoản 2 Điều 24, hạn tạm nộp chậm nhất là ngày nào?",
+  "options": [
+   "Ngày 20/4/2027",
+   "Ngày 30/4/2027",
+   "Ngày 31/3/2027",
+   "Ngày 30/5/2027"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 24: hạn tạm nộp quý chậm nhất là ngày cuối cùng của tháng đầu của quý tiếp theo quý phát sinh nghĩa vụ. Quý I thì quý tiếp theo là quý II, tháng đầu là tháng 4, ngày cuối cùng là 30/4/2027.",
+  "evidence": [
+   "Thời hạn tạm nộp quý chậm nhất là ngày cuối cùng của tháng đầu của quý tiếp theo quý phát sinh nghĩa vụ thuế"
+  ]
+ },
+ {
+  "id": "nd252-13",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "24",
+  "level": "Khó",
+  "q": "Doanh nghiệp tạm nộp 04 quý thấp hơn mức tối thiểu theo quy định. Tiền chậm nộp trên số nộp thiếu được tính từ ngày nào?",
+  "options": [
+   "Từ ngày đầu của quý I năm sau",
+   "Từ ngày tiếp theo liền kề của ngày cuối cùng của thời hạn tạm nộp quý 04",
+   "Từ ngày nộp hồ sơ quyết toán",
+   "Không bị tính tiền chậm nộp"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 3 Điều 24: nộp thiếu so với số phải tạm nộp 04 quý thì phải nộp tiền chậm nộp trên số nộp thiếu kể từ ngày tiếp theo liền kề của ngày cuối cùng của thời hạn tạm nộp quý 04 đến ngày liền kề trước ngày nộp số còn thiếu.",
+  "evidence": [
+   "kể từ ngày tiếp theo liền kề của ngày cuối cùng của thời hạn tạm nộp quý 04"
+  ]
+ },
+ {
+  "id": "nd252-14",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "26",
+  "level": "Khó",
+  "q": "Doanh nghiệp có hạn nộp thuế là ngày 30/4, nộp 100 triệu đồng vào ngày 10/5 cùng năm. Theo Điều 26 Nghị định này và mức 0,03%/ngày tại Điều 16 Luật Quản lý thuế, tiền chậm nộp là bao nhiêu? (Giả định không thuộc trường hợp không tính chậm nộp.)",
+  "options": [
+   "270.000 đồng",
+   "300.000 đồng",
+   "330.000 đồng",
+   "30.000 đồng"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 1 Điều 26: tính từ ngày tiếp theo liền kề ngày cuối của hạn nộp (1/5) đến ngày liền kề trước ngày nộp (9/5) = 9 ngày. Tiền chậm nộp = 100.000.000 × 0,03% × 9 = 270.000 đồng. Mức 0,03%/ngày ở điểm a khoản 2 Điều 16 Luật QLT 108/2025/QH15. Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "Thời gian tính tiền chậm nộp được tính liên tục kể từ ngày tiếp theo liền kề của ngày cuối cùng của thời hạn nộp thuế"
+  ]
+ },
+ {
+  "id": "nd252-15",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "74",
+  "level": "Dễ",
+  "q": "Nghị định 252/2026/NĐ-CP có hiệu lực thi hành từ ngày nào?",
+  "options": [
+   "01/01/2026",
+   "01/7/2026",
+   "30/6/2026",
+   "01/01/2027"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 74: Nghị định có hiệu lực thi hành kể từ ngày 01 tháng 7 năm 2026.",
+  "evidence": [
+   "Nghị định này có hiệu lực thi hành kể từ ngày 01 tháng 7 năm 2026"
+  ]
+ },
+ {
+  "id": "nd252-16",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "74",
+  "level": "Trung bình",
+  "q": "Nghị định 252/2026/NĐ-CP thay thế nghị định nào về quy định chi tiết Luật Quản lý thuế?",
+  "options": [
+   "Nghị định 125/2020/NĐ-CP",
+   "Nghị định 126/2020/NĐ-CP",
+   "Nghị định 123/2020/NĐ-CP",
+   "Nghị định 132/2020/NĐ-CP"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 3 Điều 74: thay thế Nghị định 126/2020/NĐ-CP quy định chi tiết một số điều của Luật Quản lý thuế (cùng các nghị định sửa đổi 91/2022, 49/2025, 117/2025, 373/2025).",
+  "evidence": [
+   "Nghị định số 126/2020/NĐ-CP ngày 19 tháng 10 năm 2020 của Chính phủ quy định chi tiết một số điều"
+  ]
+ },
+ {
+  "id": "nd252-17",
+  "field": "Quản lý thuế",
+  "doc": "252/2026/NĐ-CP",
+  "art": "74",
+  "level": "Khó",
+  "q": "Nghị định 125/2020/NĐ-CP (xử phạt vi phạm hành chính về thuế, hóa đơn) sau ngày 01/7/2026 có còn hiệu lực không, theo Điều 74 Nghị định 252/2026/NĐ-CP?",
+  "options": [
+   "Hết hiệu lực từ 01/7/2026",
+   "Tiếp tục có hiệu lực thi hành từ 01/7/2026 cho đến khi có văn bản thay thế",
+   "Chỉ còn hiệu lực với hộ kinh doanh",
+   "Chỉ còn hiệu lực đến hết 31/12/2026"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 74: Nghị định 125/2020/NĐ-CP (sửa đổi bởi Nghị định 102/2021 và 310/2025) tiếp tục có hiệu lực kể từ 01/7/2026 cho đến khi có văn bản thay thế. Đáp án \"đến hết 31/12/2026\" liên quan khoản 2, chỉ về phân bổ thuế GTGT.",
+  "evidence": [
+   "tiếp tục có hiệu lực thi hành kể từ ngày 01 tháng 7 năm 2026 cho đến khi có văn bản thay thế"
+  ]
+ },
+ {
+  "id": "nd125-02",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "8",
+  "level": "Dễ",
+  "q": "Thời hiệu xử phạt đối với hành vi vi phạm THỦ TỤC thuế là bao lâu?",
+  "options": [
+   "01 năm",
+   "02 năm, kể từ ngày thực hiện hành vi vi phạm",
+   "05 năm",
+   "Không có thời hiệu"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 8: thời hiệu xử phạt đối với hành vi vi phạm thủ tục thuế là 02 năm, kể từ ngày thực hiện hành vi vi phạm.",
+  "evidence": [
+   "Thời hiệu xử phạt đối với hành vi vi phạm thủ tục thuế là 02 năm, kể từ ngày thực hiện hành vi vi phạm"
+  ]
+ },
+ {
+  "id": "nd125-03",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "8",
+  "level": "Trung bình",
+  "q": "Với hành vi vi phạm thủ tục thuế (trường hợp chung), 'ngày thực hiện hành vi vi phạm' để tính thời hiệu là ngày nào?",
+  "options": [
+   "Ngày cơ quan thuế phát hiện",
+   "Ngày kế tiếp ngày kết thúc thời hạn phải thực hiện thủ tục về thuế",
+   "Ngày cuối cùng của thời hạn phải thực hiện thủ tục",
+   "Ngày lập biên bản"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 8: ngày thực hiện hành vi vi phạm về thủ tục thuế là ngày kế tiếp ngày kết thúc thời hạn phải thực hiện thủ tục về thuế theo pháp luật quản lý thuế, trừ một số trường hợp được nêu riêng ngay sau đó.",
+  "evidence": [
+   "Ngày thực hiện hành vi vi phạm hành chính về thủ tục thuế là ngày kế tiếp ngày kết thúc thời hạn phải"
+  ]
+ },
+ {
+  "id": "nd125-04",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Dễ",
+  "q": "Nộp hồ sơ khai thuế quá thời hạn từ 01 ngày đến 30 ngày (không thuộc trường hợp cảnh cáo) bị phạt tiền ở khung nào?",
+  "options": [
+   "Từ 500.000 đồng đến 1.000.000 đồng",
+   "Từ 2.000.000 đồng đến 5.000.000 đồng",
+   "Từ 5.000.000 đồng đến 8.000.000 đồng",
+   "Từ 8.000.000 đồng đến 15.000.000 đồng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 13: phạt từ 2.000.000 đồng đến 5.000.000 đồng đối với hành vi nộp hồ sơ khai thuế quá thời hạn từ 01 ngày đến 30 ngày, trừ trường hợp cảnh cáo ở khoản 1.",
+  "evidence": [
+   "Phạt tiền từ 2.000.000 đồng đến 5.000.000 đồng đối với hành vi nộp hồ sơ khai thuế quá thời hạn từ 01"
+  ]
+ },
+ {
+  "id": "nd125-05",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Trung bình",
+  "q": "Khi nào hành vi nộp hồ sơ khai thuế quá hạn chỉ bị phạt cảnh cáo theo khoản 1 Điều 13?",
+  "options": [
+   "Quá hạn từ 01 đến 05 ngày và có tình tiết giảm nhẹ",
+   "Quá hạn từ 01 đến 30 ngày",
+   "Quá hạn dưới 10 ngày, không cần điều kiện khác",
+   "Quá hạn nhưng không phát sinh thuế"
+  ],
+  "answer": 0,
+  "explain": "Khoản 1 Điều 13: phạt cảnh cáo đối với hành vi nộp hồ sơ khai thuế quá thời hạn từ 01 ngày đến 05 ngày và có tình tiết giảm nhẹ.",
+  "evidence": [
+   "Phạt cảnh cáo đối với hành vi nộp hồ sơ khai thuế quá thời hạn từ 01 ngày đến 05 ngày và có tình tiết"
+  ]
+ },
+ {
+  "id": "nd125-06",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp nộp hồ sơ khai thuế muộn 45 ngày so với hạn (không có tình tiết đặc biệt). Khung phạt tiền theo Điều 13 là bao nhiêu?",
+  "options": [
+   "2.000.000 đến 5.000.000 đồng",
+   "5.000.000 đến 8.000.000 đồng",
+   "8.000.000 đến 15.000.000 đồng",
+   "15.000.000 đến 25.000.000 đồng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 13: quá hạn từ 31 ngày đến 60 ngày thì phạt từ 5.000.000 đồng đến 8.000.000 đồng. 45 ngày nằm trong khoảng này. (Tình huống do người soạn đặt.)",
+  "evidence": [
+   "Phạt tiền từ 5.000.000 đồng đến 8.000.000 đồng đối với hành vi nộp hồ sơ khai thuế quá thời hạn quy định từ 31 ngày đến 60 ngày"
+  ]
+ },
+ {
+  "id": "nd125-07",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Trung bình",
+  "q": "Nộp hồ sơ khai thuế quá hạn từ 61 ngày đến 90 ngày bị phạt trong khung nào?",
+  "options": [
+   "5.000.000 đến 8.000.000 đồng",
+   "8.000.000 đến 15.000.000 đồng",
+   "15.000.000 đến 25.000.000 đồng",
+   "Phạt 1 lần số thuế"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 4 Điều 13: quá hạn từ 61 ngày đến 90 ngày thì phạt từ 8.000.000 đồng đến 15.000.000 đồng.",
+  "evidence": [
+   "Nộp hồ sơ khai thuế quá thời hạn quy định từ 61 ngày đến 90 ngày"
+  ]
+ },
+ {
+  "id": "nd125-08",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp KHÔNG nộp hồ sơ khai thuế nhưng không phát sinh số thuế phải nộp. Khung phạt theo Điều 13 là bao nhiêu và biện pháp khắc phục là gì?",
+  "options": [
+   "Cảnh cáo; không có biện pháp khắc phục",
+   "Từ 8.000.000 đến 15.000.000 đồng; buộc nộp hồ sơ khai thuế",
+   "Từ 2.000.000 đến 5.000.000 đồng; buộc nộp tiền chậm nộp",
+   "Từ 15.000.000 đến 25.000.000 đồng"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 4 Điều 13: phạt 8.000.000 đến 15.000.000 đồng. Điểm b khoản 6: buộc nộp hồ sơ khai thuế, phụ lục kèm theo đối với hành vi tại điểm c, d khoản 4.",
+  "evidence": [
+   "Không nộp hồ sơ khai thuế nhưng không phát sinh số thuế phải nộp",
+   "Buộc nộp hồ sơ khai thuế, phụ lục kèm theo hồ sơ khai thuế đối với hành vi quy định tại điểm c, d"
+  ]
+ },
+ {
+  "id": "nd125-09",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Khó",
+  "q": "Doanh nghiệp nộp hồ sơ khai thuế quá hạn trên 90 ngày, có phát sinh thuế phải nộp, nhưng đã nộp đủ tiền thuế và tiền chậm nộp trước khi cơ quan thuế công bố quyết định kiểm tra. Khung phạt nào áp dụng?",
+  "options": [
+   "Phạt 1 lần số thuế trốn",
+   "Từ 15.000.000 đồng đến 25.000.000 đồng",
+   "Từ 8.000.000 đến 15.000.000 đồng",
+   "Không bị xử phạt"
+  ],
+  "answer": 1,
+  "explain": "Khoản 5 Điều 13: phạt 15.000.000 đến 25.000.000 đồng đối với nộp hồ sơ quá hạn trên 90 ngày, có phát sinh thuế và đã nộp đủ thuế, tiền chậm nộp trước thời điểm công bố quyết định kiểm tra, thanh tra hoặc lập biên bản. Khung này là ngoại lệ so với điểm a khoản 1 Điều 17 (nộp sau 90 ngày bị coi là trốn thuế).",
+  "evidence": [
+   "nộp hồ sơ khai thuế quá thời hạn trên 90 ngày kể từ ngày hết hạn nộp hồ sơ khai thuế, có phát sinh số thuế phải nộp và người nộp thuế đã"
+  ]
+ },
+ {
+  "id": "nd125-10",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "13",
+  "level": "Trung bình",
+  "q": "Biện pháp khắc phục hậu quả khi nộp hồ sơ khai thuế chậm dẫn đến chậm nộp tiền thuế (khoản 1 đến 4 Điều 13) là gì?",
+  "options": [
+   "Buộc nộp đủ số tiền chậm nộp tiền thuế vào ngân sách nhà nước",
+   "Buộc hủy hồ sơ khai thuế",
+   "Đình chỉ hoạt động kinh doanh",
+   "Không có biện pháp khắc phục"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 6 Điều 13: buộc nộp đủ số tiền chậm nộp tiền thuế vào ngân sách nhà nước đối với hành vi quy định tại các khoản 1, 2, 3 và 4 trong trường hợp chậm nộp hồ sơ dẫn đến chậm nộp tiền thuế.",
+  "evidence": [
+   "Buộc nộp đủ số tiền chậm nộp tiền thuế vào ngân sách nhà nước đối với hành vi vi phạm quy định tại"
+  ]
+ },
+ {
+  "id": "nd125-11",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "16",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp khai sai căn cứ tính thuế dẫn đến thiếu thuế nhưng các nghiệp vụ đã phản ánh đầy đủ trên sổ kế toán, hóa đơn, chứng từ hợp pháp. Mức phạt theo khoản 1 Điều 16 là bao nhiêu?",
+  "options": [
+   "10% số thuế khai thiếu",
+   "20% số tiền thuế khai thiếu",
+   "1 lần số thuế khai thiếu",
+   "1,5 lần số thuế khai thiếu"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 16: phạt 20% số tiền thuế khai thiếu hoặc số tiền thuế đã được miễn, giảm, hoàn cao hơn so với quy định.",
+  "evidence": [
+   "Phạt 20% số tiền thuế khai thiếu hoặc số tiền thuế đã được miễn, giảm, hoàn cao hơn so với quy định"
+  ]
+ },
+ {
+  "id": "nd125-12",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "16",
+  "level": "Khó",
+  "q": "Doanh nghiệp khai thiếu 50 triệu đồng thuế GTGT do khai sai số thuế được khấu trừ, các nghiệp vụ đã phản ánh đầy đủ trên sổ kế toán và hóa đơn, chứng từ hợp pháp. Theo Điều 16, doanh nghiệp bị xử lý thế nào? (Giả định hành vi thuộc điểm a khoản 1, không tình tiết khác.)",
+  "options": [
+   "Phạt 10 triệu đồng và buộc nộp đủ số thuế thiếu cùng tiền chậm nộp",
+   "Chỉ phải nộp 50 triệu, không bị phạt",
+   "Phạt 50 triệu đồng",
+   "Phạt 75 triệu đồng"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 1: phạt 20% × 50 triệu = 10 triệu đồng. Điểm a khoản 2: buộc nộp đủ số thuế thiếu và tiền chậm nộp vào ngân sách nhà nước; điểm b khoản 2: buộc điều chỉnh lại số lỗ, số thuế GTGT đầu vào được khấu trừ chuyển kỳ sau (nếu có). Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "Phạt 20% số tiền thuế khai thiếu hoặc số tiền thuế đã được miễn, giảm, hoàn cao hơn so với quy định",
+   "Buộc nộp đủ số tiền thuế thiếu, số tiền thuế được hoàn, miễn, giảm cao hơn quy định và tiền chậm nộp"
+  ]
+ },
+ {
+  "id": "nd125-13",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "16",
+  "level": "Khó",
+  "q": "Ngoài việc nộp đủ thuế thiếu và tiền chậm nộp, khoản 2 Điều 16 còn buộc người nộp thuế phải làm gì (nếu có)?",
+  "options": [
+   "Buộc điều chỉnh lại số lỗ, số thuế GTGT đầu vào được khấu trừ chuyển kỳ sau",
+   "Buộc đóng cửa cơ sở kinh doanh",
+   "Buộc hủy toàn bộ hóa đơn đã lập",
+   "Buộc nộp phạt gấp đôi"
+  ],
+  "answer": 0,
+  "explain": "Điểm b khoản 2 Điều 16: buộc điều chỉnh lại số lỗ, số thuế giá trị gia tăng đầu vào được khấu trừ chuyển kỳ sau (nếu có) đối với hành vi tại khoản 1.",
+  "evidence": [
+   "Buộc điều chỉnh lại số lỗ, số thuế giá trị gia tăng đầu vào được khấu trừ chuyển kỳ sau"
+  ]
+ },
+ {
+  "id": "nd125-14",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "17",
+  "level": "Trung bình",
+  "q": "Người nộp thuế thực hiện hành vi trốn thuế và có từ một tình tiết giảm nhẹ trở lên thì bị phạt bao nhiêu?",
+  "options": [
+   "1 lần số thuế trốn",
+   "1,5 lần số thuế trốn",
+   "2 lần số thuế trốn",
+   "3 lần số thuế trốn"
+  ],
+  "answer": 0,
+  "explain": "Khoản 1 Điều 17: phạt tiền 1 lần số thuế trốn đối với người nộp thuế có từ một tình tiết giảm nhẹ trở lên khi thực hiện một trong các hành vi nêu tại khoản này.",
+  "evidence": [
+   "Phạt tiền 1 lần số thuế trốn đối với người nộp thuế có từ một tình tiết giảm nhẹ trở lên"
+  ]
+ },
+ {
+  "id": "nd125-15",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "17",
+  "level": "Trung bình",
+  "q": "Người nộp thuế thực hiện hành vi trốn thuế nhưng KHÔNG có tình tiết tăng nặng cũng không có tình tiết giảm nhẹ thì bị phạt bao nhiêu?",
+  "options": [
+   "1 lần số thuế trốn",
+   "1,5 lần số tiền thuế trốn",
+   "2 lần số thuế trốn",
+   "3 lần số thuế trốn"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 17: phạt tiền 1,5 lần số tiền thuế trốn đối với người nộp thuế thực hiện một trong các hành vi tại khoản 1 mà không có tình tiết tăng nặng, giảm nhẹ.",
+  "evidence": [
+   "Phạt tiền 1,5 lần số tiền thuế trốn đối với người nộp thuế thực hiện một trong các hành vi"
+  ]
+ },
+ {
+  "id": "nd125-16",
+  "field": "Xử phạt vi phạm về thuế",
+  "doc": "125/2020/NĐ-CP",
+  "art": "17",
+  "level": "Khó",
+  "q": "Doanh nghiệp không nộp hồ sơ khai thuế, hoặc nộp sau 90 ngày kể từ ngày hết hạn, thì hành vi này được xử lý ra sao theo điểm a khoản 1 Điều 17?",
+  "options": [
+   "Luôn chỉ bị phạt theo Điều 13",
+   "Thuộc hành vi trốn thuế, trừ các trường hợp tại điểm b, c khoản 4 và khoản 5 Điều 13",
+   "Không bị xử phạt nếu đã nộp thuế",
+   "Chỉ bị nhắc nhở"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 17 xếp hành vi không nộp hồ sơ khai thuế hoặc nộp sau 90 ngày vào nhóm trốn thuế, trừ các trường hợp quy định tại điểm b, c khoản 4 và khoản 5 Điều 13 (không phát sinh thuế, hoặc đã nộp đủ thuế và tiền chậm nộp trước khi bị kiểm tra).",
+  "evidence": [
+   "nộp hồ sơ khai thuế sau 90 ngày, kể từ ngày hết thời hạn nộp hồ sơ khai thuế"
+  ]
+ },
+ {
+  "id": "nd253-01",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "69",
+  "level": "Dễ",
+  "q": "Nghị định 253/2026/NĐ-CP (hướng dẫn Luật Thuế TNCN) có hiệu lực thi hành từ ngày nào?",
+  "options": [
+   "01/01/2026",
+   "01/7/2026",
+   "01/01/2027",
+   "Ngày ký ban hành"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 69: Nghị định có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026.",
+  "evidence": [
+   "Nghị định này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026"
+  ]
+ },
+ {
+  "id": "nd253-02",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "69",
+  "level": "Trung bình",
+  "q": "Các quy định về thu nhập từ kinh doanh, từ tiền lương, tiền công của cá nhân cư trú trong Nghị định 253/2026 áp dụng từ kỳ tính thuế nào?",
+  "options": [
+   "Từ kỳ tính thuế năm 2025",
+   "Từ kỳ tính thuế năm 2026",
+   "Từ kỳ tính thuế năm 2027",
+   "Từ tháng 7 năm 2026"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 69: các quy định liên quan đến thu nhập từ kinh doanh, từ tiền lương, tiền công của cá nhân cư trú áp dụng từ kỳ tính thuế năm 2026. Riêng quy định tiền ăn giữa ca, ăn trưa áp dụng từ 01/7/2026.",
+  "evidence": [
+   "áp dụng từ kỳ tính thuế năm 2026"
+  ]
+ },
+ {
+  "id": "nd253-03",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "69",
+  "level": "Dễ",
+  "q": "Nghị định 253/2026/NĐ-CP thay thế nghị định nào quy định chi tiết Luật Thuế TNCN?",
+  "options": [
+   "Nghị định 65/2013/NĐ-CP",
+   "Nghị định 126/2020/NĐ-CP",
+   "Nghị định 125/2020/NĐ-CP",
+   "Nghị định 91/2014/NĐ-CP"
+  ],
+  "answer": 0,
+  "explain": "Khoản 2 Điều 69: Nghị định thay thế Nghị định số 65/2013/NĐ-CP ngày 27/6/2013 quy định chi tiết một số điều của Luật Thuế thu nhập cá nhân.",
+  "evidence": [
+   "Nghị định này thay thế Nghị định số 65/2013/NĐ-CP"
+  ]
+ },
+ {
+  "id": "nd253-04",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "47",
+  "level": "Dễ",
+  "q": "Con dưới 18 tuổi (kể cả con đẻ, con nuôi, con riêng của vợ hoặc chồng) có được tính là người phụ thuộc không?",
+  "options": [
+   "Có, thuộc nhóm người phụ thuộc theo điểm a khoản 2 Điều 47",
+   "Không, phải từ 18 tuổi trở lên",
+   "Chỉ khi đang đi học",
+   "Chỉ khi không có cha mẹ"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 2 Điều 47: con (con đẻ, con nuôi theo quy định của pháp luật, con riêng của vợ, con riêng của chồng) dưới 18 tuổi là đối tượng người phụ thuộc mà người nộp thuế có trách nhiệm nuôi dưỡng.",
+  "evidence": [
+   "dưới 18 tuổi"
+  ]
+ },
+ {
+  "id": "nd253-05",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "47",
+  "level": "Trung bình",
+  "q": "Con từ 18 tuổi trở lên trong trường hợp nào được tính là người phụ thuộc (điểm b khoản 2 Điều 47)?",
+  "options": [
+   "Con từ 18 tuổi bất kỳ",
+   "Con mất năng lực hành vi dân sự, là người khuyết tật hoặc không có khả năng lao động",
+   "Con đang đi làm có thu nhập ổn định",
+   "Con đã lập gia đình"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 2 Điều 47: con từ 18 tuổi trở lên trong các trường hợp: người mất năng lực hành vi dân sự; người khuyết tật; người không có khả năng lao động. Con đang học đại học, cao đẳng... thuộc điểm c với điều kiện thu nhập.",
+  "evidence": [
+   "người mất năng lực hành vi dân sự; người khuyết tật; người"
+  ]
+ },
+ {
+  "id": "nd253-06",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "48",
+  "level": "Trung bình",
+  "q": "Người nộp thuế đăng ký người phụ thuộc cùng hồ sơ chứng minh trong thời hạn nào theo điểm a khoản 2 Điều 48?",
+  "options": [
+   "Trước ngày 31 tháng 12 của năm tính thuế",
+   "Trước ngày 31 tháng 3 của năm sau",
+   "Trong vòng 30 ngày kể từ khi phát sinh nghĩa vụ nuôi dưỡng",
+   "Cùng thời điểm nộp tờ khai quý"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 2 Điều 48: người nộp thuế phải đã đăng ký thuế và đăng ký người phụ thuộc; thời hạn đăng ký cùng hồ sơ chứng minh là trước ngày 31 tháng 12 của năm tính thuế và thực hiện ổn định cho các năm sau nếu không có thay đổi.",
+  "evidence": [
+   "trước ngày 31 tháng 12 của năm tính thuế"
+  ]
+ },
+ {
+  "id": "nd253-07",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "48",
+  "level": "Trung bình",
+  "q": "Người nộp thuế có nhiều nguồn thu nhập từ tiền lương, tiền công thì tính giảm trừ gia cảnh cho bản thân như thế nào?",
+  "options": [
+   "Tính giảm trừ ở tất cả các nơi trả thu nhập",
+   "Tại một thời điểm chỉ lựa chọn tính giảm trừ cho bản thân tại một nơi trả thu nhập (tính đủ theo tháng)",
+   "Chỉ tính ở nơi có thu nhập cao nhất, không được lựa chọn",
+   "Không được tính giảm trừ"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 48: tại một thời điểm, người nộp thuế lựa chọn tính giảm trừ gia cảnh cho bản thân tại một nơi trả thu nhập, tính đủ theo tháng.",
+  "evidence": [
+   "tại một thời điểm người nộp thuế lựa chọn tính giảm trừ gia cảnh cho bản thân tại một nơi trả thu nhập"
+  ]
+ },
+ {
+  "id": "nd253-08",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "48",
+  "level": "Khó",
+  "q": "Trong năm tính thuế, cá nhân giảm trừ cho bản thân chưa đủ 12 tháng. Khi quyết toán thuế thì xử lý thế nào?",
+  "options": [
+   "Chỉ được giảm trừ đúng số tháng đã tính",
+   "Được giảm trừ đủ 12 tháng khi thực hiện quyết toán thuế",
+   "Mất quyền giảm trừ phần còn thiếu",
+   "Được giảm trừ gấp đôi tháng còn thiếu"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 48: trường hợp trong năm tính thuế cá nhân chưa giảm trừ cho bản thân hoặc giảm trừ chưa đủ 12 tháng thì được giảm trừ đủ 12 tháng khi thực hiện quyết toán thuế.",
+  "evidence": [
+   "thì được giảm trừ đủ 12 tháng khi thực hiện quyết toán thuế"
+  ]
+ },
+ {
+  "id": "nd253-09",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "49",
+  "level": "Dễ",
+  "q": "Khoản chi cho khám bệnh, chữa bệnh tại cơ sở y tế trong nước (thuộc danh mục do bảo hiểm y tế chi trả) được giảm trừ vào thu nhập chịu thuế tổng không quá bao nhiêu mỗi năm?",
+  "options": [
+   "12 triệu đồng/năm",
+   "18 triệu đồng/năm",
+   "23 triệu đồng/năm",
+   "30 triệu đồng/năm"
+  ],
+  "answer": 2,
+  "explain": "Điểm a khoản 2 Điều 49: tổng không quá 23 triệu đồng/năm, áp dụng cho chi của người nộp thuế và người phụ thuộc, với điều kiện có hóa đơn, chứng từ theo khoản 3.",
+  "evidence": [
+   "tổng không quá 23 triệu đồng/năm"
+  ]
+ },
+ {
+  "id": "nd253-10",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "49",
+  "level": "Dễ",
+  "q": "Khoản chi cho giáo dục, đào tạo tại cơ sở trong nước được giảm trừ tổng không quá bao nhiêu mỗi năm?",
+  "options": [
+   "12 triệu đồng/năm",
+   "24 triệu đồng/năm",
+   "36 triệu đồng/năm",
+   "Không giới hạn"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 2 Điều 49: tổng không quá 24 triệu đồng/năm, gồm học phí giáo dục mầm non, phổ thông, nghề nghiệp, đại học và các kỹ năng chuyên môn khác tại cơ sở giáo dục - đào tạo.",
+  "evidence": [
+   "tổng không quá 24 triệu đồng/năm"
+  ]
+ },
+ {
+  "id": "nd253-11",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "50",
+  "level": "Trung bình",
+  "q": "Tổ chức trả thu nhập cho cá nhân cư trú không ký hợp đồng lao động (hoặc HĐLĐ dưới 03 tháng), mức chi trả từ 05 triệu đồng/lần trở lên. Khấu trừ thuế TNCN theo tỷ lệ nào?",
+  "options": [
+   "5% trên thu nhập",
+   "10% trên thu nhập trước khi trả thu nhập",
+   "20% trên thu nhập",
+   "Theo biểu lũy tiến từng phần"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 50: mức chi trả từ 05 triệu đồng/lần trở lên thì phải khấu trừ thuế theo tỷ lệ 10% trên thu nhập trước khi trả thu nhập cho cá nhân.",
+  "evidence": [
+   "theo tỷ lệ 10% trên thu nhập trước khi trả thu nhập cho cá nhân"
+  ]
+ },
+ {
+  "id": "nd253-12",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "50",
+  "level": "Khó",
+  "q": "Cá nhân cư trú không ký hợp đồng lao động nhận thu nhập dưới 05 triệu đồng/lần. Tổ chức trả thu nhập có phải khấu trừ 10% không?",
+  "options": [
+   "Luôn phải khấu trừ",
+   "Không bắt buộc; được khấu trừ 10% khi cá nhân có yêu cầu",
+   "Không được khấu trừ trong mọi trường hợp",
+   "Chỉ khấu trừ khi cá nhân có mã số thuế"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 50: trường hợp mức chi trả dưới 05 triệu đồng/lần thì tổ chức, cá nhân trả thu nhập được khấu trừ thuế theo tỷ lệ 10% khi cá nhân có yêu cầu.",
+  "evidence": [
+   "được khấu trừ thuế theo tỷ lệ 10% khi cá nhân có yêu cầu"
+  ]
+ },
+ {
+  "id": "nd253-13",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "50",
+  "level": "Trung bình",
+  "q": "Cá nhân cư trú ký hợp đồng lao động từ 03 tháng trở lên (kể cả ký tại nhiều nơi) bị khấu trừ thuế TNCN theo cách nào?",
+  "options": [
+   "Tỷ lệ 10% cố định tại mỗi nơi",
+   "Theo Biểu thuế lũy tiến từng phần",
+   "Tỷ lệ 20% tại nơi thứ hai",
+   "Không khấu trừ, tự quyết toán"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 50: đối với cá nhân cư trú ký hợp đồng lao động từ 03 tháng trở lên thì khấu trừ theo Biểu thuế lũy tiến từng phần, kể cả trường hợp ký hợp đồng từ 03 tháng trở lên tại nhiều nơi.",
+  "evidence": [
+   "kể cả trường hợp cá nhân ký hợp đồng từ 03 tháng trở lên tại nhiều nơi"
+  ]
+ },
+ {
+  "id": "nd253-14",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "50",
+  "level": "Khó",
+  "q": "Cá nhân chỉ có thu nhập thuộc diện khấu trừ 10%, ước tính tổng thu nhập chịu thuế sau giảm trừ gia cảnh chưa đến mức phải nộp thuế. Cá nhân làm gì để tổ chức trả thu nhập tạm chưa khấu trừ?",
+  "options": [
+   "Nộp đơn xin miễn thuế lên cơ quan thuế",
+   "Làm cam kết (theo mẫu) gửi tổ chức trả thu nhập, và chịu trách nhiệm về bản cam kết",
+   "Chỉ cần đăng ký mã số thuế",
+   "Không có cách nào, vẫn phải khấu trừ"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 50: cá nhân làm cam kết theo mẫu gửi tổ chức trả thu nhập để làm căn cứ tạm chưa khấu trừ; cá nhân chịu trách nhiệm về bản cam kết, gian lận bị xử lý. Cuối năm tổ chức trả thu nhập vẫn phải tổng hợp danh sách và nộp cho cơ quan thuế.",
+  "evidence": [
+   "cá nhân có thu nhập làm cam kết"
+  ]
+ },
+ {
+  "id": "nd253-15",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "57",
+  "level": "Dễ",
+  "q": "Thuế TNCN đối với thu nhập từ chuyển nhượng bất động sản của cá nhân cư trú được tính theo thuế suất nào trên giá chuyển nhượng?",
+  "options": [
+   "1%",
+   "2%",
+   "5%",
+   "25%"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 57: thuế TNCN từ chuyển nhượng bất động sản của cá nhân cư trú bằng giá chuyển nhượng nhân với thuế suất 2%; giá chuyển nhượng là giá ghi trên hợp đồng tại thời điểm chuyển nhượng.",
+  "evidence": [
+   "nhân (x) với thuế suất 2%"
+  ]
+ },
+ {
+  "id": "nd253-16",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "57",
+  "level": "Trung bình",
+  "q": "Cá nhân cư trú chuyển nhượng bất động sản, giá ghi trên hợp đồng chuyển nhượng là 3 tỷ đồng (giả định đã đúng quy định, không thuộc trường hợp giá thấp hơn bảng giá đất). Thuế TNCN phải nộp là bao nhiêu?",
+  "options": [
+   "30 triệu đồng",
+   "60 triệu đồng",
+   "75 triệu đồng",
+   "150 triệu đồng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 57: thuế = giá chuyển nhượng × 2% = 3.000 triệu × 2% = 60 triệu đồng. Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "nhân (x) với thuế suất 2%",
+   "giá chuyển nhượng bất động sản là giá ghi trên hợp đồng chuyển nhượng tại thời điểm chuyển nhượng"
+  ]
+ },
+ {
+  "id": "nd253-17",
+  "field": "Thuế TNCN",
+  "doc": "253/2026/NĐ-CP",
+  "art": "57",
+  "level": "Khó",
+  "q": "Chuyển nhượng quyền sử dụng đất mà trên hợp đồng không ghi giá đất, hoặc giá thấp hơn giá tính theo bảng giá đất (có hệ số điều chỉnh nếu có). Giá chuyển nhượng đất dùng để tính thuế là gì?",
+  "options": [
+   "Giá ghi trên hợp đồng, dù thấp",
+   "Giá đất theo bảng giá đất, hệ số điều chỉnh giá đất (nếu có) theo pháp luật về đất đai",
+   "Giá trung bình của ba hợp đồng gần nhất trong khu vực",
+   "Giá do hai bên tự thỏa thuận lại"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 57: trong các trường hợp đó giá chuyển nhượng đất là giá đất theo bảng giá đất, hệ số điều chỉnh giá đất (nếu có) theo quy định của pháp luật về đất đai.",
+  "evidence": [
+   "thì giá chuyển nhượng đất là giá đất theo bảng giá đất"
+  ]
+ },
+ {
+  "id": "nd320-01",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "24",
+  "level": "Dễ",
+  "q": "Nghị định 320/2025/NĐ-CP (hướng dẫn Luật Thuế TNDN) có hiệu lực từ khi nào và áp dụng từ kỳ tính thuế nào?",
+  "options": [
+   "Có hiệu lực từ 01/01/2026, áp dụng từ kỳ tính thuế 2026",
+   "Có hiệu lực từ ngày ký ban hành, áp dụng từ kỳ tính thuế TNDN năm 2025",
+   "Có hiệu lực từ 01/7/2026, áp dụng từ kỳ tính thuế 2026",
+   "Có hiệu lực từ ngày ký, áp dụng từ kỳ tính thuế 2024"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 24: Nghị định có hiệu lực kể từ ngày ký ban hành và áp dụng từ kỳ tính thuế TNDN năm 2025; doanh nghiệp được lựa chọn thời điểm áp dụng một số nội dung như quy định tại điểm a.",
+  "evidence": [
+   "kể từ ngày ký ban hành và áp dụng từ kỳ tính thuế thu nhập doanh nghiệp năm 2025"
+  ]
+ },
+ {
+  "id": "nd320-02",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "24",
+  "level": "Dễ",
+  "q": "Nghị định 320/2025/NĐ-CP thay thế nghị định nào về chính sách thuế TNDN?",
+  "options": [
+   "Nghị định 218/2013/NĐ-CP",
+   "Nghị định 126/2020/NĐ-CP",
+   "Nghị định 65/2013/NĐ-CP",
+   "Nghị định 123/2020/NĐ-CP"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 2 Điều 24: thay thế quy định về thuế TNDN tại Nghị định số 218/2013/NĐ-CP và các nghị định sửa đổi, bổ sung nêu tại các điểm b, c, d.",
+  "evidence": [
+   "Nghị định số 218/2013/NĐ-CP ngày 26 tháng 12 năm 2013"
+  ]
+ },
+ {
+  "id": "nd320-03",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "24",
+  "level": "Khó",
+  "q": "Quy định về chứng từ thanh toán không dùng tiền mặt tại điểm c khoản 1 Điều 9 Nghị định 320/2025 áp dụng từ thời điểm nào?",
+  "options": [
+   "Từ kỳ tính thuế năm 2025",
+   "Từ ngày Nghị định có hiệu lực thi hành",
+   "Từ ngày 01/01/2026",
+   "Từ ngày Luật Thuế TNDN có hiệu lực"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 24: quy định về chứng từ thanh toán không dùng tiền mặt tại điểm c khoản 1 Điều 9 và quy định về chuyển nhượng vốn tại điểm i khoản 3 Điều 12 áp dụng từ ngày Nghị định có hiệu lực thi hành, không áp dụng ngược về đầu kỳ tính thuế 2025 như các nội dung tại điểm a.",
+  "evidence": [
+   "áp dụng từ ngày Nghị định này có hiệu lực thi hành"
+  ]
+ },
+ {
+  "id": "nd320-04",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Dễ",
+  "q": "Thuế suất thuế TNDN phổ thông theo Điều 11 Nghị định 320/2025 là bao nhiêu (trừ các trường hợp riêng và ưu đãi)?",
+  "options": [
+   "15%",
+   "17%",
+   "20%",
+   "25%"
+  ],
+  "answer": 2,
+  "explain": "Khoản 1 Điều 11: thuế suất TNDN là 20%, trừ các trường hợp tại khoản 2, 3, 5 Điều 11 và đối tượng ưu đãi về thuế suất tại Điều 19.",
+  "evidence": [
+   "Thuế suất thuế thu nhập doanh nghiệp là 20%, trừ trường hợp"
+  ]
+ },
+ {
+  "id": "nd320-05",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Trung bình",
+  "q": "Tổng doanh thu làm căn cứ xác định doanh nghiệp thuộc diện thuế suất 15% hoặc 17% gồm những khoản nào?",
+  "options": [
+   "Chỉ doanh thu bán hàng, cung cấp dịch vụ",
+   "Doanh thu bán hàng, cung cấp dịch vụ (không gồm các khoản giảm trừ doanh thu), doanh thu hoạt động tài chính và thu nhập khác của năm trước liền kề",
+   "Chỉ doanh thu có hóa đơn",
+   "Doanh thu bán hàng cộng giá vốn"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 11: tổng doanh thu gồm doanh thu từ hoạt động bán hàng, cung cấp dịch vụ (không bao gồm các khoản giảm trừ doanh thu), doanh thu từ hoạt động tài chính và thu nhập khác trên Phụ lục kết quả hoạt động sản xuất kinh doanh kèm tờ khai quyết toán TNDN của kỳ tính thuế năm trước liền kề.",
+  "evidence": [
+   "doanh thu từ hoạt động tài chính và thu nhập khác trên Phụ lục"
+  ]
+ },
+ {
+  "id": "nd320-06",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Khó",
+  "q": "Kỳ tính thuế năm trước liền kề của doanh nghiệp chỉ có 8 tháng hoạt động với tổng doanh thu thực tế 2,4 tỷ đồng. Doanh thu để xác định thuế suất 15% hoặc 17% là bao nhiêu và thuế suất nào áp dụng?",
+  "options": [
+   "2,4 tỷ đồng, thuế suất 15%",
+   "3,6 tỷ đồng, thuế suất 17%",
+   "3,0 tỷ đồng, thuế suất 15%",
+   "2,4 tỷ đồng, thuế suất 17%"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 4 Điều 11: doanh thu bằng tổng doanh thu thực tế chia cho số tháng thực tế hoạt động nhân với 12 tháng = 2,4 / 8 × 12 = 3,6 tỷ đồng. Trên 3 tỷ đến không quá 50 tỷ đồng nên áp dụng thuế suất 17% (khoản 3). Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "chia cho số tháng doanh nghiệp thực tế hoạt động sản xuất, kinh doanh trong kỳ tính thuế nhân với 12 tháng"
+  ]
+ },
+ {
+  "id": "nd320-07",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp mới thành lập trong kỳ tính thuế, dự kiến tổng doanh thu không quá 03 tỷ đồng. Tạm nộp thuế hàng quý theo mức nào?",
+  "options": [
+   "Theo thuế suất 20%",
+   "Theo thuế suất 15% tương ứng",
+   "Không phải tạm nộp trong năm đầu",
+   "Theo thuế suất 17%"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 4 Điều 11: doanh nghiệp mới thành lập dự kiến doanh thu không quá 03 tỷ đồng hoặc không quá 50 tỷ đồng thì tạm nộp hàng quý theo thuế suất 15% hoặc 17% tương ứng; nếu cuối kỳ không đáp ứng điều kiện thì nộp bổ sung thuế thiếu và tiền chậm nộp.",
+  "evidence": [
+   "thì doanh nghiệp xác định tạm nộp hàng quý tương ứng theo mức thuế suất 15% hoặc 17%"
+  ]
+ },
+ {
+  "id": "nd320-08",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Khó",
+  "q": "Doanh nghiệp là công ty con, hoặc có quan hệ liên kết với doanh nghiệp không đáp ứng điều kiện thuế suất 15%/17% thì sao?",
+  "options": [
+   "Vẫn được áp dụng 15% hoặc 17% nếu doanh thu riêng đủ điều kiện",
+   "Không được áp dụng thuế suất 15% và 17% theo điểm c khoản 4 Điều 11",
+   "Chỉ không được áp dụng 15%",
+   "Được áp dụng sau 05 năm"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 4 Điều 11: thuế suất 15% và 17% không áp dụng đối với doanh nghiệp là công ty con hoặc công ty có quan hệ liên kết mà doanh nghiệp trong quan hệ liên kết không phải là doanh nghiệp đáp ứng điều kiện áp dụng các mức thuế suất đó.",
+  "evidence": [
+   "là công ty con hoặc công ty có quan hệ liên kết mà doanh nghiệp trong quan hệ liên kết không phải là doanh nghiệp đáp ứng điều kiện"
+  ]
+ },
+ {
+  "id": "nd320-09",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "11",
+  "level": "Trung bình",
+  "q": "Thuế suất thuế TNDN đối với hoạt động thăm dò, khai thác tài nguyên quý hiếm (bạch kim, vàng, bạc, đá quý, đất hiếm...) là bao nhiêu?",
+  "options": [
+   "20%",
+   "32% đến 50%",
+   "50%",
+   "25% đến 50%"
+  ],
+  "answer": 2,
+  "explain": "Điểm b khoản 5 Điều 11: thuế suất 50% đối với hoạt động thăm dò, khai thác tài nguyên quý hiếm (có trường hợp giảm theo điều kiện về diện tích mỏ). Hoạt động dầu khí là từ 25% đến 50% (điểm a).",
+  "evidence": [
+   "tài nguyên quý hiếm khác theo quy định của pháp luật) là 50%"
+  ]
+ },
+ {
+  "id": "nd320-10",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "7",
+  "level": "Dễ",
+  "q": "Thời gian chuyển lỗ tối đa theo Điều 7 Nghị định 320/2025 là bao lâu?",
+  "options": [
+   "03 năm",
+   "05 năm liên tục, kể từ năm tiếp theo năm phát sinh lỗ",
+   "07 năm",
+   "Không giới hạn"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 7: doanh nghiệp chuyển toàn bộ và liên tục số lỗ vào thu nhập chịu thuế những năm tiếp theo, thời gian chuyển lỗ tính liên tục không quá 05 năm, kể từ năm tiếp theo năm phát sinh lỗ.",
+  "evidence": [
+   "Thời gian chuyển lỗ tính liên tục không quá 05 năm, kể từ năm tiếp theo năm phát sinh lỗ"
+  ]
+ },
+ {
+  "id": "nd320-11",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "7",
+  "level": "Trung bình",
+  "q": "Lỗ phát sinh trong kỳ tính thuế được xác định thế nào?",
+  "options": [
+   "Chênh lệch âm giữa doanh thu và chi phí theo sổ kế toán",
+   "Số chênh lệch âm về thu nhập tính thuế, chưa bao gồm các khoản lỗ kết chuyển từ các năm trước",
+   "Tổng các khoản chi không được trừ",
+   "Lợi nhuận kế toán âm trên báo cáo tài chính"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 7: lỗ phát sinh trong kỳ tính thuế là số chênh lệch âm về thu nhập tính thuế chưa bao gồm các khoản lỗ được kết chuyển từ các năm trước chuyển sang.",
+  "evidence": [
+   "là số chênh lệch âm về thu nhập tính thuế chưa bao gồm các khoản lỗ"
+  ]
+ },
+ {
+  "id": "nd320-12",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "7",
+  "level": "Trung bình",
+  "q": "Khi xác định số thuế TNDN tạm nộp theo quý, việc chuyển lỗ thực hiện thế nào?",
+  "options": [
+   "Không được chuyển lỗ khi tạm nộp",
+   "Tạm thời chuyển lỗ vào thu nhập các quý của năm, chuyển lỗ chính thức khi lập tờ khai quyết toán năm",
+   "Chuyển lỗ chính thức ngay từng quý",
+   "Chỉ chuyển lỗ khi cơ quan thuế đồng ý"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 7: doanh nghiệp tạm thời chuyển lỗ vào thu nhập của các quý của năm khi xác định số thuế tạm nộp theo quý và chuyển chính thức vào năm khi lập tờ khai quyết toán thuế năm.",
+  "evidence": [
+   "Doanh nghiệp tạm thời chuyển lỗ vào thu nhập của các quý của năm khi xác định số thuế tạm nộp theo quý"
+  ]
+ },
+ {
+  "id": "nd320-13",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "7",
+  "level": "Khó",
+  "q": "Cơ quan thuế kiểm tra, xác định số lỗ được chuyển khác với số doanh nghiệp tự xác định. Số lỗ được chuyển xác định theo đâu?",
+  "options": [
+   "Theo số doanh nghiệp tự xác định",
+   "Theo kết luận của cơ quan kiểm tra, thanh tra, nhưng vẫn bảo đảm chuyển lỗ liên tục không quá 05 năm",
+   "Theo số trung bình của hai bên",
+   "Theo báo cáo kiểm toán độc lập"
+  ],
+  "answer": 1,
+  "explain": "Điểm b1 khoản 2 Điều 7: số lỗ được chuyển xác định theo kết luận của cơ quan kiểm tra, thanh tra nhưng bảo đảm chuyển lỗ toàn bộ và liên tục không quá 05 năm kể từ năm tiếp theo năm phát sinh lỗ.",
+  "evidence": [
+   "thì số lỗ được chuyển xác định theo kết luận của cơ quan kiểm tra, thanh tra"
+  ]
+ },
+ {
+  "id": "nd320-14",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "7",
+  "level": "Dễ",
+  "q": "Quá 05 năm kể từ năm tiếp theo năm phát sinh lỗ mà số lỗ chưa chuyển hết thì xử lý thế nào?",
+  "options": [
+   "Tiếp tục chuyển thêm 05 năm",
+   "Không được chuyển vào thu nhập của các năm tiếp theo",
+   "Được tính vào chi phí được trừ",
+   "Được hoàn thuế phần lỗ"
+  ],
+  "answer": 1,
+  "explain": "Điểm b2 khoản 2 Điều 7: quá thời hạn 05 năm mà số lỗ phát sinh chưa chuyển hết thì không được chuyển vào thu nhập của các năm tiếp theo.",
+  "evidence": [
+   "sẽ không được chuyển vào thu nhập của các năm tiếp theo"
+  ]
+ },
+ {
+  "id": "nd320-15",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "9",
+  "level": "Dễ",
+  "q": "Khoản chi mua hàng hóa, dịch vụ từng lần có giá trị từ bao nhiêu trở lên phải có chứng từ thanh toán không dùng tiền mặt mới được tính vào chi phí được trừ?",
+  "options": [
+   "Từ 02 triệu đồng",
+   "Từ 05 triệu đồng",
+   "Từ 10 triệu đồng",
+   "Từ 20 triệu đồng"
+  ],
+  "answer": 1,
+  "explain": "Điểm c khoản 1 Điều 9: khoản chi có chứng từ thanh toán không dùng tiền mặt đối với trường hợp mua hàng hóa, dịch vụ và các khoản thanh toán khác từng lần có giá trị từ 05 triệu đồng trở lên.",
+  "evidence": [
+   "từng lần có giá trị từ 05 triệu đồng trở lên"
+  ]
+ },
+ {
+  "id": "nd320-16",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "9",
+  "level": "Khó",
+  "q": "Doanh nghiệp mua hàng của cùng một người bán, mỗi lần dưới 05 triệu đồng nhưng nhiều lần trong cùng một ngày, tổng từ 05 triệu đồng trở lên. Điều kiện để tính vào chi phí được trừ là gì?",
+  "options": [
+   "Không cần chứng từ thanh toán đặc biệt vì mỗi lần dưới 05 triệu",
+   "Có chứng từ thanh toán không dùng tiền mặt",
+   "Chỉ cần biên bản giao nhận",
+   "Không được tính vào chi phí"
+  ],
+  "answer": 1,
+  "explain": "Điểm c1 khoản 1 Điều 9: mua hàng hóa, dịch vụ của một người bán có giá trị dưới 05 triệu đồng nhưng mua nhiều lần trong cùng một ngày có tổng giá trị từ 05 triệu đồng trở lên thì chỉ được tính vào chi phí được trừ khi có chứng từ thanh toán không dùng tiền mặt.",
+  "evidence": [
+   "nhưng mua nhiều lần trong cùng một ngày có tổng giá trị từ 05 triệu đồng trở lên"
+  ]
+ },
+ {
+  "id": "nd320-17",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "9",
+  "level": "Khó",
+  "q": "Chi phí nghiên cứu và phát triển của doanh nghiệp được tính vào chi phí được trừ ở mức tối đa bao nhiêu so với chi phí thực tế (theo điểm a1 khoản 1 Điều 9)?",
+  "options": [
+   "100% chi phí thực tế",
+   "150% chi phí thực tế",
+   "200% chi phí thực tế",
+   "300% chi phí thực tế"
+  ],
+  "answer": 2,
+  "explain": "Điểm a1 khoản 1 Điều 9: khoản chi phí phát sinh liên quan đến hoạt động nghiên cứu và phát triển được tính vào chi phí được trừ tối đa không quá 200% tính trên chi phí thực tế cho hoạt động này (không gồm các khoản chi tại khoản 3 Điều 10), theo các điều kiện của điểm này.",
+  "evidence": [
+   "tối đa không quá 200% tính trên chi phí thực tế cho hoạt động này"
+  ]
+ },
+ {
+  "id": "nd320-18",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "10",
+  "level": "Trung bình",
+  "q": "Phần chi đóng góp bảo hiểm hưu trí bổ sung, bảo hiểm hưu trí tự nguyện, bảo hiểm nhân thọ cho người lao động vượt mức nào thì không được trừ?",
+  "options": [
+   "Vượt 03 triệu đồng/tháng/người",
+   "Vượt 05 triệu đồng/tháng/người",
+   "Vượt 10 triệu đồng/tháng/người",
+   "Vượt 01 triệu đồng/tháng/người"
+  ],
+  "answer": 1,
+  "explain": "Điểm đ khoản 2 Điều 10: phần chi vượt mức 05 triệu đồng/tháng/người để đóng góp tham gia bảo hiểm hưu trí bổ sung, mua bảo hiểm hưu trí tự nguyện, bảo hiểm nhân thọ cho người lao động là khoản chi không được trừ.",
+  "evidence": [
+   "Phần chi vượt mức 05 triệu đồng/tháng/người để đóng góp tham gia bảo hiểm hưu trí bổ sung"
+  ]
+ },
+ {
+  "id": "nd320-19",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "10",
+  "level": "Trung bình",
+  "q": "Chi trang phục bằng tiền cho người lao động vượt mức bao nhiêu thì phần vượt không được trừ?",
+  "options": [
+   "03 triệu đồng/người/năm",
+   "05 triệu đồng/người/năm",
+   "10 triệu đồng/người/năm",
+   "Không có giới hạn nếu có chứng từ"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 10: phần chi trang phục bằng tiền cho người lao động vượt quá 05 triệu đồng/người/năm không được trừ. Chi bằng hiện vật phải có hóa đơn, chứng từ.",
+  "evidence": [
+   "Phần chi trang phục bằng tiền cho người lao động vượt quá 05 triệu đồng/người/năm"
+  ]
+ },
+ {
+  "id": "nd320-20",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "10",
+  "level": "Khó",
+  "q": "Doanh nghiệp trích lập quỹ dự phòng tiền lương. Mức trích hằng năm được tính vào chi phí tối đa là bao nhiêu và điều kiện đi kèm là gì?",
+  "options": [
+   "Không quá 10% quỹ tiền lương thực hiện, không cần điều kiện",
+   "Không quá 17% quỹ tiền lương thực hiện; sau khi trích lập doanh nghiệp không bị lỗ",
+   "Không quá 20% tổng chi phí",
+   "Không quá 17% doanh thu"
+  ],
+  "answer": 1,
+  "explain": "Điều 10: mức dự phòng hằng năm do doanh nghiệp quyết định nhưng không quá 17% quỹ tiền lương thực hiện; việc trích lập phải bảo đảm sau khi trích lập doanh nghiệp không bị lỗ, nếu bị lỗ thì không được trích đủ 17%.",
+  "evidence": [
+   "Mức dự phòng hàng năm do doanh nghiệp quyết định nhưng không quá 17% quỹ tiền lương thực hiện",
+   "Việc trích lập quỹ lương dự phòng phải đảm bảo sau khi trích lập, doanh nghiệp không bị lỗ"
+  ]
+ },
+ {
+  "id": "nd320-21",
+  "field": "Thuế TNDN",
+  "doc": "320/2025/NĐ-CP",
+  "art": "12",
+  "level": "Khó",
+  "q": "Doanh nghiệp Việt Nam có thu nhập từ đầu tư ở nước ngoài (nước chưa ký hiệp định tránh đánh thuế hai lần) kê khai thu nhập đó theo thuế suất nào?",
+  "options": [
+   "Thuế suất ưu đãi mà doanh nghiệp đang hưởng",
+   "20%, không áp dụng thuế suất ưu đãi (nếu có) trong nước",
+   "Thuế suất của nước doanh nghiệp đầu tư",
+   "15%"
+  ],
+  "answer": 1,
+  "explain": "Điểm b1 khoản 2 Điều 12: thuế suất để tính và kê khai thuế đối với thu nhập từ nước ngoài là 20%, không áp dụng mức thuế suất ưu đãi (nếu có) mà doanh nghiệp đang hưởng theo Luật Thuế TNDN của Việt Nam. Số thuế đã nộp ở nước ngoài được trừ nhưng không vượt số thuế tính theo Luật Việt Nam (điểm b2).",
+  "evidence": [
+   "là 20%, không áp dụng mức thuế suất ưu đãi (nếu có) mà doanh nghiệp Việt Nam đầu tư ra nước ngoài đang được hưởng"
+  ]
+ },
+ {
+  "id": "nd181-01",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "38",
+  "level": "Dễ",
+  "q": "Nghị định 181/2025/NĐ-CP (hướng dẫn Luật Thuế GTGT) có hiệu lực thi hành từ ngày nào?",
+  "options": [
+   "01/01/2025",
+   "01/7/2025",
+   "01/01/2026",
+   "01/7/2026"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 38: Nghị định có hiệu lực thi hành từ ngày 01 tháng 7 năm 2025.",
+  "evidence": [
+   "Nghị định này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2025"
+  ]
+ },
+ {
+  "id": "nd181-02",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "38",
+  "level": "Dễ",
+  "q": "Nghị định 181/2025/NĐ-CP thay thế nghị định nào quy định chi tiết Luật Thuế GTGT?",
+  "options": [
+   "Nghị định 209/2013/NĐ-CP",
+   "Nghị định 65/2013/NĐ-CP",
+   "Nghị định 218/2013/NĐ-CP",
+   "Nghị định 126/2020/NĐ-CP"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 2 Điều 38: thay thế Nghị định số 209/2013/NĐ-CP ngày 18/12/2013 (cùng Nghị định 49/2022 sửa đổi, bổ sung).",
+  "evidence": [
+   "Nghị định số 209/2013/NĐ-CP ngày 18 tháng 12 năm 2013"
+  ]
+ },
+ {
+  "id": "nd181-03",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "21",
+  "level": "Trung bình",
+  "q": "Khi cơ sở kinh doanh đã xác định phương pháp tính thuế GTGT theo doanh thu hằng năm, thời gian áp dụng ổn định là bao lâu?",
+  "options": [
+   "01 năm",
+   "02 năm liên tục",
+   "03 năm liên tục",
+   "05 năm liên tục"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 21: thời gian áp dụng ổn định phương pháp tính thuế là 02 năm liên tục.",
+  "evidence": [
+   "Thời gian áp dụng ổn định phương pháp tính thuế là 02 năm liên tục"
+  ]
+ },
+ {
+  "id": "nd181-04",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "21",
+  "level": "Khó",
+  "q": "Cơ sở kinh doanh mới thành lập, hoạt động 4 tháng trong năm với tổng doanh thu chịu thuế GTGT trên các tờ khai là 400 triệu đồng. Phương pháp tính thuế GTGT áp dụng là gì?",
+  "options": [
+   "Phương pháp tính trực tiếp theo doanh thu vì chưa đủ 12 tháng",
+   "Phương pháp khấu trừ thuế vì doanh thu ước tính cả năm 1,2 tỷ đồng từ 01 tỷ đồng trở lên",
+   "Phương pháp tính trực tiếp vì doanh thu thực tế dưới 01 tỷ đồng",
+   "Do cơ quan thuế chỉ định"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 1 Điều 21: doanh thu ước tính = tổng doanh thu các tháng hoạt động / số tháng × 12 = 400 / 4 × 12 = 1.200 triệu đồng, từ 01 tỷ đồng trở lên nên áp dụng phương pháp khấu trừ (nếu thực hiện đầy đủ chế độ kế toán, hóa đơn, chứng từ). Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "chia (:) số tháng hoạt động sản xuất, kinh doanh và nhân với (x) 12 tháng"
+  ]
+ },
+ {
+  "id": "nd181-05",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "21",
+  "level": "Khó",
+  "q": "Doanh thu hằng năm để xác định phương pháp khấu trừ thuế được lấy từ các tờ khai tháng của khoảng thời gian nào?",
+  "options": [
+   "Từ tháng 1 đến tháng 12 năm trước",
+   "Từ tháng 11 năm trước đến hết kỳ tính thuế tháng 10 năm hiện tại, trước năm xác định phương pháp",
+   "Từ tháng 7 năm trước đến tháng 6 năm hiện tại",
+   "Chỉ tháng cuối của năm trước"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 21: tổng cộng chỉ tiêu tổng doanh thu hàng hóa, dịch vụ bán ra chịu thuế trên tờ khai tháng từ tháng 11 năm trước đến hết kỳ tính thuế tháng 10 năm hiện tại (hoặc tờ khai quý từ quý 4 năm trước đến hết quý 3 năm hiện tại).",
+  "evidence": [
+   "từ tháng 11 năm trước đến hết kỳ tính thuế tháng 10 năm hiện tại"
+  ]
+ },
+ {
+  "id": "nd181-06",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "21",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp đang hoạt động có doanh thu hằng năm chịu thuế GTGT dưới 01 tỷ đồng muốn tự nguyện áp dụng phương pháp khấu trừ cần điều kiện gì?",
+  "options": [
+   "Chỉ cần đăng ký với cơ quan thuế",
+   "Đã thực hiện đầy đủ chế độ kế toán, sổ sách, hóa đơn, chứng từ theo quy định",
+   "Có vốn điều lệ trên 10 tỷ đồng",
+   "Đã hoạt động trên 05 năm"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 21: doanh nghiệp, hợp tác xã, liên hiệp hợp tác xã đang hoạt động có doanh thu hằng năm dưới 01 tỷ đồng đã thực hiện đầy đủ chế độ kế toán, sổ sách, hóa đơn, chứng từ thì được tự nguyện áp dụng (hộ, cá nhân kinh doanh không thuộc diện này).",
+  "evidence": [
+   "dưới 01 tỷ đồng đã thực hiện đầy đủ chế độ kế toán, sổ sách"
+  ]
+ },
+ {
+  "id": "nd181-07",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "20",
+  "level": "Trung bình",
+  "q": "Hóa đơn ghi giá thanh toán đã có thuế GTGT, giá thanh toán 110 triệu đồng, giá tính thuế 100 triệu đồng. Thuế GTGT đầu ra được xác định thế nào?",
+  "options": [
+   "110 − 100 = 10 triệu đồng",
+   "110 × 10% = 11 triệu đồng",
+   "100 × 10% + 110 = 120 triệu đồng",
+   "Không xác định được"
+  ],
+  "answer": 0,
+  "explain": "Khoản 2 Điều 20: trường hợp hóa đơn ghi giá thanh toán đã có thuế GTGT thì thuế đầu ra bằng giá thanh toán trừ giá tính thuế. Cách này tránh tính thuế lên cả phần thuế đã gộp. Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "đầu ra được xác định bằng giá thanh toán trừ giá tính thuế giá trị gia tăng"
+  ]
+ },
+ {
+  "id": "nd181-08",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "20",
+  "level": "Trung bình",
+  "q": "Thuế GTGT đầu vào được khấu trừ gồm các khoản nào theo khoản 3 Điều 20?",
+  "options": [
+   "Chỉ thuế ghi trên hóa đơn mua hàng trong nước",
+   "Thuế ghi trên hóa đơn GTGT mua hàng hóa, dịch vụ; chứng từ nộp thuế GTGT hàng nhập khẩu; chứng từ nộp thuế khi mua dịch vụ (theo quy định), và đáp ứng điều kiện khấu trừ",
+   "Mọi khoản thuế đã nộp trong kỳ",
+   "Chỉ thuế của hàng hóa nhập khẩu"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 20: thuế đầu vào được khấu trừ bằng tổng thuế ghi trên hóa đơn GTGT mua hàng hóa, dịch vụ, chứng từ nộp thuế GTGT của hàng hóa nhập khẩu hoặc chứng từ nộp thuế đối với trường hợp mua dịch vụ, và đáp ứng điều kiện khấu trừ tại Mục 1, Mục 2 Chương III.",
+  "evidence": [
+   "chứng từ nộp thuế giá trị gia tăng của hàng hóa nhập khẩu hoặc chứng từ nộp thuế đối với trường hợp mua dịch vụ"
+  ]
+ },
+ {
+  "id": "nd181-09",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "22",
+  "level": "Trung bình",
+  "q": "Giá thanh toán của vàng, bạc, đá quý bán ra (để tính giá trị gia tăng theo phương pháp tính trực tiếp) gồm những khoản nào?",
+  "options": [
+   "Chỉ giá trị vàng, không gồm tiền công",
+   "Giá thực tế bán ghi trên hóa đơn, gồm cả tiền công chế tác (nếu có), thuế GTGT và các khoản phụ thu, phí thu thêm mà bên bán được hưởng",
+   "Chỉ tiền công chế tác",
+   "Giá mua vào cộng 10%"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 22: giá thanh toán của vàng, bạc, đá quý bán ra là giá thực tế bán ghi trên hóa đơn, bao gồm cả tiền công chế tác (nếu có), thuế GTGT và các khoản phụ thu, phí thu thêm mà bên bán được hưởng.",
+  "evidence": [
+   "bao gồm cả tiền công chế tác (nếu có), thuế giá trị gia tăng và các khoản phụ thu, phí thu thêm"
+  ]
+ },
+ {
+  "id": "nd181-10",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "22",
+  "level": "Khó",
+  "q": "Cuối năm dương lịch, hoạt động mua, bán, chế tác vàng, bạc, đá quý của doanh nghiệp còn giá trị gia tăng âm. Xử lý thế nào theo khoản 4 Điều 22?",
+  "options": [
+   "Được kết chuyển sang năm sau không giới hạn",
+   "Không được kết chuyển sang năm sau; trong năm thì bù trừ với giá trị gia tăng dương hoặc kết chuyển sang kỳ sau",
+   "Được hoàn thuế ngay",
+   "Được tính vào chi phí được trừ"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 22: trong kỳ, giá trị gia tăng âm được bù trừ vào giá trị gia tăng dương, nếu không đủ thì kết chuyển để trừ vào kỳ sau trong năm. Kết thúc năm dương lịch, giá trị gia tăng âm không được kết chuyển (sang năm sau).",
+  "evidence": [
+   "giá trị gia tăng âm (-) không được kết chuyển"
+  ]
+ },
+ {
+  "id": "nd181-11",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "26",
+  "level": "Trung bình",
+  "q": "Hàng hóa, dịch vụ mua vào từ mức nào trở lên (đã bao gồm thuế GTGT) thì phải có chứng từ thanh toán không dùng tiền mặt mới được khấu trừ thuế?",
+  "options": [
+   "Từ 02 triệu đồng",
+   "Từ 05 triệu đồng",
+   "Từ 10 triệu đồng",
+   "Từ 20 triệu đồng"
+  ],
+  "answer": 1,
+  "explain": "Điều 26: cơ sở kinh doanh phải có chứng từ thanh toán không dùng tiền mặt đối với hàng hóa, dịch vụ mua vào (kể cả nhập khẩu) từ 05 triệu đồng trở lên đã bao gồm thuế GTGT.",
+  "evidence": [
+   "từ 05 triệu đồng trở lên đã bao gồm thuế giá trị gia tăng"
+  ]
+ },
+ {
+  "id": "nd181-12",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "26",
+  "level": "Khó",
+  "q": "Doanh nghiệp mua hàng giá chưa thuế 4,6 triệu đồng, thuế GTGT 10%, thanh toán bằng tiền mặt. Có phải có chứng từ thanh toán không dùng tiền mặt để được khấu trừ thuế đầu vào không?",
+  "options": [
+   "Không, vì giá chưa thuế dưới 05 triệu đồng",
+   "Có, vì giá đã bao gồm thuế là 5,06 triệu đồng, từ 05 triệu đồng trở lên",
+   "Không, vì chỉ áp dụng cho hàng nhập khẩu",
+   "Có, nhưng chỉ khi mua trên 10 triệu đồng"
+  ],
+  "answer": 1,
+  "explain": "Điều 26 tính ngưỡng 05 triệu đồng trên giá đã bao gồm thuế GTGT: 4,6 × 1,1 = 5,06 triệu đồng, từ 05 triệu trở lên nên phải có chứng từ thanh toán không dùng tiền mặt (trừ trường hợp đặc thù tại khoản 2). Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "từ 05 triệu đồng trở lên đã bao gồm thuế giá trị gia tăng"
+  ]
+ },
+ {
+  "id": "nd181-13",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "26",
+  "level": "Trung bình",
+  "q": "Chứng từ bên mua nộp tiền mặt vào tài khoản của bên bán có được coi là chứng từ thanh toán không dùng tiền mặt không?",
+  "options": [
+   "Có, vì có giao dịch ngân hàng",
+   "Không, bị loại trừ theo khoản 1 Điều 26",
+   "Có, nếu số tiền dưới 20 triệu đồng",
+   "Có, nếu bên bán xác nhận"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 26: chứng từ thanh toán không dùng tiền mặt theo Nghị định 52/2024/NĐ-CP, trừ các chứng từ bên mua nộp tiền mặt vào tài khoản của bên bán.",
+  "evidence": [
+   "trừ các chứng từ bên mua nộp tiền mặt vào tài khoản của bên bán"
+  ]
+ },
+ {
+  "id": "nd181-14",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "26",
+  "level": "Khó",
+  "q": "Hàng hóa, dịch vụ mua vào được thanh toán bằng cổ phiếu, trái phiếu theo quy định cụ thể trong hợp đồng. Điều kiện để khấu trừ thuế đầu vào là gì?",
+  "options": [
+   "Chỉ cần hóa đơn GTGT",
+   "Phải có hợp đồng mua bán dưới hình thức văn bản được lập trước đó",
+   "Phải có biên bản của ba bên",
+   "Không được khấu trừ"
+  ],
+  "answer": 1,
+  "explain": "Điểm d khoản 2 Điều 26: trường hợp thanh toán bằng cổ phiếu, trái phiếu mà phương thức này được quy định cụ thể trong hợp đồng thì phải có hợp đồng mua bán dưới hình thức văn bản được lập trước đó.",
+  "evidence": [
+   "thì phải có hợp đồng mua bán dưới hình thức văn bản được lập trước đó"
+  ]
+ },
+ {
+  "id": "nd181-15",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "18",
+  "level": "Trung bình",
+  "q": "Hàng hóa xuất khẩu áp dụng thuế suất 0% (trường hợp chung) phải có những chứng từ nào?",
+  "options": [
+   "Chỉ tờ khai hải quan",
+   "Hợp đồng bán, gia công hoặc ủy thác xuất khẩu; chứng từ thanh toán không dùng tiền mặt; tờ khai hải quan theo quy định",
+   "Chỉ hợp đồng và hóa đơn",
+   "Chỉ chứng từ thanh toán"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 18: đối với hàng hóa xuất khẩu phải có hợp đồng bán, gia công hoặc ủy thác xuất khẩu, chứng từ thanh toán không dùng tiền mặt và tờ khai hải quan theo quy định (trừ một số trường hợp đặc thù tại Điều 27, 28).",
+  "evidence": [
+   "Chứng từ thanh toán không dùng tiền mặt đối với hàng hóa xuất khẩu",
+   "Tờ khai hải quan theo quy định"
+  ]
+ },
+ {
+  "id": "nd181-16",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "29",
+  "level": "Khó",
+  "q": "Trong trường hợp ủy thác xuất khẩu, cơ sở nào là đối tượng được hoàn thuế GTGT hàng xuất khẩu?",
+  "options": [
+   "Bên nhận ủy thác xuất khẩu",
+   "Cơ sở kinh doanh có hàng hóa ủy thác xuất khẩu",
+   "Cơ quan hải quan",
+   "Cả hai bên cùng được hoàn"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 1 Điều 29: đối với ủy thác xuất khẩu, đối tượng được hoàn là cơ sở kinh doanh có hàng hóa ủy thác xuất khẩu.",
+  "evidence": [
+   "đối với trường hợp ủy thác xuất khẩu là cơ sở kinh doanh có hàng hóa ủy thác xuất khẩu"
+  ]
+ },
+ {
+  "id": "nd181-17",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "29",
+  "level": "Trung bình",
+  "q": "Cơ sở vừa xuất khẩu vừa bán nội địa, không hạch toán riêng được thuế đầu vào dùng cho xuất khẩu. Thuế đầu vào của hàng xuất khẩu xác định thế nào?",
+  "options": [
+   "Toàn bộ thuế đầu vào tính cho xuất khẩu",
+   "Theo tỷ lệ giữa doanh thu hàng hóa, dịch vụ xuất khẩu trên tổng doanh thu hàng hóa, dịch vụ chịu thuế của kỳ hoàn thuế",
+   "Theo tỷ lệ giữa chi phí xuất khẩu và tổng chi phí",
+   "Theo số lượng hợp đồng xuất khẩu"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 29: không hạch toán riêng được thì số thuế đầu vào của hàng hóa, dịch vụ xuất khẩu được xác định theo tỷ lệ giữa doanh thu hàng hóa, dịch vụ xuất khẩu trên tổng doanh thu hàng hóa, dịch vụ chịu thuế của kỳ hoàn thuế.",
+  "evidence": [
+   "xác định theo tỷ lệ giữa doanh thu của hàng hóa, dịch vụ xuất khẩu trên tổng doanh thu hàng hóa, dịch vụ chịu thuế của kỳ hoàn thuế"
+  ]
+ },
+ {
+  "id": "nd181-18",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "29",
+  "level": "Khó",
+  "q": "Phần thuế đầu vào của hàng xuất khẩu chưa được hoàn do vượt quá 10% doanh thu xuất khẩu của kỳ hoàn thuế được xử lý thế nào?",
+  "options": [
+   "Mất, không được xử lý tiếp",
+   "Được khấu trừ vào kỳ tính thuế tiếp theo để xác định số thuế được hoàn của kỳ hoàn thuế tiếp theo",
+   "Được tính vào chi phí được trừ ngay",
+   "Được hoàn vào cuối năm"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 29: số thuế đầu vào đã xác định cho hàng xuất khẩu nhưng chưa được hoàn do vượt quá 10% doanh thu xuất khẩu của kỳ hoàn thuế trước được khấu trừ vào kỳ tính thuế tiếp theo để xác định số thuế được hoàn của kỳ hoàn thuế tiếp theo.",
+  "evidence": [
+   "không vượt quá 10% doanh thu của hàng hóa, dịch vụ xuất khẩu của kỳ hoàn thuế"
+  ]
+ },
+ {
+  "id": "nd181-19",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "31",
+  "level": "Dễ",
+  "q": "Cơ sở chỉ sản xuất, cung cấp hàng hóa, dịch vụ chịu thuế suất 5% được hoàn thuế GTGT khi nào?",
+  "options": [
+   "Bất kỳ tháng nào có thuế đầu vào chưa khấu trừ hết",
+   "Có thuế đầu vào chưa khấu trừ hết từ 300 triệu đồng trở lên sau 12 tháng liên tục hoặc 04 quý liên tục",
+   "Sau 03 tháng liên tục",
+   "Sau 24 tháng liên tục"
+  ],
+  "answer": 1,
+  "explain": "Điều 31: cơ sở chỉ sản xuất, cung cấp hàng hóa, dịch vụ chịu thuế suất 5% có thuế đầu vào chưa khấu trừ hết từ 300 triệu đồng trở lên sau 12 tháng liên tục hoặc 04 quý liên tục thì được hoàn thuế.",
+  "evidence": [
+   "sau 12 tháng liên tục hoặc 04 quý liên tục"
+  ]
+ },
+ {
+  "id": "nd181-20",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "37",
+  "level": "Trung bình",
+  "q": "Cơ sở kinh doanh thuộc các trường hợp hoàn thuế tại Điều 29, 30, 31, 32 phải đáp ứng điều kiện nào sau đây theo khoản 1 Điều 37?",
+  "options": [
+   "Nộp thuế theo phương pháp khấu trừ, lập và lưu giữ sổ kế toán, chứng từ kế toán theo quy định và có tài khoản tiền gửi tại ngân hàng theo mã số thuế",
+   "Chỉ cần có mã số thuế",
+   "Nộp thuế theo phương pháp tính trực tiếp",
+   "Có kiểm toán độc lập báo cáo tài chính"
+  ],
+  "answer": 0,
+  "explain": "Khoản 1 Điều 37: là cơ sở kinh doanh nộp thuế GTGT theo phương pháp khấu trừ, lập và lưu giữ sổ kế toán, chứng từ kế toán theo quy định; có tài khoản tiền gửi tại ngân hàng theo mã số thuế của cơ sở kinh doanh.",
+  "evidence": [
+   "có tài khoản tiền gửi tại ngân hàng theo mã số thuế của cơ sở kinh doanh"
+  ]
+ },
+ {
+  "id": "nd181-21",
+  "field": "Thuế GTGT",
+  "doc": "181/2025/NĐ-CP",
+  "art": "39",
+  "level": "Khó",
+  "q": "Quy định hoàn thuế đối với hoạt động sản xuất, cung cấp hàng hóa, dịch vụ chịu thuế suất 5% (Điều 31) áp dụng với số thuế đầu vào nào theo Điều 39?",
+  "options": [
+   "Mọi khoản thuế đầu vào từ trước đến nay",
+   "Số thuế đầu vào chưa khấu trừ hết sử dụng cho hàng hóa, dịch vụ 5% phát sinh kể từ ngày Nghị định có hiệu lực thi hành",
+   "Chỉ số thuế đầu vào của năm 2024",
+   "Chỉ số thuế đầu vào từ 01/01/2026"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 39: Điều 31 áp dụng với số thuế GTGT đầu vào chưa được khấu trừ hết sử dụng cho sản xuất hàng hóa, cung cấp dịch vụ chịu thuế suất 5% phát sinh kể từ ngày Nghị định có hiệu lực thi hành (01/7/2025).",
+  "evidence": [
+   "phát sinh kể từ ngày Nghị định này có hiệu lực thi hành"
+  ]
+ },
+ {
+  "id": "nd254-01",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "43",
+  "level": "Dễ",
+  "q": "Nghị định 254/2026/NĐ-CP về hóa đơn, chứng từ điện tử có hiệu lực từ ngày nào?",
+  "options": [
+   "01/7/2025",
+   "01/01/2026",
+   "01/7/2026",
+   "01/01/2027"
+  ],
+  "answer": 2,
+  "explain": "Khoản 1 Điều 43: Nghị định có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026.",
+  "evidence": [
+   "Nghị định này có hiệu lực thi hành từ ngày 01 tháng 7 năm 2026"
+  ]
+ },
+ {
+  "id": "nd254-02",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "43",
+  "level": "Dễ",
+  "q": "Nghị định 254/2026/NĐ-CP làm hết hiệu lực nghị định nào quy định về hóa đơn, chứng từ?",
+  "options": [
+   "Nghị định 123/2020/NĐ-CP",
+   "Nghị định 125/2020/NĐ-CP",
+   "Nghị định 181/2025/NĐ-CP",
+   "Nghị định 65/2013/NĐ-CP"
+  ],
+  "answer": 0,
+  "explain": "Điểm a khoản 2 Điều 43: kể từ ngày Nghị định có hiệu lực, Nghị định 123/2020/NĐ-CP về hóa đơn, chứng từ hết hiệu lực (cùng các văn bản sửa đổi nêu tại điểm b, c). Nghị định 125/2020 (xử phạt) vẫn có hiệu lực theo Nghị định 252/2026.",
+  "evidence": [
+   "Nghị định số 123/2020/NĐ-CP ngày 19 tháng 10 năm 2020 của Chính phủ quy định về hóa đơn"
+  ]
+ },
+ {
+  "id": "nd254-03",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "4",
+  "level": "Trung bình",
+  "q": "Khi nào người bán vẫn phải lập hóa đơn điện tử dù không thu tiền?",
+  "options": [
+   "Không bao giờ, không thu tiền thì không phải lập",
+   "Khi hàng hóa, dịch vụ dùng để khuyến mại, quảng cáo, hàng mẫu, cho, biếu, tặng, trả thay lương cho người lao động, tiêu dùng nội bộ",
+   "Chỉ khi giá trị trên 10 triệu đồng",
+   "Chỉ khi người nhận yêu cầu"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 4: khi bán hàng hóa, cung cấp dịch vụ người bán phải lập hóa đơn điện tử, kể cả các trường hợp dùng để khuyến mại, quảng cáo, hàng mẫu; cho, biếu, tặng, trao đổi, trả thay lương cho người lao động và tiêu dùng nội bộ; xuất hàng dưới hình thức cho vay, cho mượn, trừ các trường hợp tại Điều 7.",
+  "evidence": [
+   "dùng để cho, biếu, tặng, trao đổi, trả thay lương cho người lao động và tiêu dùng nội bộ"
+  ]
+ },
+ {
+  "id": "nd254-04",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "4",
+  "level": "Dễ",
+  "q": "Ai chịu trách nhiệm trước pháp luật về tính chính xác của hóa đơn điện tử đã lập?",
+  "options": [
+   "Người mua",
+   "Người bán",
+   "Tổ chức cung cấp dịch vụ hóa đơn điện tử",
+   "Cơ quan thuế"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 4: người bán chịu trách nhiệm trước pháp luật về tính chính xác của hóa đơn đã lập.",
+  "evidence": [
+   "Người bán chịu trách nhiệm trước pháp luật về tính chính xác của hóa đơn đã lập"
+  ]
+ },
+ {
+  "id": "nd254-05",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "4",
+  "level": "Dễ",
+  "q": "Trước khi sử dụng hóa đơn điện tử, tổ chức kinh tế, hộ kinh doanh, cá nhân kinh doanh phải làm gì?",
+  "options": [
+   "Mua hóa đơn tại cơ quan thuế",
+   "Đăng ký sử dụng hóa đơn điện tử, chứng từ điện tử theo quy định của Bộ trưởng Bộ Tài chính",
+   "Chỉ cần thông báo bằng email cho khách hàng",
+   "Không cần làm gì"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 4: trước khi sử dụng hóa đơn điện tử, chứng từ điện tử phải thực hiện đăng ký sử dụng theo quy định của Bộ trưởng Bộ Tài chính.",
+  "evidence": [
+   "phải thực hiện đăng ký sử dụng hóa đơn điện tử, chứng từ điện tử theo quy định của Bộ trưởng Bộ Tài chính"
+  ]
+ },
+ {
+  "id": "nd254-06",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "5",
+  "level": "Dễ",
+  "q": "Hóa đơn điện tử được bảo quản, lưu trữ dưới dạng nào và phải bảo đảm điều gì khi có yêu cầu?",
+  "options": [
+   "Chỉ được lưu bản in giấy",
+   "Dưới dạng thông điệp dữ liệu và phải sẵn sàng in được ra giấy hoặc tra cứu được khi có yêu cầu",
+   "Chỉ lưu trên hệ thống của cơ quan thuế",
+   "Chỉ cần lưu 01 năm"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 5: hóa đơn điện tử, chứng từ điện tử được bảo quản, lưu trữ dưới dạng thông điệp dữ liệu và phải sẵn sàng in được ra giấy hoặc tra cứu được khi có yêu cầu.",
+  "evidence": [
+   "phải sẵn sàng in được ra giấy hoặc tra cứu được khi có yêu cầu"
+  ]
+ },
+ {
+  "id": "nd254-07",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "7",
+  "level": "Trung bình",
+  "q": "Hộ kinh doanh, cá nhân kinh doanh thuộc trường hợp lập bảng kê thu mua hàng hóa, dịch vụ theo pháp luật thuế TNDN có phải sử dụng hóa đơn điện tử không?",
+  "options": [
+   "Luôn phải sử dụng",
+   "Không phải sử dụng, trừ trường hợp đăng ký sử dụng hóa đơn điện tử",
+   "Chỉ phải sử dụng khi giá trị trên 05 triệu đồng",
+   "Chỉ phải sử dụng khi bán cho doanh nghiệp"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 7: trường hợp này không phải sử dụng hóa đơn điện tử, trừ trường hợp đăng ký sử dụng hóa đơn điện tử.",
+  "evidence": [
+   "thuộc trường hợp lập bảng kê thu mua hàng hóa, dịch vụ theo quy định pháp luật về thuế thu nhập doanh nghiệp trừ trường hợp đăng ký sử dụng hóa đơn điện tử"
+  ]
+ },
+ {
+  "id": "nd254-08",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "7",
+  "level": "Dễ",
+  "q": "Góp vốn bằng tài sản của tổ chức, cá nhân kinh doanh vào tổ chức kinh tế có phải lập hóa đơn điện tử không?",
+  "options": [
+   "Có, như bán hàng",
+   "Không phải sử dụng hóa đơn điện tử theo khoản 5 Điều 7",
+   "Chỉ khi tài sản trên 500 triệu đồng",
+   "Chỉ khi có yêu cầu của cơ quan thuế"
+  ],
+  "answer": 1,
+  "explain": "Khoản 5 Điều 7: góp vốn bằng tài sản của tổ chức, cá nhân kinh doanh vào tổ chức kinh tế thuộc trường hợp không phải sử dụng hóa đơn điện tử.",
+  "evidence": [
+   "Góp vốn bằng tài sản của tổ chức, cá nhân kinh doanh vào tổ chức kinh tế"
+  ]
+ },
+ {
+  "id": "nd254-09",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "7",
+  "level": "Trung bình",
+  "q": "Tài sản điều chuyển từ công ty mẹ đến các đơn vị thành viên hạch toán phụ thuộc có phải lập hóa đơn điện tử không?",
+  "options": [
+   "Có, lập hóa đơn GTGT",
+   "Không phải sử dụng hóa đơn điện tử (khoản 6 Điều 7)",
+   "Chỉ lập khi đơn vị thành viên ở tỉnh khác",
+   "Phải lập hóa đơn bán hàng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 6 Điều 7: tài sản điều chuyển từ công ty mẹ đến các đơn vị thành viên hạch toán phụ thuộc và ngược lại, giữa các đơn vị hạch toán phụ thuộc trong cơ sở kinh doanh, hoặc khi chia, tách, hợp nhất, sáp nhập, chuyển đổi loại hình doanh nghiệp không phải sử dụng hóa đơn điện tử.",
+  "evidence": [
+   "Tài sản điều chuyển từ công ty mẹ đến các đơn vị thành viên hạch toán phụ thuộc"
+  ]
+ },
+ {
+  "id": "nd254-10",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "7",
+  "level": "Khó",
+  "q": "Doanh nghiệp bán ngoại tệ không phải lập hóa đơn điện tử cho từng giao dịch. Cuối tháng đơn vị phải làm gì?",
+  "options": [
+   "Không phải làm gì",
+   "Lập bảng tổng hợp chi tiết giao dịch phát sinh trong tháng, chịu trách nhiệm về tính chính xác và cung cấp khi cơ quan thuế yêu cầu",
+   "Nộp hóa đơn gộp cho cơ quan thuế ngay",
+   "Lập hóa đơn cuối năm"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 7: đối với giao dịch bán ngoại tệ, cuối tháng đơn vị lập bảng tổng hợp chi tiết giao dịch phát sinh trong tháng, chịu trách nhiệm về tính chính xác từng giao dịch và cung cấp bảng tổng hợp khi cơ quan thuế hoặc cơ quan nhà nước có thẩm quyền yêu cầu.",
+  "evidence": [
+   "cuối tháng đơn vị thực hiện lập bảng tổng hợp chi tiết giao dịch phát sinh trong tháng"
+  ]
+ },
+ {
+  "id": "nd254-11",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "8",
+  "level": "Dễ",
+  "q": "Hóa đơn giá trị gia tăng dành cho đối tượng nào?",
+  "options": [
+   "Hộ kinh doanh nộp thuế theo phương pháp trực tiếp",
+   "Tổ chức kinh tế khai thuế GTGT theo phương pháp khấu trừ",
+   "Mọi cá nhân kinh doanh",
+   "Chỉ doanh nghiệp xuất khẩu"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 8: hóa đơn giá trị gia tăng là hóa đơn dành cho các tổ chức kinh tế khai thuế GTGT theo phương pháp khấu trừ.",
+  "evidence": [
+   "Hóa đơn giá trị gia tăng là hóa đơn dành cho các tổ chức kinh tế khai thuế giá trị gia tăng theo phương pháp khấu trừ"
+  ]
+ },
+ {
+  "id": "nd254-12",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "8",
+  "level": "Trung bình",
+  "q": "Tổ chức kinh tế, hộ kinh doanh, cá nhân kinh doanh khai thuế GTGT theo phương pháp trực tiếp sử dụng loại hóa đơn nào cho hoạt động bán hàng trong nội địa?",
+  "options": [
+   "Hóa đơn giá trị gia tăng",
+   "Hóa đơn bán hàng",
+   "Hóa đơn thương mại điện tử",
+   "Phiếu xuất kho kiêm vận chuyển nội bộ"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 2 Điều 8: hóa đơn bán hàng dành cho tổ chức kinh tế, hộ kinh doanh, cá nhân kinh doanh khai, tính thuế GTGT theo phương pháp trực tiếp.",
+  "evidence": [
+   "khai, tính thuế giá trị gia tăng theo phương pháp trực tiếp"
+  ]
+ },
+ {
+  "id": "nd254-13",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "8",
+  "level": "Trung bình",
+  "q": "Tổ chức, cá nhân trong khu phi thuế quan bán hàng vào nội địa phải ghi rõ gì trên hóa đơn bán hàng?",
+  "options": [
+   "Dành cho tổ chức, cá nhân trong khu phi thuế quan",
+   "Hàng hóa miễn thuế",
+   "Xuất khẩu tại chỗ",
+   "Không cần ghi gì thêm"
+  ],
+  "answer": 0,
+  "explain": "Điểm b khoản 2 Điều 8: khi bán hàng hóa, cung cấp dịch vụ vào nội địa và giữa các tổ chức, cá nhân trong khu phi thuế quan, trên hóa đơn ghi rõ “Dành cho tổ chức, cá nhân trong khu phi thuế quan”.",
+  "evidence": [
+   "Dành cho tổ chức, cá nhân trong khu phi thuế quan"
+  ]
+ },
+ {
+  "id": "nd254-14",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Dễ",
+  "q": "Thời điểm lập hóa đơn khi bán hàng hóa (trường hợp chung) là thời điểm nào?",
+  "options": [
+   "Khi thu được tiền",
+   "Thời điểm chuyển giao quyền sở hữu hoặc quyền sử dụng hàng hóa cho người mua, không phân biệt đã thu tiền hay chưa",
+   "Cuối tháng",
+   "Khi kết thúc hợp đồng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 9: thời điểm lập hóa đơn bán hàng hóa là thời điểm chuyển giao quyền sở hữu hoặc quyền sử dụng hàng hóa cho người mua, không phân biệt đã thu được tiền hay chưa thu được tiền.",
+  "evidence": [
+   "là thời điểm chuyển giao quyền sở hữu hoặc quyền sử dụng hàng hóa cho người mua"
+  ]
+ },
+ {
+  "id": "nd254-15",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Khó",
+  "q": "Hàng hóa xuất khẩu: người bán tự xác định thời điểm lập hóa đơn nhưng chậm nhất vào thời điểm nào?",
+  "options": [
+   "Cùng ngày ký hợp đồng",
+   "Không quá ngày làm việc tiếp theo kể từ ngày hàng hóa được thông quan",
+   "Không quá 07 ngày kể từ ngày thông quan",
+   "Cuối tháng thông quan"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 9: đối với xuất khẩu hàng hóa (kể cả gia công xuất khẩu), thời điểm lập hóa đơn do người bán tự xác định nhưng chậm nhất không quá ngày làm việc tiếp theo kể từ ngày hàng hóa được thông quan.",
+  "evidence": [
+   "chậm nhất không quá ngày làm việc tiếp theo kể từ ngày hàng hóa được thông quan"
+  ]
+ },
+ {
+  "id": "nd254-16",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Trung bình",
+  "q": "Cung cấp dịch vụ có thu tiền trước hoặc trong khi cung cấp dịch vụ. Thời điểm lập hóa đơn là khi nào?",
+  "options": [
+   "Khi hoàn thành dịch vụ, bất kể đã thu tiền",
+   "Thời điểm thu tiền (không gồm trường hợp thu tiền đặt cọc theo Bộ luật Dân sự để bảo đảm thực hiện hợp đồng)",
+   "Cuối quý",
+   "Khi ký hợp đồng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 9: thời điểm lập hóa đơn dịch vụ là thời điểm hoàn thành dịch vụ; trường hợp có thu tiền trước hoặc trong khi cung cấp dịch vụ thì là thời điểm thu tiền, không bao gồm thu tiền đặt cọc theo Bộ luật Dân sự để bảo đảm thực hiện hợp đồng.",
+  "evidence": [
+   "thì thời điểm lập hóa đơn là thời điểm thu tiền (không bao gồm trường hợp thu tiền đặt cọc"
+  ]
+ },
+ {
+  "id": "nd254-17",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Dễ",
+  "q": "Giao hàng nhiều lần hoặc bàn giao từng hạng mục, công đoạn dịch vụ thì lập hóa đơn thế nào?",
+  "options": [
+   "Chỉ lập một hóa đơn khi hoàn thành toàn bộ",
+   "Mỗi lần giao hàng hoặc bàn giao đều phải lập hóa đơn cho khối lượng, giá trị được giao tương ứng",
+   "Lập hóa đơn cuối tháng cho tất cả",
+   "Lập khi thu đủ tiền"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 9: trường hợp giao hàng nhiều lần hoặc bàn giao từng hạng mục, công đoạn dịch vụ thì mỗi lần giao hàng hoặc bàn giao đều phải lập hóa đơn cho khối lượng, giá trị hàng hóa, dịch vụ được giao tương ứng.",
+  "evidence": [
+   "mỗi lần giao hàng hoặc bàn giao đều phải lập hóa đơn cho khối lượng"
+  ]
+ },
+ {
+  "id": "nd254-18",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Khó",
+  "q": "Doanh nghiệp cung cấp dịch vụ logistic theo kỳ cho khách hàng là doanh nghiệp, cần đối soát số liệu. Dịch vụ phát sinh trong tháng 10/2026, thời điểm lập hóa đơn chậm nhất là ngày nào?",
+  "options": [
+   "Ngày 31/10/2026",
+   "Ngày 07/11/2026",
+   "Ngày 15/11/2026",
+   "Ngày 30/11/2026"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 4 Điều 9: thời điểm lập hóa đơn là thời điểm hoàn thành đối soát nhưng chậm nhất không quá ngày 07 của tháng sau tháng phát sinh việc cung cấp dịch vụ (hoặc không quá 07 ngày kể từ ngày kết thúc kỳ quy ước). Tháng 10/2026 thì chậm nhất 07/11/2026. Số liệu do người soạn tự đặt.",
+  "evidence": [
+   "chậm nhất không quá ngày 07 của tháng sau tháng phát sinh việc cung cấp dịch vụ hoặc không quá 07 ngày kể từ ngày kết thúc kỳ quy ước"
+  ]
+ },
+ {
+  "id": "nd254-19",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "9",
+  "level": "Khó",
+  "q": "Dịch vụ viễn thông phải đối soát dữ liệu kết nối giữa các cơ sở kinh doanh dịch vụ. Hóa đơn lập chậm nhất vào thời điểm nào?",
+  "options": [
+   "Ngày 07 của tháng sau",
+   "Khi hoàn thành đối soát cước dịch vụ nhưng chậm nhất không quá 02 tháng kể từ tháng phát sinh cước",
+   "Không quá 30 ngày kể từ khi ký hợp đồng",
+   "Cuối năm tài chính"
+  ],
+  "answer": 1,
+  "explain": "Điểm b khoản 4 Điều 9: đối với dịch vụ viễn thông, công nghệ thông tin, dữ liệu phải đối soát giữa các cơ sở kinh doanh dịch vụ, hóa đơn lập khi hoàn thành đối soát cước theo hợp đồng kinh tế nhưng chậm nhất không quá 02 tháng kể từ tháng phát sinh cước dịch vụ.",
+  "evidence": [
+   "chậm nhất không quá 02 tháng kể từ tháng phát sinh cước dịch vụ"
+  ]
+ },
+ {
+  "id": "nd254-20",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "11",
+  "level": "Trung bình",
+  "q": "Doanh nghiệp nhỏ và vừa, hộ kinh doanh ở địa bàn có điều kiện kinh tế - xã hội khó khăn được miễn phí dịch vụ hóa đơn điện tử trong bao lâu?",
+  "options": [
+   "06 tháng",
+   "12 tháng kể từ khi sử dụng hóa đơn điện tử",
+   "24 tháng",
+   "36 tháng"
+  ],
+  "answer": 1,
+  "explain": "Khoản 1 Điều 11: được miễn phí dịch vụ trong thời gian 12 tháng kể từ khi sử dụng hóa đơn điện tử, theo Danh mục địa bàn ưu đãi đầu tư.",
+  "evidence": [
+   "được miễn phí dịch vụ trong thời gian 12 tháng kể từ khi sử dụng hóa đơn điện tử"
+  ]
+ },
+ {
+  "id": "nd254-21",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "14",
+  "level": "Khó",
+  "q": "Hệ thống thông tin quản lý thuế gặp lỗi chưa nhận được dữ liệu hóa đơn không có mã. Sau khi Cục Thuế thông báo hệ thống hoạt động lại, trong bao lâu phải chuyển dữ liệu hóa đơn đến cơ quan thuế?",
+  "options": [
+   "Trong 01 ngày làm việc",
+   "Trong vòng 02 ngày làm việc",
+   "Trong 05 ngày làm việc",
+   "Trong 30 ngày"
+  ],
+  "answer": 1,
+  "explain": "Khoản 4 Điều 14: trong vòng 02 ngày làm việc kể từ ngày Cục Thuế thông báo Hệ thống thông tin quản lý thuế hoạt động trở lại bình thường, tổ chức kinh tế, tổ chức khác, tổ chức cung cấp dịch vụ chuyển dữ liệu hóa đơn đến cơ quan thuế.",
+  "evidence": [
+   "Trong vòng 02 ngày làm việc kể từ ngày Cục Thuế có thông báo Hệ thống thông tin quản lý thuế hoạt động trở lại bình thường"
+  ]
+ },
+ {
+  "id": "nd254-22",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "14",
+  "level": "Khó",
+  "q": "Người bán gặp bất khả kháng (chiến tranh, bạo loạn...) nên không lập, truyền được hóa đơn điện tử đúng hạn. Sau khi sự cố được khắc phục, người bán được lập và gửi hóa đơn trong bao lâu?",
+  "options": [
+   "Trong 01 ngày làm việc",
+   "Trong vòng 03 ngày làm việc kể từ ngày sự cố được khắc phục",
+   "Trong 10 ngày",
+   "Không giới hạn"
+  ],
+  "answer": 1,
+  "explain": "Điểm a khoản 5 Điều 14: trong vòng 03 ngày làm việc kể từ ngày sự cố được khắc phục, người bán được thực hiện việc lập và gửi hóa đơn điện tử tới cơ quan thuế.",
+  "evidence": [
+   "Trong vòng 03 ngày làm việc kể từ ngày sự cố được khắc phục, người bán được thực hiện việc lập và gửi hóa đơn điện tử tới cơ quan thuế"
+  ]
+ },
+ {
+  "id": "nd254-23",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "44",
+  "level": "Trung bình",
+  "q": "Biên lai giấy tự in, đặt in theo Nghị định 123/2020 chưa dùng hết được tiếp tục sử dụng đến thời điểm nào?",
+  "options": [
+   "Hết ngày 30/6/2026",
+   "Hết ngày 31/12/2026; từ 01/01/2027 phải tiêu hủy",
+   "Hết ngày 31/12/2027",
+   "Không giới hạn"
+  ],
+  "answer": 1,
+  "explain": "Khoản 2 Điều 44: biên lai giấy chưa sử dụng hết được tiếp tục sử dụng đến hết ngày 31/12/2026; từ ngày 01/01/2027 toàn bộ biên lai giấy chưa sử dụng phải tiêu hủy theo trình tự do Bộ trưởng Bộ Tài chính quy định.",
+  "evidence": [
+   "tiếp tục sử dụng cho đến hết ngày 31 tháng 12 năm 2026"
+  ]
+ },
+ {
+  "id": "nd254-24",
+  "field": "Hóa đơn, chứng từ",
+  "doc": "254/2026/NĐ-CP",
+  "art": "44",
+  "level": "Trung bình",
+  "q": "Từ ngày Nghị định 254/2026 có hiệu lực, hóa đơn đặt in của cơ quan thuế còn giá trị sử dụng không?",
+  "options": [
+   "Còn, dùng đến hết",
+   "Hết giá trị sử dụng; phải tiêu hủy phần chưa sử dụng theo trình tự quy định",
+   "Còn đến hết năm 2026",
+   "Chỉ còn giá trị với hộ kinh doanh"
+  ],
+  "answer": 1,
+  "explain": "Khoản 3 Điều 44: kể từ ngày Nghị định có hiệu lực, hóa đơn đặt in của cơ quan thuế hết giá trị sử dụng; các đơn vị sử dụng chưa hết phải tiêu hủy theo trình tự, thủ tục quy định.",
+  "evidence": [
+   "hóa đơn đặt in của cơ quan thuế hết giá trị sử dụng"
+  ]
+ }
+]

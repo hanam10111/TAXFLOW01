@@ -1,0 +1,11 @@
+# Caddy tự xin và tự gia hạn chứng chỉ HTTPS (Let's Encrypt) cho tên miền trong biến DOMAIN.
+{$DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 600MB
+	}
+	# Tài liệu kỹ thuật của API (Swagger) không cần cho người dùng cuối → không công khai ra Internet.
+	respond /api/docs* 404
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:3000
+}

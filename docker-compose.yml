@@ -1,0 +1,142 @@
+# TaxFlow – triển khai cơ bản. Sao chép .env.example → .env và điền giá trị TRƯỚC khi chạy:
+#   docker compose up -d --build
+#   docker compose run --rm bootstrap        # tạo tổ chức + tài khoản SUPER_ADMIN đầu tiên (không có dữ liệu mẫu)
+# Lưu trữ file: mặc định volume cục bộ; đặt STORAGE_DRIVER=s3 (+ S3_*) để dùng S3/MinIO (profile "minio").
+name: taxflow
+x-api-env: &api-env
+  NODE_ENV: production
+  DATABASE_URL: postgresql://taxflow:${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD}@postgres:5432/taxflow?schema=public
+  REDIS_URL: redis://redis:6379
+  JWT_SECRET: ${JWT_SECRET:?đặt JWT_SECRET (>= 32 ký tự ngẫu nhiên)}
+  CORS_ORIGINS: ${APP_URL:-http://localhost:3000}
+  APP_URL: ${APP_URL:-http://localhost:3000}
+  SELF_REGISTRATION: ${SELF_REGISTRATION:-0}
+  PLATFORM_TOKEN_TTL: ${PLATFORM_TOKEN_TTL:-14400}
+  TRUST_PROXY: ${TRUST_PROXY:-1}
+  TOOLS_DATA_DIR: /data/tools
+  TAXAI_ENABLED: "1"
+  TOOLS_MAX_UPLOAD_MB: ${TOOLS_MAX_UPLOAD_MB:-500}
+  TOOLS_MAX_FILES: ${TOOLS_MAX_FILES:-3000}
+  TOOLS_RETENTION_DAYS: ${TOOLS_RETENTION_DAYS:-14}
+  STORAGE_DRIVER: ${STORAGE_DRIVER:-local}
+  STORAGE_LOCAL_DIR: /data/storage
+  S3_ENDPOINT: ${S3_ENDPOINT:-}
+  S3_BUCKET: ${S3_BUCKET:-}
+  S3_REGION: ${S3_REGION:-}
+  S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:-}
+  S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:-}
+  S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-false}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASS: ${SMTP_PASS:-}
+  SMTP_FROM: ${SMTP_FROM:-}
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: { POSTGRES_USER: taxflow, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: taxflow }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U taxflow"], interval: 5s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redisdata:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, timeout: 3s, retries: 20 }
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    environment: *api-env
+    command: ["npx", "prisma", "migrate", "deploy"]
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: "no"
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment: { <<: *api-env, DISABLE_WORKERS: "1" }
+    volumes: [files:/data/storage, toolsdata:/data/tools]
+    ports: ["127.0.0.1:4000:4000"]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+  web:
+    build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "${WEB_API_URL:-http://api:4000}", TAXAI_URL: "${WEB_TAXAI_URL:-http://taxai:5000}" } }
+    restart: unless-stopped
+    ports: ["${WEB_BIND:-0.0.0.0}:3000:3000"]
+    depends_on: [api, taxai]
+  # Chỉ bật khi chạy trên máy chủ thật (COMPOSE_PROFILES=server trong .env): tự cấp HTTPS cho tên miền ${DOMAIN}.
+  caddy:
+    image: caddy:2-alpine
+    profiles: ["server"]
+    restart: unless-stopped
+    environment: { DOMAIN: "${DOMAIN:-}" }
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes: ["./deploy/Caddyfile:/etc/caddy/Caddyfile:ro", caddy_data:/data, caddy_config:/config]
+    depends_on: [web]
+  # Chỉ bật khi dùng máy tính cá nhân làm máy chủ qua Cloudflare Tunnel (truy-cap-tu-xa-*): COMPOSE_PROFILES=tunnel + TUNNEL_TOKEN trong .env.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
+    depends_on: [web]
+  worker:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment: { <<: *api-env, WORKER_ONLY: "1" }
+    volumes: [files:/data/storage]
+    depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
+  # Dịch vụ "Công cụ": worker chạy tờ khai/hóa đơn/tỷ giá (đọc/ghi thư mục việc chung với api qua volume toolsdata, không mở cổng mạng).
+  tools:
+    build: { context: ., dockerfile: apps/tools/Dockerfile }
+    restart: unless-stopped
+    cpus: "${TOOLS_CPUS:-2}"          # trần CPU của công cụ (OCR rất nặng): máy vẫn dùng bình thường khi đang xử lý. Máy mạnh/máy chủ riêng có thể tăng.
+    environment: { TOOLS_DATA: /data/tools, TOOLS_CONCURRENCY: "${TOOLS_CONCURRENCY:-2}", TOOLS_JOB_TIMEOUT: "${TOOLS_JOB_TIMEOUT:-3600}", TOOLS_RETENTION_DAYS: "${TOOLS_RETENTION_DAYS:-14}" }
+    volumes: [toolsdata:/data/tools]
+    depends_on: [api]
+  # TaxAI (tra cứu văn bản thuế): chỉ nhận người đã đăng nhập TaxFlow (cookie ký bằng JWT_SECRET), truy cập qua web tại /taxai.
+  taxai:
+    build: { context: ., dockerfile: apps/tools/Dockerfile }
+    restart: unless-stopped
+    command: ["gunicorn", "-b", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--timeout", "120", "tools_service.taxai_host:application"]
+    environment:
+      TOOLS_DATA: /data/tools
+      JWT_SECRET: ${JWT_SECRET:?đặt JWT_SECRET (>= 32 ký tự ngẫu nhiên)}
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      HEALTH_PORT: "5000"
+      TAXAI_BACKUP_HOURS: ${TAXAI_BACKUP_HOURS:-24}       # sao lưu CSDL TaxAI tự động mỗi N giờ (0 = tắt)
+      TAXAI_BACKUP_KEEP: ${TAXAI_BACKUP_KEEP:-7}          # giữ bao nhiêu bản tự động (mỗi bản ≈ cỡ CSDL, khoảng 100 MB)
+      TAXAI_RATE_SCALE: ${TAXAI_RATE_SCALE:-1}            # giới hạn tần suất truy cập API TaxAI (1 = mặc định, 0.5 = chặt gấp đôi, 0 = tắt)
+      ACADEMY_ALLOW_SELF_APPROVE: ${ACADEMY_ALLOW_SELF_APPROVE:-0}   # 1 = người soạn câu hỏi Academy được tự duyệt (mặc định: cần người thứ hai)
+    volumes: [toolsdata:/data/tools]
+    healthcheck: { test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:5000/healthz', timeout=4)"], interval: 15s, timeout: 6s, retries: 10, start_period: 40s }
+  bootstrap:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["tools"]
+    environment: { <<: *api-env, ORG_NAME: "${ORG_NAME:-}", ADMIN_EMAIL: "${ADMIN_EMAIL:-}", ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}", ADMIN_NAME: "${ADMIN_NAME:-}" }
+    command: ["node", "dist/cli/bootstrap.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: "no"
+  reset-password:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["tools"]
+    environment: { <<: *api-env, ADMIN_EMAIL: "${ADMIN_EMAIL:-}", NEW_PASSWORD: "${NEW_PASSWORD:-}" }
+    command: ["node", "dist/cli/reset-password.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: "no"
+  create-platform-admin:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    profiles: ["tools"]
+    environment: { <<: *api-env, PLATFORM_ADMIN_EMAIL: "${PLATFORM_ADMIN_EMAIL:-}", PLATFORM_ADMIN_PASSWORD: "${PLATFORM_ADMIN_PASSWORD:-}", PLATFORM_ADMIN_NAME: "${PLATFORM_ADMIN_NAME:-Quản trị nền tảng}" }
+    command: ["node", "dist/cli/create-platform-admin.js"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    restart: "no"
+  minio:
+    image: minio/minio:latest
+    profiles: ["minio"]
+    command: server /data --console-address ":9001"
+    environment: { MINIO_ROOT_USER: "${S3_ACCESS_KEY_ID:-minio}", MINIO_ROOT_PASSWORD: "${S3_SECRET_ACCESS_KEY:-}" }   # bắt buộc đặt S3_SECRET_ACCESS_KEY (>= 8 ký tự); để trống thì MinIO không khởi động – không có mật khẩu mặc định
+    volumes: [miniodata:/data]
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]       # chỉ truy cập từ chính máy chủ
+volumes: { pgdata: {}, redisdata: {}, files: {}, toolsdata: {}, miniodata: {}, caddy_data: {}, caddy_config: {} }
