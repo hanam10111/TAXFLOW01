@@ -33,9 +33,22 @@ export class AllExceptionsFilter implements ExceptionFilter {
         }
         case 'P2003': status = 400; message = 'Dữ liệu tham chiếu không hợp lệ hoặc đang được sử dụng.'; break;
         case 'P2025': status = 404; message = 'Không tìm thấy dữ liệu.'; break;
+        case 'P2023': status = 400; message = 'Tham số không hợp lệ.'; break; // ví dụ mã không đúng định dạng UUID
+        case 'P2010': // truy vấn thô: lỗi nhập liệu của Postgres (22P02 sai định dạng, 22007/22008 ngày giờ sai, 22021 byte không hợp lệ)
+          if (/\b(22P02|22007|22008|22021|22003)\b|invalid input syntax|invalid byte sequence|out of range/i.test(e.message)) { status = 400; message = 'Tham số không hợp lệ.'; break; }
+          this.log.error(`[${requestId}] Prisma ${e.code}: ${e.message}`); break;
         default:
           this.log.error(`[${requestId}] Prisma ${e.code}: ${e.message}`);
       }
+    } else if (e instanceof Prisma.PrismaClientValidationError) {
+      // Tham số truy vấn sai kiểu/giá trị (ngày không hợp lệ, trạng thái lạ, v.v.) là lỗi của người gọi, không phải lỗi máy chủ.
+      status = 400; message = 'Tham số không hợp lệ.';
+      this.log.warn(`[${requestId}] ${req.method} ${req.url} → tham số không hợp lệ`);
+    } else if (e && typeof e.status === 'number' && e.status >= 400 && e.status < 500 && typeof e.type === 'string') {
+      // Lỗi của body-parser (JSON hỏng, body quá lớn, mã hóa sai) — trả mã 4xx thay vì 500.
+      status = e.status; message = e.type === 'entity.too.large' ? 'Dữ liệu gửi lên quá lớn.' : 'Yêu cầu không hợp lệ.';
+    } else if (e?.message && /invalid byte sequence for encoding|\\u0000|0x00\b|22021/.test(String(e.message))) {
+      status = 400; message = 'Dữ liệu chứa ký tự không hợp lệ.'; // ký tự NUL (\0) không lưu được trong Postgres
     } else if (e?.message && /check_violation|violates check constraint|audit_logs là bảng|Tài liệu thuộc loại/.test(e.message)) {
       status = 400;
       message = /audit_logs/.test(e.message) ? 'Nhật ký hoạt động không thể bị sửa hoặc xóa.' : /Tài liệu thuộc loại/.test(e.message) ? 'Tài liệu thuộc loại này bắt buộc phải có kỳ kê khai.' : 'Dữ liệu không thỏa ràng buộc của hệ thống.';

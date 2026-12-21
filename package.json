@@ -10,5 +10,12 @@
     "dev:web": "pnpm --filter @taxflow/web dev",
     "test": "pnpm --filter @taxflow/api test",
     "db:migrate": "pnpm --filter @taxflow/api prisma:deploy"
+  },
+  "pnpm": {
+    "overrides": {
+      "postcss": ">=8.5.23",
+      "uuid": "^11.1.1",
+      "unzipper": ">=0.12.5"
+    }
   }
 }

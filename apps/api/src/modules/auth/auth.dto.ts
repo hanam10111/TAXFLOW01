@@ -1,7 +1,8 @@
 import { IsEmail, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
-export const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{10,128}$/;
-export const PASSWORD_MSG = 'Mật khẩu tối thiểu 10 ký tự, gồm cả chữ và số.';
+/** ≥10 ký tự, có chữ và số, và không phải mật khẩu phổ biến (từ thông dụng + vài chữ số/ký hiệu cuối). */
+export const PASSWORD_RULE = /^(?!(?:password|passw0rd|qwerty|qwertyuiop|admin|administrator|welcome|letmein|taxflow|iloveyou|vietnam|abcdefgh|abcdef|abc|123456|1234567890|0123456789)[0-9!@#$%^&*._-]*$)(?=.*[A-Za-z])(?=.*\d).{10,128}$/i;
+export const PASSWORD_MSG = 'Mật khẩu tối thiểu 10 ký tự, gồm cả chữ và số, không dùng mật khẩu quá phổ biến (ví dụ password1234).';
 
 export class LoginDto {
   @IsEmail({}, { message: 'Email không đúng định dạng.' }) email: string;

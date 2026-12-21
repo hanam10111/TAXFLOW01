@@ -4,7 +4,7 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."
 # Thư mục lưu bản sao lưu: mặc định ./backups; đặt BACKUP_DIR=... trong .env để lưu thẳng vào thư mục Google Drive / OneDrive đã đồng bộ.
-if [ -z "$BACKUP_DIR" ] && [ -f .env ]; then BACKUP_DIR=$(grep -E '^BACKUP_DIR=' .env | cut -d= -f2-); fi
+if [ -z "$BACKUP_DIR" ] && [ -f .env ]; then BACKUP_DIR=$(grep -E '^BACKUP_DIR=' .env | cut -d= -f2- || true); fi
 BACKUP_DIR=${BACKUP_DIR:-backups}
 TS=$(date +%Y%m%d-%H%M%S)
 mkdir -p "$BACKUP_DIR"

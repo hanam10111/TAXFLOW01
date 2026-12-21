@@ -2,6 +2,20 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## V5 – Phase 9 (Bảo mật & tuân thủ)
+
+**Tìm bằng kiểm thử tấn công thật, rồi sửa (DONE, có test):**
+- 229 trường hợp **lỗi 500** khi tham số truy vấn sai định dạng (UUID/ngày/trạng thái không hợp lệ, ký tự NUL) ở việc, tài liệu, doanh nghiệp, nhân viên, hỗ trợ, AI… → nay trả **400** gọn gàng; body quá lớn trả **413** thay vì 500.
+- Mật khẩu phổ biến (`password1234`, `qwerty…`) bị từ chối.
+- **Lỗi nghiêm trọng của script sao lưu đêm** `sao-luu-may-chu.sh`: khi `.env` không có `BACKUP_DIR` (mặc định!) script **thoát im lặng, không tạo bản sao lưu nào** (do `set -e` + `grep` không khớp). Đã sửa và thử lại.
+- Nâng cấp phụ thuộc có lỗ hổng bằng `pnpm.overrides` (postcss, uuid 11.x, unzipper): `pnpm audit --prod` từ 11 xuống 5 cảnh báo, còn lại chỉ là công cụ dòng lệnh/xây dựng (xem `docs/06-SECURITY.md`).
+
+**Kiểm thử bảo mật mới `security-v5.spec.ts` (18 test, đối chiếu OWASP ASVS):** không route nào mở công khai ngoài danh sách; tiêu đề bảo mật/CORS/CSRF/cookie; JWT giả (sai chữ ký, `alg=none`, hết hạn, phiên lạ); vô hiệu token khi đăng xuất/đổi mật khẩu/khóa; khóa tài khoản & thông báo không lộ tài khoản có tồn tại; quay vòng refresh token; chống leo thang đặc quyền; mass assignment; **14.329 tổ hợp chèn SQL/ký tự đặc biệt vào mọi route GET (0 lỗi 5xx)**; XSS lưu trữ; không lộ stack/băm/token; tệp tải về `attachment`+`nosniff`.
+
+**Mới:** `scripts/kiem-tra-khoi-phuc-db.sh` – diễn tập khôi phục CSDL vào DB tạm và so số dòng từng bảng (đã chạy thật: ĐẠT, 69 bảng/9.108 dòng); `docs/06-SECURITY.md` (ASVS, riêng tư, sao lưu, rủi ro còn lại), `docs/07-INCIDENT-RESPONSE.md` (ứng phó sự cố).
+
+**Chưa làm (ghi rõ):** Postgres RLS; kiểm thử xâm nhập độc lập/DAST; CAPTCHA; quét mã độc ClamAV; cảnh báo đăng nhập bất thường; thời hạn lưu trữ tự động; TaxAI đa tổ chức.
+
 ## V5 – Phase 8 (Báo cáo định kỳ, nhật ký công việc nền, phân tích nền tảng)
 
 **Đã có sẵn từ V4 (không đổi):** Dashboard, Báo cáo (6 tab, xuất Excel/CSV), Automation, Scheduler (quét hạn, nhắc việc, sinh việc từ mẫu, bản tin hằng ngày).
