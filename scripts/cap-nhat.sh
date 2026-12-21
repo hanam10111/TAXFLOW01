@@ -4,6 +4,7 @@
 # Dùng:  bash scripts/cap-nhat.sh /đường/dẫn/TaxFlow-ban-moi.zip
 set -eo pipefail
 cd "$(dirname "$0")/.."
+API_PORT=$( (grep -E '^API_PORT=' .env 2>/dev/null || true) | cut -d= -f2- ); API_PORT=${API_PORT:-4000}
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31m✗ %s\033[0m\n' "$1"; exit 1; }
 ZIP="$1"
@@ -40,7 +41,7 @@ bash scripts/chay.sh </dev/null || BAD=1
 
 say "5/5 Kiểm tra sức khỏe…"
 OK=0
-if [ -z "$BAD" ]; then for i in $(seq 1 60); do if curl -fs http://localhost:4000/api/health >/dev/null 2>&1; then OK=1; break; fi; sleep 2; done; fi
+if [ -z "$BAD" ]; then for i in $(seq 1 60); do if curl -fs http://localhost:${API_PORT}/api/health >/dev/null 2>&1; then OK=1; break; fi; sleep 2; done; fi
 if [ "$OK" = 1 ]; then
   say "✓ Cập nhật XONG. Bản cũ được giữ ở $SNAP (xóa thư mục này khi đã yên tâm)."
   exit 0

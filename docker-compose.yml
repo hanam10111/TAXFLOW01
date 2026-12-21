@@ -31,6 +31,15 @@ x-api-env: &api-env
   SMTP_USER: ${SMTP_USER:-}
   SMTP_PASS: ${SMTP_PASS:-}
   SMTP_FROM: ${SMTP_FROM:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}               # true nếu dùng cổng 465 (SSL ngay từ đầu)
+  # Tuỳ chọn vận hành (V5 Phase 8–11). Phải khai ở đây thì biến trong .env mới vào được container; luôn có giá trị mặc định (chuỗi rỗng sẽ bị hiểu là 0).
+  BILLING_GRACE_DAYS: ${BILLING_GRACE_DAYS:-7}
+  JOB_RUN_KEEP_DAYS: ${JOB_RUN_KEEP_DAYS:-30}
+  SCAN_CONCURRENCY: ${SCAN_CONCURRENCY:-6}
+  JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-900}
+  REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:-14}
+  METRICS_TOKEN: ${METRICS_TOKEN:-}                  # đặt ≥16 ký tự để bật GET /api/metrics (Prometheus); để trống = tắt
+  ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}          # tuỳ chọn: nhận cảnh báo lỗi 5xx (Slack/Discord/Teams webhook); để trống = không gửi gì ra ngoài
 services:
   postgres:
     image: postgres:16-alpine
@@ -55,12 +64,12 @@ services:
     restart: unless-stopped
     environment: { <<: *api-env, DISABLE_WORKERS: "1" }
     volumes: [files:/data/storage, toolsdata:/data/tools]
-    ports: ["127.0.0.1:4000:4000"]
+    ports: ["127.0.0.1:${API_PORT:-4000}:4000"]
     depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
   web:
     build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "${WEB_API_URL:-http://api:4000}", TAXAI_URL: "${WEB_TAXAI_URL:-http://taxai:5000}" } }
     restart: unless-stopped
-    ports: ["${WEB_BIND:-0.0.0.0}:3000:3000"]
+    ports: ["${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"]
     depends_on: [api, taxai]
   # Chỉ bật khi chạy trên máy chủ thật (COMPOSE_PROFILES=server trong .env): tự cấp HTTPS cho tên miền ${DOMAIN}.
   caddy:

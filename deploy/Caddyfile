@@ -6,6 +6,8 @@
 	}
 	# Tài liệu kỹ thuật của API (Swagger) không cần cho người dùng cuối → không công khai ra Internet.
 	respond /api/docs* 404
+	# Chỉ số giám sát (Prometheus) chỉ cho truy cập nội bộ (localhost:4000), không công khai ra Internet.
+	respond /api/metrics* 404
 	header Strict-Transport-Security "max-age=31536000"
 	reverse_proxy web:3000
 }

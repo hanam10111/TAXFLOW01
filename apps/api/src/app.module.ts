@@ -5,7 +5,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { CoreModule } from './core.module';
 import { AuthGuard, PermissionsGuard } from './common/guards';
 import { AuthModule } from './modules/auth/auth.module';
-import { HealthController } from './health.controller';
+import { HealthController, MetricsController } from './health.controller';
 import { UsersModule } from './modules/users/users.module';
 import { InvitationsModule } from './modules/users/invitations.module';
 import { PlatformAdminModule } from './modules/platform-admin/platform-admin.module';
@@ -44,7 +44,7 @@ import { PlatformOpsModule } from './modules/platform-admin/platform-ops';
     CoreModule,
     AuthModule, UsersModule, InvitationsModule, PlatformAdminModule, RolesModule, TeamsModule, DepartmentsModule, ObligationsModule, SystemInfoModule, CompaniesModule, TaxPeriodsModule, TagsModule, TasksModule, DocumentsModule, TemplatesModule, DeadlinesModule, NotificationsModule, SchedulerModule, AutomationModule, WorkflowsModule, DashboardModule, PlatformModule, ImportsModule, BackupModule, ToolsModule, AiModule, AssistantModule, SupportModule, BillingModule, ReportSchedulesModule, PlatformOpsModule,
   ],
-  controllers: [HealthController],
+  controllers: [HealthController, MetricsController],
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AuthGuard },

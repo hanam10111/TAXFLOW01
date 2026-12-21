@@ -24,6 +24,9 @@ export class QueueService implements OnApplicationBootstrap, OnModuleDestroy {
   readonly inline = process.env.QUEUE_DISABLED === '1';
   constructor(private prisma: PrismaService) {}
 
+  /** Redis (hàng đợi) có phản hồi không — dùng cho /health/ready và /metrics. */
+  async ping(): Promise<boolean> { try { return (await Promise.race([this.conn?.ping(), new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 2000))])) === 'PONG'; } catch { return false; } }
+
   /** Chạy handler và ghi nhật ký (job_runs: thời lượng, lỗi, kết quả tổng hợp). Lỗi ghi nhật ký không làm hỏng công việc. */
   private async tracked(name: string, fn: () => Promise<unknown>) {
     const startedAt = new Date();

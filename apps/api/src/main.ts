@@ -7,10 +7,12 @@ import cookieParser from 'cookie-parser';
 import compression from 'compression';
 import { AppModule } from './app.module';
 import { AllExceptionsFilter } from './common/exception.filter';
+import { metricsMiddleware } from './common/metrics';
 
 export async function configureApp(app: import('@nestjs/common').INestApplication) {
   app.setGlobalPrefix('api');
   app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], imgSrc: ["'self'", 'data:'], scriptSrc: ["'self'", "'unsafe-inline'"], styleSrc: ["'self'", "'unsafe-inline'"] } }, crossOriginResourcePolicy: { policy: 'same-site' } }));
+  app.use(metricsMiddleware);
   app.use(compression()); // gzip JSON/văn bản > 1 KB (Caddy/Next cũng nén; lớp này bảo đảm khi gọi API trực tiếp)
   app.use(cookieParser());
   app.enableCors({ origin: (process.env.CORS_ORIGINS ?? 'http://localhost:3000').split(',').map((s) => s.trim()), credentials: true, exposedHeaders: ['Content-Disposition'] });

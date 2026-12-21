@@ -1,0 +1,66 @@
+name: Release
+# Phát hành: tạo tag dạng v1.2.3 (git tag v1.2.3 && git push origin v1.2.3) → CI dựng ảnh Docker, đẩy lên GitHub Container Registry
+# và đính kèm bản cài đặt (zip) vào trang Release. CHƯA được thử trên GitHub thật trong môi trường phát triển.
+on:
+  push:
+    tags: ["v*.*.*"]
+permissions:
+  contents: write
+  packages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: taxflow, POSTGRES_PASSWORD: taxflow, POSTGRES_DB: taxflow_test }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U taxflow" --health-interval 5s --health-timeout 3s --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      TEST_DATABASE_URL: postgresql://taxflow:taxflow@localhost:5432/taxflow_test?schema=public
+      DATABASE_URL: postgresql://taxflow:taxflow@localhost:5432/taxflow_test?schema=public
+      QUEUE_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @taxflow/shared build
+      - run: pnpm --filter @taxflow/api exec prisma generate
+      - run: pnpm --filter @taxflow/api test   # không phát hành nếu kiểm thử đỏ
+  images:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/login-action@v3
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Dựng và đẩy ảnh
+        run: |
+          OWNER=$(echo "${{ github.repository_owner }}" | tr 'A-Z' 'a-z')
+          TAG="${GITHUB_REF_NAME}"
+          for svc in api web tools; do
+            docker build -f apps/$svc/Dockerfile -t ghcr.io/$OWNER/taxflow-$svc:$TAG -t ghcr.io/$OWNER/taxflow-$svc:latest .
+            docker push ghcr.io/$OWNER/taxflow-$svc:$TAG
+            docker push ghcr.io/$OWNER/taxflow-$svc:latest
+          done
+  package:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Đóng gói bản cài đặt (không kèm .env, node_modules, .git)
+        run: |
+          mkdir -p dist && git archive --format=zip --prefix=TaxFlow/ -o "dist/TaxFlow-${GITHUB_REF_NAME}.zip" HEAD
+          sha256sum "dist/TaxFlow-${GITHUB_REF_NAME}.zip" > "dist/TaxFlow-${GITHUB_REF_NAME}.zip.sha256"
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/TaxFlow-*.zip
+            dist/TaxFlow-*.zip.sha256
+          generate_release_notes: true

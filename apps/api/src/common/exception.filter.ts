@@ -1,6 +1,7 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { randomUUID } from 'crypto';
+import { reportError } from './metrics';
 
 const FIELD_LABEL: Record<string, string> = { taxCode: 'Mã số thuế', code: 'Mã', email: 'Email', name: 'Tên', key: 'Khóa' };
 
@@ -55,6 +56,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     } else {
       this.log.error(`[${requestId}] ${req.method} ${req.url} → ${e?.message}`, e?.stack);
     }
+    if (status >= 500) reportError({ requestId, method: req.method, url: req.originalUrl ?? req.url, message: String(e?.message ?? 'lỗi').slice(0, 200), stack: e?.stack });
     res.status(status).json({ statusCode: status, message, ...(code ? { code } : {}), ...(errors ? { errors } : {}), requestId });
   }
 }

@@ -2,6 +2,7 @@
 # TaxFlow – cài đặt / khởi động trên Mac hoặc Linux. Chạy lại bao nhiêu lần cũng an toàn.
 set -e
 cd "$(dirname "$0")/.."
+API_PORT=$( (grep -E '^API_PORT=' .env 2>/dev/null || true) | cut -d= -f2- ); API_PORT=${API_PORT:-4000}
 
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31m✗ %s\033[0m\n' "$1"; exit 1; }
@@ -48,12 +49,12 @@ fi
 say "Đang chờ hệ thống sẵn sàng…"
 ok=0
 for i in $(seq 1 90); do
-  if curl -fs http://localhost:4000/api/health >/dev/null 2>&1; then ok=1; break; fi
+  if curl -fs http://localhost:${API_PORT}/api/health >/dev/null 2>&1; then ok=1; break; fi
   sleep 2
 done
 [ "$ok" = 1 ] || fail "Hệ thống chưa sẵn sàng sau 3 phút. Chạy: docker compose logs api  để xem lý do."
 
-NEEDS=$(curl -fs http://localhost:4000/api/auth/setup/status | grep -o '"needsSetup":[a-z]*' | cut -d: -f2)
+NEEDS=$(curl -fs http://localhost:${API_PORT}/api/auth/setup/status | grep -o '"needsSetup":[a-z]*' | cut -d: -f2)
 if [ "$NEEDS" = "true" ]; then
   say "Tạo tài khoản quản trị đầu tiên"
   read -r -p "Tên công ty / văn phòng kế toán của bạn: " ORG_NAME

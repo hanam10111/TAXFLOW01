@@ -282,6 +282,7 @@ model RolePermission {
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
 
   @@id([roleId, permissionId])
+  @@index([permissionId])
   @@map("role_permissions")
 }
 
@@ -674,6 +675,7 @@ model TaskTypeRequiredDoc {
   category    DocumentCategory @relation(fields: [categoryId], references: [id])
 
   @@unique([taskTypeId, categoryId])
+  @@index([categoryId])
   @@map("task_type_required_docs")
 }
 
@@ -689,6 +691,7 @@ model ChecklistTemplate {
   taskTemplates  TaskTemplate[]
 
   @@index([organizationId])
+  @@index([taskTypeId])
   @@map("checklist_templates")
 }
 
@@ -699,6 +702,7 @@ model ChecklistTemplateItem {
   sortOrder  Int               @default(0)
   template   ChecklistTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
 
+  @@index([templateId])
   @@map("checklist_template_items")
 }
 
@@ -737,6 +741,7 @@ model TaskTemplate {
 
   @@unique([organizationId, id])
   @@index([organizationId, isActive])
+  @@index([checklistTemplateId])
   @@map("task_templates")
 }
 
@@ -821,6 +826,7 @@ model TaskRequiredDocument {
   category    DocumentCategory @relation(fields: [categoryId], references: [id])
 
   @@unique([taskId, categoryId])
+  @@index([categoryId])
   @@map("task_required_documents")
 }
 
@@ -937,6 +943,7 @@ model Document {
   @@index([organizationId, taskId])
   @@index([organizationId, uploaderId])
   @@index([organizationId, createdAt])
+  @@index([checklistItemId])
   @@map("documents")
 }
 
@@ -983,6 +990,8 @@ model Comment {
 
   @@index([taskId, createdAt])
   @@index([organizationId, companyId, createdAt])
+  @@index([authorId])
+  @@index([parentId])
   @@map("comments")
 }
 
@@ -1178,6 +1187,7 @@ model CompanyTag {
   tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([companyId, tagId])
+  @@index([tagId])
   @@map("company_tags")
 }
 
@@ -1188,6 +1198,7 @@ model TaskTag {
   tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
 
   @@id([taskId, tagId])
+  @@index([tagId])
   @@map("task_tags")
 }
 
@@ -1559,6 +1570,7 @@ model Subscription {
   plan         Plan         @relation(fields: [planKey], references: [key])
 
   @@index([status, currentPeriodEnd])
+  @@index([planKey])
   @@map("subscriptions")
 }
 

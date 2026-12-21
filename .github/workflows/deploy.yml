@@ -1,0 +1,40 @@
+name: Deploy (thủ công)
+# Triển khai bản đã phát hành lên máy chủ qua SSH. CHỈ chạy khi bạn bấm "Run workflow" và đã khai báo secrets:
+#   DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY (khóa riêng, chỉ có quyền chạy trên thư mục cài đặt), DEPLOY_DIR (vd /opt/TaxFlow)
+# Trên máy chủ dùng đúng quy trình an toàn: sao lưu → chụp mã nguồn cũ → cập nhật → kiểm tra sức khỏe → tự quay lại nếu lỗi (scripts/cap-nhat.sh).
+# CHƯA được thử trên máy chủ thật trong môi trường phát triển (không có máy chủ/SSH).
+on:
+  workflow_dispatch:
+    inputs:
+      tag: { description: "Tag đã phát hành, ví dụ v1.2.3", required: true }
+      environment: { description: "staging hoặc production", required: true, default: staging, type: choice, options: [staging, production] }
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}   # production nên cấu hình "Required reviewers" ở Settings → Environments
+    steps:
+      - name: Kiểm tra secrets
+        run: |
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_DIR; do [ -n "${!v}" ] || { echo "Thiếu secret $v"; exit 1; }; done
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+      - name: Tải bản phát hành
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh release download "${{ inputs.tag }}" --repo "${{ github.repository }}" --pattern "TaxFlow-*.zip" --dir .
+      - name: Chép lên máy chủ và cập nhật
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$DEPLOY_SSH_KEY" > key
+          SSH="ssh -i key -o StrictHostKeyChecking=accept-new $DEPLOY_USER@$DEPLOY_HOST"
+          scp -i key -o StrictHostKeyChecking=accept-new TaxFlow-*.zip "$DEPLOY_USER@$DEPLOY_HOST:/tmp/taxflow-release.zip"
+          $SSH "cd '$DEPLOY_DIR' && bash scripts/cap-nhat.sh /tmp/taxflow-release.zip && rm -f /tmp/taxflow-release.zip"
+          rm -f key

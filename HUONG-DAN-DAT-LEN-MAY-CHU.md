@@ -101,11 +101,13 @@ File sao lưu nằm trong `/opt/TaxFlow/backups` (giữ 14 ngày). Để **tự 
 > Sao lưu nằm **cùng máy chủ** nên chưa an toàn nếu máy chủ hỏng. Hãy bật thêm tính năng **snapshot/sao lưu của nhà cung cấp VPS**, hoặc định kỳ tải thư mục `backups` về máy của bạn.
 
 ### Cập nhật phiên bản mới
-Khi mình gửi bản zip mới: tải lên máy chủ như bước 2, rồi **giải nén đè vào đúng thư mục cũ** (giữ nguyên file `.env` và dữ liệu):
+Khi mình gửi bản zip mới: tải lên máy chủ (vd. `~/TaxFlow-moi.zip`), rồi chạy **một lệnh** – script tự sao lưu CSDL + mã nguồn, giải nén đè (giữ `.env`), chạy lại, kiểm tra sức khoẻ, và **tự hoàn tác nếu lỗi**:
 
 ```bash
-cd /opt && unzip -o ~/TaxFlow-cai-dat.zip && cd TaxFlow && bash scripts/chay.sh
+cd /opt/TaxFlow && bash scripts/cap-nhat.sh ~/TaxFlow-moi.zip
 ```
+
+Muốn quay lại bản cũ: `bash scripts/hoan-tac.sh` (xem danh sách), `bash scripts/hoan-tac.sh <mốc>` (mã nguồn), thêm `--db` để lùi cả dữ liệu. Trước khi chạy lần đầu nên kiểm tra cấu hình: `bash scripts/kiem-tra-truoc-khi-chay.sh`. Giám sát, cảnh báo lỗi, CI/CD: xem `docs/08-DEPLOYMENT.md`.
 
 ### Quên mật khẩu quản trị
 

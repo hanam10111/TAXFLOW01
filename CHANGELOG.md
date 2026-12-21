@@ -2,6 +2,22 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## V5 – Phase 10–11 (Hiệu năng & quy mô; Triển khai production)
+
+**Hiệu năng (DONE, có đo):**
+- Quét hạn `/deadlines/scan` ở quy mô 2.000 DN/72.000 việc: **275 s → ~55 s** (chạy song song có giới hạn `SCAN_CONCURRENCY`, dùng sẵn dữ liệu việc thay vì tải lại, đệm 15 s danh sách quản lý/trưởng phòng). Lần quét thứ 2 cùng ngày ~1 s (không gửi trùng).
+- **12 khoá ngoại thiếu chỉ mục** được thêm (migration `20261226090000_v5_phase10_fk_indexes`, chỉ `CREATE INDEX IF NOT EXISTS`, không đụng dữ liệu).
+- Kiểm thử mới (chỉ chạy với `PERF=1`): gọi **79 route GET** với dữ liệu lớn → mỗi route <3 s, <3 MB, không 5xx; `pageSize=100000` bị từ chối (400) hoặc cắt về ≤500 dòng.
+
+**Triển khai production (DONE ở mức mã nguồn/kiểm thử; chưa thử trên máy chủ thật):**
+- `GET /api/health`, `/api/health/ready` (CSDL + Redis, 503 khi hỏng), `GET /api/metrics` (Prometheus, cần `METRICS_TOKEN`), webhook báo lỗi 5xx tuỳ chọn (`ERROR_WEBHOOK_URL`, không gửi query/body). 5 test mới `deploy-v5.spec.ts`.
+- **Lỗi cấu hình thật đã sửa:** nhiều biến môi trường được tài liệu hoá (`BILLING_GRACE_DAYS`, `JOB_RUN_KEEP_DAYS`, `JWT_ACCESS_TTL`, `REFRESH_TTL_DAYS`, `SMTP_SECURE`…) **không bao giờ tới container** trong `docker-compose.yml`; nay đã truyền vào. Cổng API chỉ mở `127.0.0.1`; Caddy chặn `/api/metrics`.
+- `scripts/kiem-tra-truoc-khi-chay.sh` (rà cấu hình trước khi chạy), `scripts/chay.sh`/`cap-nhat.sh`/`hoan-tac.sh` đọc `API_PORT` từ `.env`.
+- Workflow: `ci.yml` thêm job `security`; mới `release.yml` (tag → test, ảnh ghcr.io, zip + sha256, Release) và `deploy.yml` (chạy tay qua SSH → `cap-nhat.sh`).
+- Tài liệu `docs/08-DEPLOYMENT.md` (môi trường, SSL, giám sát, sao lưu, cập nhật/hoàn tác, CI/CD, dung lượng); hướng dẫn máy chủ cập nhật dùng `cap-nhat.sh`.
+
+**Chưa làm / rủi ro (ghi rõ):** chưa chạy thật trên Docker/máy chủ (script, compose, workflow release/deploy); Postgres RLS; metrics theo từng tiến trình; không Sentry/APM; thao tác hàng loạt hàng nghìn bản ghi vẫn vài giây; 5 cảnh báo `pnpm audit` còn lại chỉ ở công cụ xây dựng.
+
 ## V5 – Phase 9 (Bảo mật & tuân thủ)
 
 **Tìm bằng kiểm thử tấn công thật, rồi sửa (DONE, có test):**

@@ -49,7 +49,15 @@ export class NotificationsService {
     this.ruleCache.set(ck, { v, exp: Date.now() + 30_000 });
     return v;
   }
-  clearRuleCache() { this.ruleCache.clear(); }
+  clearRuleCache() { this.ruleCache.clear(); this.lookupCache.clear(); }
+  /** Cache ngắn (15 giây) cho tra cứu người nhận theo vai trò — đủ để quét hàng loạt không lặp truy vấn, vẫn nhanh chóng phản ánh thay đổi nhân sự. */
+  private lookupCache = new Map<string, { v: any; exp: number }>();
+  private async cached<T>(key: string, load: () => Promise<T>): Promise<T> {
+    const hit = this.lookupCache.get(key); if (hit && hit.exp > Date.now()) return hit.v;
+    const v = await load(); this.lookupCache.set(key, { v, exp: Date.now() + 15_000 });
+    if (this.lookupCache.size > 5000) this.lookupCache.clear();
+    return v;
+  }
 
   /** Tạo thông báo in-app (+ email vào outbox) cho danh sách user; trả về số thông báo mới. */
   async notify(i: NotifyInput): Promise<number> {
@@ -103,23 +111,20 @@ export class NotificationsService {
       if (r === 'APPROVER' && task.approverId) ids.add(task.approverId);
       if (r === 'ASSIGNER' && task.assignerId) ids.add(task.assignerId);
     }
-    if (roles.includes('CHIEF')) {
-      const chiefs = await this.prisma.user.findMany({ where: { organizationId: orgId, deletedAt: null, status: 'ACTIVE', role: { key: 'CHIEF_ACCOUNTANT' } }, select: { id: true } });
-      chiefs.forEach((c) => ids.add(c.id));
-    }
+    if (roles.includes('CHIEF')) (await this.cached(`chief:${orgId}`, () => this.prisma.user.findMany({ where: { organizationId: orgId, deletedAt: null, status: 'ACTIVE', role: { key: 'CHIEF_ACCOUNTANT' } }, select: { id: true } }))).forEach((c) => ids.add(c.id));
     if (roles.includes('MANAGER')) {
-      const mgrs = await this.prisma.user.findMany({
+      const mgrs = await this.cached(`mgr:${orgId}:${task.companyId}`, () => this.prisma.user.findMany({
         where: { organizationId: orgId, deletedAt: null, status: 'ACTIVE', role: { key: 'MANAGER' }, teamMemberships: { some: { team: { companies: { some: { companyId: task.companyId } } } } } },
         select: { id: true },
-      });
+      }));
       mgrs.forEach((c) => ids.add(c.id));
     }
     return [...ids];
   }
 
   /** Thông báo theo rule của sự kiện cho một công việc. */
-  async notifyTask(p: { orgId: string; taskId: string; event: string; category: NotificationCategory; title: string; body?: string; actorId?: string | null; dedupeKey?: string; important?: boolean; extra?: string[]; /** Nếu không có ai nhận được (chưa giao / người làm đã bị khóa) thì gửi cho các vai trò này. */ fallbackRoles?: string[] }) {
-    const task = await this.prisma.task.findFirst({ where: { id: p.taskId, organizationId: p.orgId }, select: { id: true, code: true, title: true, companyId: true, assigneeId: true, reviewerId: true, approverId: true, assignerId: true } });
+  async notifyTask(p: { orgId: string; taskId: string; /** Dữ liệu việc đã tải sẵn (tránh truy vấn lại khi quét hàng loạt). */ task?: { id: string; code: string; title: string; companyId: string; assigneeId: string | null; reviewerId: string | null; approverId: string | null; assignerId: string | null }; event: string; category: NotificationCategory; title: string; body?: string; actorId?: string | null; dedupeKey?: string; important?: boolean; extra?: string[]; /** Nếu không có ai nhận được (chưa giao / người làm đã bị khóa) thì gửi cho các vai trò này. */ fallbackRoles?: string[] }) {
+    const task = p.task ?? await this.prisma.task.findFirst({ where: { id: p.taskId, organizationId: p.orgId }, select: { id: true, code: true, title: true, companyId: true, assigneeId: true, reviewerId: true, approverId: true, assignerId: true } });
     if (!task) return 0;
     const rule = await this.rule(p.orgId, p.event);
     let userIds = [...(await this.taskRecipients(p.orgId, task, rule.recipients)), ...(p.extra ?? [])];

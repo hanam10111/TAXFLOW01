@@ -56,7 +56,7 @@ export class JobsService implements OnModuleInit {
       const days = [...new Set(cfg.days)].filter((d: number) => d >= 0).sort((a: number, b: number) => a - b);
       const max = Math.max(...days, 0);
       // Chỉ nhắc việc còn "sống": doanh nghiệp đang hoạt động & chưa xóa, kỳ chưa đóng.
-      const open = await this.prisma.task.findMany({ where: { organizationId: o.id, deletedAt: null, status: { in: OPEN_STATUSES as any }, deadline: { lte: toDate(addDays(today, max)) }, company: { deletedAt: null, status: 'ACTIVE' }, period: { isClosed: false } }, select: { id: true, code: true, title: true, deadline: true } });
+      const open = await this.prisma.task.findMany({ where: { organizationId: o.id, deletedAt: null, status: { in: OPEN_STATUSES as any }, deadline: { lte: toDate(addDays(today, max)) }, company: { deletedAt: null, status: 'ACTIVE' }, period: { isClosed: false } }, select: { id: true, code: true, title: true, deadline: true, companyId: true, assigneeId: true, reviewerId: true, approverId: true, assignerId: true } });
       // Bỏ qua trước những việc đã được nhắc hôm nay (cùng dedupeKey) để quét lại gần như không tốn truy vấn.
       const keyOf = (t: { id: string; deadline: Date }) => { const l = diffDays(fmt(t.deadline)!, today); return l >= 0 ? (days.includes(l) ? `dl:${t.id}:${l}` : null) : (cfg.overdueDaily ? `od:${t.id}:${today}` : `od:${t.id}`); };
       const sentKeys = new Set<string>();
@@ -64,18 +64,21 @@ export class JobsService implements OnModuleInit {
         const keys = open.slice(i, i + 2000).map(keyOf).filter((k): k is string => !!k);
         if (keys.length) (await this.prisma.notification.findMany({ where: { organizationId: o.id, dedupeKey: { in: keys } }, select: { dedupeKey: true }, distinct: ['dedupeKey'] })).forEach((x) => sentKeys.add(x.dedupeKey!));
       }
-      for (const t of open) {
-        const k = keyOf(t); if (!k || sentKeys.has(k)) continue;
+      // Xử lý song song có giới hạn (mặc định 6): quét 36.000 việc trước đây mất ~275 giây vì từng việc chạy tuần tự (7–8 truy vấn/việc).
+      const todo = open.filter((t) => { const k = keyOf(t); return !!k && !sentKeys.has(k); });
+      const handle = async (t: (typeof open)[number]) => {
         const left = diffDays(fmt(t.deadline)!, today);
         if (left >= 0 && days.includes(left)) {
-          const n = await this.notif.notifyTask({ orgId: o.id, taskId: t.id, event: 'deadline.alert', category: 'DEADLINE', fallbackRoles: ['CHIEF', 'MANAGER'], title: left === 0 ? `Hôm nay là hạn chót: ${t.code}` : `Còn ${left} ngày đến hạn: ${t.code}`, body: `${t.title} – hạn ${fmt(t.deadline)}`, dedupeKey: `dl:${t.id}:${left}`, important: left <= 3 });
+          const n = await this.notif.notifyTask({ orgId: o.id, taskId: t.id, task: t, event: 'deadline.alert', category: 'DEADLINE', fallbackRoles: ['CHIEF', 'MANAGER'], title: left === 0 ? `Hôm nay là hạn chót: ${t.code}` : `Còn ${left} ngày đến hạn: ${t.code}`, body: `${t.title} – hạn ${fmt(t.deadline)}`, dedupeKey: `dl:${t.id}:${left}`, important: left <= 3 });
           total.alerts += n; this.events.emit(Events.TASK_DEADLINE_APPROACHING, { orgId: o.id, taskId: t.id, daysLeft: left });
         } else if (left < 0) {
           const key = cfg.overdueDaily ? `od:${t.id}:${today}` : `od:${t.id}`;
-          const n = await this.notif.notifyTask({ orgId: o.id, taskId: t.id, event: 'task.overdue', category: 'DEADLINE', title: `Quá hạn ${-left} ngày: ${t.code}`, body: `${t.title} – hạn ${fmt(t.deadline)}`, dedupeKey: key, important: true, fallbackRoles: ['CHIEF', 'MANAGER'] });
+          const n = await this.notif.notifyTask({ orgId: o.id, taskId: t.id, task: t, event: 'task.overdue', category: 'DEADLINE', title: `Quá hạn ${-left} ngày: ${t.code}`, body: `${t.title} – hạn ${fmt(t.deadline)}`, dedupeKey: key, important: true, fallbackRoles: ['CHIEF', 'MANAGER'] });
           total.overdue += n; this.events.emit(Events.TASK_OVERDUE, { orgId: o.id, taskId: t.id, daysLeft: left });
         }
-      }
+      };
+      let next = 0; const conc = Math.max(1, Number(process.env.SCAN_CONCURRENCY ?? 6));
+      await Promise.all(Array.from({ length: Math.min(conc, todo.length) }, async () => { while (next < todo.length) await handle(todo[next++]); }));
       total.milestones += await this.milestoneAlerts(o.id, today, days);
     }
     this.log.log(`deadline-scan: ${total.alerts} cảnh báo, ${total.overdue} quá hạn, ${total.milestones} mốc`);

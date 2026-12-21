@@ -224,4 +224,25 @@ const BUDGET_MS = Number(process.env.PERF_BUDGET_MS ?? 3000);
     await run('hồ sơ nhân viên (~1.400 việc)', `/employees/${staffId}/workspace`);
     expect(total).toBeGreaterThan(1500);
   }, 180_000);
+  it('Phase 10: MỌI route GET không tham số (danh sách/tổng quan) với dữ liệu lớn: <3 giây, <3 MB, không lỗi 5xx; phân trang chặn pageSize quá cỡ', async () => {
+    const inst: any = b.app.getHttpAdapter().getInstance(); const paths = new Set<string>();
+    const walk = (st: any[]) => { for (const l of st) { if (l.route && l.route.methods.get && !l.route.path.includes(':')) paths.add(l.route.path); else if (l.handle?.stack) walk(l.handle.stack); } };
+    walk((inst.router ?? inst._router).stack);
+    const skip = /(\/auth\/|\/docs|\/export|\/download|\/platform-admin|\/tools|\/backups\/|\/health)/;
+    const slow: string[] = []; const big: string[] = []; const err: string[] = []; let n = 0; const t00 = Date.now();
+    for (const path of [...paths].filter((x) => !skip.test(x)).sort()) {
+      const t0 = Date.now(); const r = await b.http().get(path).set(auth(admin)); const ms = Date.now() - t0; n++;
+      rows.push([`Phase10 GET ${path}`, ms, JSON.stringify(r.body ?? '').length]);
+      if (r.status >= 500) err.push(`${path} → ${r.status}`);
+      if (ms > 3000) slow.push(`${path} ${ms}ms`);
+      if (JSON.stringify(r.body ?? '').length > 3_000_000) big.push(`${path} ${Math.round(JSON.stringify(r.body).length / 1024)}KB`);
+    }
+    console.log(`Phase 10: đã gọi ${n} route GET trong ${Date.now() - t00}ms; chậm: ${slow.length}, lớn: ${big.length}`);
+    expect({ err, slow, big }).toEqual({ err: [], slow: [], big: [] });
+    // pageSize quá cỡ: hoặc bị từ chối (400), hoặc bị cắt về trần (≤500 dòng) – không bao giờ trả cả bảng.
+    for (const p of ['/companies', '/tasks', '/documents', '/employees', '/approvals', '/audit-logs', '/reports/overdue', '/reports/companies']) {
+      const r = await b.http().get(`/api${p}?pageSize=100000`).set(auth(admin));
+      if (r.status !== 400) { expect(r.status).toBe(200); const arr = Array.isArray(r.body) ? r.body : (r.body.items ?? r.body.rows ?? []); expect({ p, n: arr.length <= 500 }).toEqual({ p, n: true }); }
+    }
+  }, 300_000);
 });

@@ -5,6 +5,7 @@
 #   bash scripts/hoan-tac.sh 20261221-093000 --db  quay lại cả CƠ SỞ DỮ LIỆU (MẤT dữ liệu nhập sau thời điểm đó – có hỏi xác nhận)
 set -eo pipefail
 cd "$(dirname "$0")/.."
+API_PORT=$( (grep -E '^API_PORT=' .env 2>/dev/null || true) | cut -d= -f2- ); API_PORT=${API_PORT:-4000}
 say() { printf '\n\033[1m%s\033[0m\n' "$1"; }
 fail() { printf '\n\033[31m✗ %s\033[0m\n' "$1"; exit 1; }
 TS="$1"; WITHDB=0; [ "$2" = "--db" ] && WITHDB=1
@@ -40,5 +41,5 @@ fi
 
 say "Dựng và khởi động lại phiên bản cũ…"
 docker compose up -d --build
-for i in $(seq 1 60); do curl -fs http://localhost:4000/api/health >/dev/null 2>&1 && { say "✓ Đã quay lại phiên bản $TS và hệ thống đang chạy."; exit 0; }; sleep 2; done
+for i in $(seq 1 60); do curl -fs http://localhost:${API_PORT}/api/health >/dev/null 2>&1 && { say "✓ Đã quay lại phiên bản $TS và hệ thống đang chạy."; exit 0; }; sleep 2; done
 fail "Đã khôi phục mã nguồn nhưng hệ thống chưa lên. Nếu lỗi liên quan cơ sở dữ liệu, chạy lại với --db. Xem: docker compose logs --tail=100 api"
