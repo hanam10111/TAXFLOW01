@@ -236,6 +236,7 @@ model Organization {
   supportTickets      SupportTicket[]
   ticketComments      TicketComment[]
   kbArticles          KbArticle[]
+  reportSchedules     ReportSchedule[]
   aiResults           AiResult[]
   ocrResults          OcrResult[]
   settings            Setting[]
@@ -1652,4 +1653,48 @@ model KbArticle {
   @@unique([organizationId, id])
   @@index([organizationId, published, category])
   @@map("kb_articles")
+}
+
+// ───────── V5 Phase 8: báo cáo định kỳ & nhật ký công việc nền ─────────
+/// Lịch gửi báo cáo tổng quan qua email/thông báo cho chính người đăng ký (cần quyền report:view_all vì nội dung toàn tổ chức).
+model ReportSchedule {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  userId         String    @db.Uuid
+  name           String
+  kind           String    @default("MANAGEMENT")
+  frequency      String // WEEKLY | MONTHLY
+  dayOfWeek      Int? // 0 = Chủ nhật … 6 (WEEKLY)
+  dayOfMonth     Int? // 1–28 (MONTHLY)
+  hour           Int       @default(8)
+  active         Boolean   @default(true)
+  lastRunKey     String? // ngày (theo múi giờ tổ chức) đã gửi gần nhất → mỗi ngày tối đa 1 lần
+  lastRunAt      DateTime?
+  lastStatus     String? // SENT | SKIPPED
+  lastNote       String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, userId])
+  @@index([active, frequency])
+  @@map("report_schedules")
+}
+
+/// Mỗi lần chạy một công việc nền (cấp nền tảng, không thuộc tổ chức; kết quả chỉ là số đếm tổng hợp). Giữ 30 ngày.
+model JobRun {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  status     String // DONE | FAILED
+  startedAt  DateTime
+  finishedAt DateTime
+  durationMs Int
+  error      String?
+  result     Json?    @db.JsonB
+  createdAt  DateTime @default(now())
+
+  @@index([name, startedAt(sort: Desc)])
+  @@index([status, startedAt(sort: Desc)])
+  @@map("job_runs")
 }

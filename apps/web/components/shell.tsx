@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
-import { Bell, Building2, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, ClipboardList, DatabaseBackup, FileText, FileUp, GitBranch, History, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, Trash2, Users, Workflow, Zap, BarChart3, MessageSquareWarning, X, Layers, Wrench, ScanText, PanelLeft, Rows3, Palette as PaletteIcon, LifeBuoy, CreditCard } from 'lucide-react';
+import { Activity, Bell, Building2, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, ClipboardList, DatabaseBackup, FileText, FileUp, GitBranch, History, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, Trash2, Users, Workflow, Zap, BarChart3, MessageSquareWarning, X, Layers, Wrench, ScanText, PanelLeft, Rows3, Palette as PaletteIcon, LifeBuoy, CreditCard } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useGlobalFilter } from '@/lib/filters';
@@ -37,6 +37,7 @@ const NAV: { href: string; label: string; icon: any; perm?: string; group?: stri
   { href: '/audit', label: 'Nhật ký hoạt động', icon: History, perm: 'audit:view', group: 'Hệ thống' },
   { href: '/trash', label: 'Thùng rác', icon: Trash2, perm: 'trash:view', group: 'Hệ thống' },
   { href: '/backups', label: 'Sao lưu', icon: DatabaseBackup, perm: 'backup:manage', group: 'Hệ thống' },
+  { href: '/background-jobs', label: 'Tác vụ nền', icon: Activity, perm: 'settings:manage', group: 'Hệ thống' },
   { href: '/billing', label: 'Gói dịch vụ', icon: CreditCard, perm: 'billing:view', group: 'Hệ thống' },
   { href: '/support', label: 'Hỗ trợ', icon: LifeBuoy, group: 'Hệ thống' },
   { href: '/settings', label: 'Cài đặt', icon: Settings, group: 'Hệ thống' },

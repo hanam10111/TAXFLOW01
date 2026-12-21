@@ -52,6 +52,7 @@ erDiagram
 | AI / OCR (V5 Phase 4–5) | `AiJob` (lượt chạy: loại, nhà cung cấp, trạng thái, mã băm đầu vào, số lần thử), `AiResult` (kết quả, độ tin cậy, trường cần kiểm tra, trạng thái xác nhận, dữ liệu cuối), `OcrResult` (văn bản, số trang, độ tin cậy, trang) – đều có `organizationId`, khóa ngoại ghép tới `Document` |
 | Thuê bao SaaS (V5 Phase 6) | `Plan` (danh mục gói toàn nền tảng: giá, hạn mức JSON, ngày dùng thử), `Subscription` (tối đa 1/tổ chức: gói, trạng thái TRIALING/ACTIVE/PAST_DUE/CANCELLED/EXPIRED, chu kỳ, hạn dùng thử/kỳ, hủy cuối kỳ), `BillingInvoice` (số `HD-00001` theo tổ chức, kỳ, số tiền VND, OPEN/PAID/VOID, cách thanh toán). **Tổ chức không có dòng `subscriptions` = không giới hạn** (cài tự quản, dữ liệu cũ). |
 | Hỗ trợ khách hàng (V5 Phase 7) | `SupportTicket` (mã `TK-00001`, loại, ưu tiên, trạng thái OPEN/PENDING/RESOLVED/CLOSED), `TicketComment` (có cờ ghi chú nội bộ; tác giả USER hoặc PLATFORM), `KbArticle` (kho hướng dẫn nội bộ, bản nháp/xuất bản, xóa mềm) |
+| Báo cáo định kỳ & công việc nền (V5 Phase 8) | `ReportSchedule` (lịch gửi báo cáo của từng người: tần suất, thứ/ngày, giờ, trạng thái lần gần nhất, khóa chống gửi trùng), `JobRun` (nhật ký chạy job nền cấp nền tảng, giữ 30 ngày) |
 | Giao tiếp | `Comment`, `CommentMention`, `Notification`, `NotificationRule`, `EmailOutbox`, `ClientRequest` |
 | Hệ thống | `AutomationRule`, `AutomationRun`, `SavedView`, `Setting`, `Counter` (sinh mã `CT-000001`…), `AuditLog`, `Report`, `Backup`, `ImportJob` |
 

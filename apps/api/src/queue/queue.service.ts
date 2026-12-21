@@ -1,6 +1,11 @@
 import { Injectable, Logger, OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
 import { Job, Queue, Worker } from 'bullmq';
 import IORedis from 'ioredis';
+import { Prisma } from '@prisma/client';
+import { PrismaService } from '../prisma/prisma.service';
+
+/** Công việc chạy rất dày: chỉ ghi nhật ký khi LỖI (tránh phình bảng job_runs). */
+const QUIET_OK = new Set(['email-flush']);
 
 type Handler = (data: any) => Promise<unknown>;
 
@@ -17,6 +22,31 @@ export class QueueService implements OnApplicationBootstrap, OnModuleDestroy {
   private worker?: Worker;
   private conn?: IORedis;
   readonly inline = process.env.QUEUE_DISABLED === '1';
+  constructor(private prisma: PrismaService) {}
+
+  /** Chạy handler và ghi nhật ký (job_runs: thời lượng, lỗi, kết quả tổng hợp). Lỗi ghi nhật ký không làm hỏng công việc. */
+  private async tracked(name: string, fn: () => Promise<unknown>) {
+    const startedAt = new Date();
+    try {
+      const res = await fn();
+      if (!QUIET_OK.has(name)) await this.record(name, 'DONE', startedAt, undefined, res);
+      return res;
+    } catch (e) {
+      await this.record(name, 'FAILED', startedAt, e instanceof Error ? e.message : String(e));
+      throw e;
+    }
+  }
+  private async record(name: string, status: 'DONE' | 'FAILED', startedAt: Date, error?: string, result?: unknown) {
+    try {
+      const finishedAt = new Date();
+      let r: Prisma.InputJsonValue | undefined;
+      if (result && typeof result === 'object') { const j = JSON.stringify(result); if (j.length <= 1000) r = JSON.parse(j); }
+      await this.prisma.jobRun.create({ data: { name, status, startedAt, finishedAt, durationMs: finishedAt.getTime() - startedAt.getTime(), error: error?.slice(0, 500), result: r } });
+    } catch (e) { this.log.warn(`Không ghi được nhật ký công việc ${name}: ${e instanceof Error ? e.message : e}`); }
+  }
+  /** Danh sách lịch chạy đã đăng ký (tên + biểu thức cron) cho trang quản trị. */
+  listSchedules() { return this.schedules.map((s) => ({ name: s.name, pattern: s.pattern, tz: s.tz })); }
+  hasHandler(name: string) { return this.handlers.has(name); }
 
   register(name: string, fn: Handler) { this.handlers.set(name, fn); }
   schedule(name: string, pattern: string, tz = 'Asia/Ho_Chi_Minh') { this.schedules.push({ name, pattern, tz }); }
@@ -29,7 +59,7 @@ export class QueueService implements OnApplicationBootstrap, OnModuleDestroy {
       this.worker = new Worker('taxflow', async (job: Job) => {
         const h = this.handlers.get(job.name);
         if (!h) throw new Error(`Không có handler cho job ${job.name}`);
-        return h(job.data);
+        return this.tracked(job.name, () => h(job.data));
       }, { connection: this.conn, concurrency: 4 });
       this.worker.on('failed', (job, err) => this.log.error(`Job ${job?.name} lỗi: ${err.message}`));
       for (const s of this.schedules) {
@@ -42,7 +72,7 @@ export class QueueService implements OnApplicationBootstrap, OnModuleDestroy {
   async add(name: string, data: any = {}, opts: { delay?: number; jobId?: string } = {}) {
     if (this.inline || !this.queue) {
       const h = this.handlers.get(name);
-      if (h) await h(data);
+      if (h) await this.tracked(name, () => h(data));
       return;
     }
     await this.queue.add(name, data, opts);

@@ -2,6 +2,21 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## V5 – Phase 8 (Báo cáo định kỳ, nhật ký công việc nền, phân tích nền tảng)
+
+**Đã có sẵn từ V4 (không đổi):** Dashboard, Báo cáo (6 tab, xuất Excel/CSV), Automation, Scheduler (quét hạn, nhắc việc, sinh việc từ mẫu, bản tin hằng ngày).
+
+**Mới (DONE, có kiểm thử):**
+- **Báo cáo gửi định kỳ**: mỗi người có quyền `report:view_all` tạo tối đa 5 lịch (hằng tuần/hằng tháng ngày 1–28, chọn giờ theo múi giờ của tổ chức). Nội dung = tổng quan quản lý toàn tổ chức (việc mở, quá hạn, đến hạn 7 ngày, hoàn thành 7 ngày, top 5 doanh nghiệp/nhân viên quá hạn), gửi thành **thông báo trong ứng dụng + email** (qua hộp thư đi, theo cấu hình email của tổ chức và tùy chọn từng người). Mỗi lịch tối đa 1 lần/ngày, chạy song song vẫn chỉ gửi một lần; người nhận mất quyền thì lịch được ghi "Bỏ qua" kèm lý do. Nút **Gửi thử ngay** (không tính vào lịch). Giao diện: **Báo cáo → tab "Gửi định kỳ"**.
+- **Tác vụ nền của tổ chức** (`GET /api/system/background-jobs`, quyền `settings:manage`): đếm 7 ngày gần nhất và lỗi mới nhất của AI/OCR, nhập Excel, sao lưu, công cụ nghiệp vụ, quy tắc tự động, báo cáo định kỳ. Giao diện: menu **Hệ thống → Tác vụ nền**.
+- **Nhật ký công việc nền (cấp nền tảng)**: bảng `job_runs` ghi mỗi lần chạy của các job định kỳ (thành công/lỗi, thời lượng, lỗi); riêng `email-flush` chỉ ghi khi lỗi; tự dọn sau `JOB_RUN_KEEP_DAYS` (mặc định 30 ngày). API quản trị nền tảng: `GET platform-admin/jobs`, `POST platform-admin/jobs/:name/run` (chỉ các job trong danh sách cho phép, có ghi nhật ký).
+- **Phân tích nền tảng** `GET platform-admin/analytics`: số tổ chức, thuê bao theo trạng thái/gói, MRR ước tính, thử nghiệm sắp hết, hóa đơn mở/quá hạn, doanh thu theo tháng, phiếu hỗ trợ, mức sử dụng, job lỗi 24h (chỉ số tổng hợp, không lộ nội dung khách).
+- Migration `20261225090000_v5_phase8_reporting_jobs` (bảng `report_schedules`, `job_runs`, ràng buộc CHECK).
+
+**Kiểm thử:** `phase8-v5.spec.ts` 7/7; `tenant-sweep` có thêm lịch báo cáo; e2e trình duyệt thật `v5-phase8.js` 16/16 ở giao diện sáng/tối/di động (axe sạch); `truy-cap.js` sạch sáng+tối.
+
+**Giới hạn đã biết:** chỉ một loại báo cáo định kỳ (tổng quan quản lý, không đính kèm Excel); email cần SMTP, chưa có thì chỉ có thông báo trong ứng dụng; `job_runs` không có trạng thái "đang chạy"; MRR là số ước tính; phân tích nền tảng chỉ có API (chưa có giao diện quản trị nền tảng); chưa có cảnh báo tự động khi job lỗi.
+
 ## V5 – Phase 6–7 (Thuê bao SaaS & hỗ trợ khách hàng)
 - **CSDL (migration `20261224090000_v5_phase67_billing_support`, chỉ thêm bảng/dòng):** `plans` (4 gói mẫu: dùng thử, khởi đầu, chuyên nghiệp, doanh nghiệp – giá là số minh họa), `subscriptions`, `billing_invoices`, `support_tickets`, `ticket_comments`, `kb_articles`; quyền mới `billing:view|manage`, `support:manage`, `kb:manage` (cấp cho Super Admin/Admin của tổ chức hiện có).
 - **Thuê bao:** trạng thái dùng thử / hoạt động / quá hạn (ân hạn 7 ngày) / hủy / hết hạn; **tổ chức không có thuê bao = không giới hạn** nên cài đặt hiện có và dữ liệu cũ không đổi hành vi. Tổ chức tự đăng ký bắt đầu bằng gói dùng thử 14 ngày.

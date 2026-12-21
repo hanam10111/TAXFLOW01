@@ -32,6 +32,7 @@ import { BackupModule } from './modules/backup/backup.module';
 import { ToolsModule } from './modules/tools/tools.module';
 import { AiModule } from './modules/ai/ai.module';
 import { AssistantModule } from './modules/assistant/assistant.module';
+import { ReportSchedulesModule } from './modules/report-schedules/report-schedules.module';
 import { SupportModule } from './modules/support/support.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { PlatformOpsModule } from './modules/platform-admin/platform-ops';
@@ -41,7 +42,7 @@ import { PlatformOpsModule } from './modules/platform-admin/platform-ops';
     EventEmitterModule.forRoot({ wildcard: false, maxListeners: 50 }),
     ThrottlerModule.forRoot({ throttlers: [{ name: 'default', ttl: 60_000, limit: 600 }], skipIf: () => process.env.THROTTLE_DISABLED === '1' }),
     CoreModule,
-    AuthModule, UsersModule, InvitationsModule, PlatformAdminModule, RolesModule, TeamsModule, DepartmentsModule, ObligationsModule, SystemInfoModule, CompaniesModule, TaxPeriodsModule, TagsModule, TasksModule, DocumentsModule, TemplatesModule, DeadlinesModule, NotificationsModule, SchedulerModule, AutomationModule, WorkflowsModule, DashboardModule, PlatformModule, ImportsModule, BackupModule, ToolsModule, AiModule, AssistantModule, SupportModule, BillingModule, PlatformOpsModule,
+    AuthModule, UsersModule, InvitationsModule, PlatformAdminModule, RolesModule, TeamsModule, DepartmentsModule, ObligationsModule, SystemInfoModule, CompaniesModule, TaxPeriodsModule, TagsModule, TasksModule, DocumentsModule, TemplatesModule, DeadlinesModule, NotificationsModule, SchedulerModule, AutomationModule, WorkflowsModule, DashboardModule, PlatformModule, ImportsModule, BackupModule, ToolsModule, AiModule, AssistantModule, SupportModule, BillingModule, ReportSchedulesModule, PlatformOpsModule,
   ],
   controllers: [HealthController],
   providers: [

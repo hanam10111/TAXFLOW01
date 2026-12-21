@@ -133,6 +133,9 @@ Quyền mới: `billing:view`, `billing:manage`, `support:manage`, `kb:manage` (
 | `GET/POST support/tickets` · `GET support/tickets/:id` · `POST support/tickets/:id/comments` · `POST support/tickets/:id/close` | đăng nhập | người dùng thường chỉ thấy phiếu của mình (phiếu người khác → 404); ghi chú nội bộ chỉ người có `support:manage` |
 | `PUT support/tickets/:id` | `support:manage` | trạng thái, ưu tiên, loại, người xử lý |
 | `GET support/onboarding` | đăng nhập | các bước bắt đầu, tính từ dữ liệu thật |
+| `GET/POST report-schedules` · `PUT/DELETE report-schedules/:id` · `POST report-schedules/:id/send-now` | `report:view_all` | mỗi người chỉ quản lý lịch của mình (người khác/tổ chức khác → 404); tối đa 5 lịch; gửi thử giới hạn 5 lần/phút |
+| `GET system/background-jobs` | `settings:manage` | tổng quan tác vụ nền của tổ chức (7 ngày) |
+| `GET platform-admin/analytics` · `GET platform-admin/jobs` · `POST platform-admin/jobs/:name/run` | quản trị nền tảng | token tổ chức → 401; chỉ chạy tay các job trong danh sách cho phép |
 | `GET kb/articles` · `GET kb/articles/:id` | đăng nhập | chỉ bài đã xuất bản (người có `kb:manage` xem thêm bản nháp với `all=1`) |
 | `POST/PUT/DELETE kb/articles[/:id]` | `kb:manage` | xóa mềm, ghi nhật ký |
 
