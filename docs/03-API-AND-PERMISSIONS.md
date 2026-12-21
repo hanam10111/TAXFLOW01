@@ -108,3 +108,12 @@ Mặc định tắt cho từng tổ chức (`PUT settings/ai`, quyền `settings
 | `GET documents/:id/ocr-text` | `ai:use` + `document:view` | văn bản trích xuất mới nhất, từng trang, độ tin cậy, mã băm văn bản |
 
 Ghi nhật ký kiểm toán: `ai.job_create`, `ai.job_cancel`, `ai.review_approve|edit|reject`. Quyền `ai:use` có nhãn cũ "Dùng trợ lý AI" và dùng chung cho trợ lý theo quy tắc và trích xuất AI/OCR.
+
+## V5 – Quyền riêng từng tài khoản
+
+Quyền hiệu lực của tài khoản = quyền của vai trò + quyền được cấp thêm − quyền bị chặn (chặn thắng). Tính tại `UserContextService` (cache ngắn 10 giây, có xóa cache khi sửa).
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET employees/:id/permissions` | `employee:view` + `role:manage` | quyền của vai trò, cấp thêm, chặn, hiệu lực, ghi chú |
+| `PUT employees/:id/permissions` | `employee:update` + `role:manage` | `{grant[], deny[], note?}` thay toàn bộ; cấp thêm chỉ trong tập quyền của chính người cấp; không tự sửa mình; không đặt cho Super Admin; ghi nhật ký `user.permissions_set` |

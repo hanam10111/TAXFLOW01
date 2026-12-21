@@ -3,6 +3,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { AuthUser } from './auth.types';
 import { SettingsService } from './settings.service';
 
+/** Quyền hiệu lực = quyền của vai trò + quyền được cấp thêm riêng − quyền bị chặn riêng (chặn luôn thắng). */
+export function effectivePermissions(roleKeys: string[], overrides: { permissionKey: string; effect: string }[]): Set<string> {
+  const s = new Set(roleKeys);
+  for (const o of overrides) if (o.effect === 'GRANT') s.add(o.permissionKey);
+  for (const o of overrides) if (o.effect === 'DENY') s.delete(o.permissionKey);
+  return s;
+}
+
 /** Nạp thông tin user + quyền theo session (cache ngắn để quyền/khóa tài khoản có hiệu lực nhanh). */
 @Injectable()
 export class UserContextService {
@@ -16,7 +24,7 @@ export class UserContextService {
     const [user, session] = await Promise.all([
       this.prisma.user.findFirst({
         where: { id: userId, deletedAt: null },
-        include: { organization: { select: { status: true, deletedAt: true } }, role: { include: { permissions: { include: { permission: { select: { key: true } } } } } } },
+        include: { organization: { select: { status: true, deletedAt: true } }, role: { include: { permissions: { include: { permission: { select: { key: true } } } } } }, permissionOverrides: { select: { permissionKey: true, effect: true } } },
       }),
       this.prisma.session.findUnique({ where: { id: sessionId }, select: { revokedAt: true, expiresAt: true, userId: true } }),
     ]);
@@ -25,7 +33,7 @@ export class UserContextService {
     if (user && sessionOk && user.status === 'ACTIVE' && user.userType === 'STAFF' && user.organization.status === 'ACTIVE' && !user.organization.deletedAt && (!user.lockedUntil || user.lockedUntil < new Date())) {
       u = {
         id: user.id, orgId: user.organizationId, email: user.email, fullName: user.fullName, roleId: user.roleId, roleKey: user.role.key,
-        dataScope: user.role.dataScope, permissions: new Set(user.role.permissions.map((p) => p.permission.key)), sessionId,
+        dataScope: user.role.dataScope, permissions: effectivePermissions(user.role.permissions.map((p) => p.permission.key), user.permissionOverrides), sessionId,
         mustChangePassword: user.mustChangePassword, mustSetup2fa: !user.totpEnabledAt && (await this.settings.get(user.organizationId, 'security')).require2fa,
       };
     }

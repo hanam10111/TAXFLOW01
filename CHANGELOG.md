@@ -2,6 +2,15 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## V5 – Đăng nhập & phân quyền theo từng tài khoản (quyền riêng)
+- **Mới:** ngoài vai trò, mỗi tài khoản có thể được **cấp thêm** hoặc **chặn** từng quyền (chặn luôn thắng). Quyền hiệu lực = quyền vai trò + cấp thêm − chặn; có hiệu lực trong vài giây, cho cả API lẫn giao diện (`/auth/me` trả quyền hiệu lực).
+- **API:** `GET employees/:id/permissions` (cần `employee:view` + `role:manage`), `PUT employees/:id/permissions` (cần `employee:update` + `role:manage`; body `{grant[], deny[], note?}`, thay toàn bộ). Ghi nhật ký `user.permissions_set` (trước/sau).
+- **Chống leo thang:** không tự sửa quyền riêng của mình; chỉ cấp thêm quyền mà chính mình đang có; phải "cao hơn" vai trò của tài khoản đích (cùng quy tắc quản lý nhân viên); Super Admin không đặt quyền riêng (luôn đủ quyền); quyền không tồn tại → 400; vừa cấp vừa chặn → 400; tổ chức khác → 404.
+- **CSDL (migration `20261223090000_v5_user_permission_overrides`, chỉ thêm bảng):** `user_permission_overrides` (xóa theo tài khoản).
+- **Giao diện:** tab **Quyền riêng** trong hồ sơ nhân viên (mỗi quyền chọn: theo vai trò / cấp thêm / chặn, có ghi chú, hiển thị "Có quyền / Không có" tức thì); chỉ hiện với người có `role:manage`.
+- Test: `user-permissions.spec.ts` (6) + `e2e/v5-quyen-rieng.js` (13 bước trình duyệt thật + axe).
+- **Chưa làm (ghi rõ):** quyền riêng chưa tính vào việc đánh giá "ai cao hơn ai" khi quản lý tài khoản đích (chỉ xét vai trò; vì mọi quyền cấp thêm đều nằm trong quyền của người cấp nên không tạo đường leo thang); chưa có thời hạn hết hiệu lực cho quyền riêng.
+
 ## V5 – Phase 4–5 (AI/OCR: lượt chạy có kiểm soát, đọc hóa đơn XML, lấy chữ từ PDF/ảnh, người xác nhận kết quả)
 - **CSDL (migration `20261222090000_v5_phase45_ai_ocr`, chỉ thêm bảng, không đụng dữ liệu cũ):** `ai_jobs` (lượt chạy), `ai_results` (kết quả có cấu trúc + trạng thái xác nhận), `ocr_results` (văn bản trích xuất, độ tin cậy từng trang). Có khóa ngoại ghép theo tổ chức; có trong sao lưu/khôi phục.
 - **API (`/api/ai/*`, `documents/:id/ai-jobs`, `documents/:id/ocr-text`):** mặc định **TẮT** cho mỗi tổ chức; admin bật tại trang AI/OCR. Có hạn mức lượt/tháng, giới hạn dung lượng tệp, giới hạn số tác vụ OCR chạy đồng thời, kiểm tra mã băm tệp trong kho trước khi xử lý, dùng lại kết quả của đúng tệp đó (trừ khi chạy lại có chủ ý), chạy lại / dừng / quá hạn chờ tự báo lỗi.

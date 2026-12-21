@@ -329,6 +329,7 @@ model User {
   comments         Comment[]
   toolJobs         ToolJob[]
   authTokens       AuthToken[]
+  permissionOverrides UserPermissionOverride[]
 
   @@unique([organizationId, id])
   @@unique([organizationId, email])
@@ -1491,4 +1492,21 @@ model OcrResult {
   @@unique([organizationId, jobId])
   @@index([organizationId, documentId])
   @@map("ocr_results")
+}
+
+/// Quyền riêng của từng tài khoản, cộng/trừ lên quyền của vai trò: GRANT = thêm, DENY = chặn.
+model UserPermissionOverride {
+  userId         String   @db.Uuid
+  organizationId String   @db.Uuid
+  permissionKey  String
+  effect         String // GRANT | DENY
+  note           String?
+  createdById    String?  @db.Uuid
+  createdAt      DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, permissionKey])
+  @@index([organizationId])
+  @@map("user_permission_overrides")
 }

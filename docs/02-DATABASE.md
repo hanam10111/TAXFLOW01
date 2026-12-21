@@ -45,7 +45,7 @@ erDiagram
 
 | Nhóm | Bảng |
 |---|---|
-| Tenant & truy cập | `Organization`, `User`, `Session`, `Role`, `Permission`, `RolePermission`, `Team`, `TeamMember`, `TeamCompany` |
+| Tenant & truy cập | `Organization`, `User`, `Session`, `Role`, `Permission`, `RolePermission`, `UserPermissionOverride` (quyền riêng từng tài khoản: GRANT/DENY), `Team`, `TeamMember`, `TeamCompany` |
 | Doanh nghiệp | `Company`, `CompanyBranch` (V5 Phase 3: chi nhánh/đơn vị phụ thuộc), `CompanyMember`, `Tag`, `CompanyTag`, `TaxPeriod`, `Deadline` |
 | Công việc | `Workflow`, `WorkflowStep`, `TaskType`, `TaskTypeRequiredDoc`, `TaskTemplate`, `TaskTemplateCompany`, `Task`, `TaskRequiredDocument`, `TaskEvent`, `TaskTag`, `TaskChecklist`, `ChecklistItem`, `ChecklistTemplate(+Item)` |
 | Tài liệu | `DocumentCategory`, `Document`, `DocumentVersion` |

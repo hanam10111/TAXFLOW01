@@ -12,8 +12,9 @@ import { Badge, Tag, Breadcrumbs, Button, Card, CardHeader, Confirm, Empty, Erro
 import { DeadlineText, StatusBadge } from '@/lib/hooks';
 import { fmtDate, fmtDateTime } from '@/lib/utils';
 import { EmployeeForm, SCOPE_LABEL } from '@/components/employee-parts';
+import { UserPermissionsTab } from '@/components/user-permissions';
 
-const TAB_KEYS = ['overview', 'companies', 'tasks', 'security', 'activity'];
+const TAB_KEYS = ['overview', 'companies', 'tasks', 'security', 'activity', 'permissions'];
 export default function EmployeeWorkspacePage() { return <Suspense fallback={<Spinner />}><EmployeeWorkspace /></Suspense>; }
 
 function EmployeeWorkspace() {
@@ -31,7 +32,7 @@ function EmployeeWorkspace() {
   if (q.isLoading) return <Spinner />;
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   const w = q.data; const self = w.id === me?.id;
-  const tabs = [{ key: 'overview', label: 'Tổng quan' }, { key: 'companies', label: 'Doanh nghiệp', count: w.companies.length }, { key: 'tasks', label: 'Công việc', count: w.tasks.open }, ...(w.security ? [{ key: 'security', label: 'Bảo mật & phiên', count: w.security.activeSessions }] : []), ...(w.activity ? [{ key: 'activity', label: 'Hoạt động' }] : [])];
+  const tabs = [{ key: 'overview', label: 'Tổng quan' }, { key: 'companies', label: 'Doanh nghiệp', count: w.companies.length }, { key: 'tasks', label: 'Công việc', count: w.tasks.open }, ...(w.security ? [{ key: 'security', label: 'Bảo mật & phiên', count: w.security.activeSessions }] : []), ...(w.activity ? [{ key: 'activity', label: 'Hoạt động' }] : []), ...(can('role:manage') ? [{ key: 'permissions', label: 'Quyền riêng' }] : [])];
   return <div>
     <Breadcrumbs items={[{ label: 'Nhân viên & Team', href: '/employees' }, { label: w.fullName }]} />
     <PageHeader title={w.fullName} sub={<span className="flex flex-wrap items-center gap-x-3 gap-y-1"><span>{w.email}</span><Badge className="bg-primary/10 text-primary">{w.role.name}</Badge>{w.status === 'LOCKED' ? <Tag tone="danger">Đã khóa</Tag> : <Tag tone="success">Hoạt động</Tag>}{w.mustChangePassword && <Tag tone="warn">Chưa đổi mật khẩu tạm</Tag>}</span>}
@@ -41,6 +42,7 @@ function EmployeeWorkspace() {
       {tab === 'overview' && <Overview w={w} />}
       {tab === 'companies' && <Card><CardHeader title="Doanh nghiệp đang phụ trách" sub="Chỉ hiển thị các doanh nghiệp bạn có quyền xem." />{!w.companies.length ? <Empty title="Chưa phụ trách doanh nghiệp nào" /> : <TableWrap><thead><tr><Th>Doanh nghiệp</Th><Th>MST</Th><Th>Vai trò phụ trách</Th></tr></thead><tbody>{w.companies.map((c: any) => <tr key={`${c.id}${c.memberRole}`} className="border-t"><Td><Link href={`/companies/${c.id}`} className="font-medium hover:text-primary hover:underline">{c.name}</Link><p className="text-xs text-muted-foreground">{c.code}</p></Td><Td className="tabular-nums">{c.taxCode}</Td><Td>{(MEMBER_ROLE_LABEL as any)[c.memberRole] ?? c.memberRole}</Td></tr>)}</tbody></TableWrap>}</Card>}
       {tab === 'tasks' && <Tasks w={w} />}
+      {tab === 'permissions' && can('role:manage') && <UserPermissionsTab userId={w.id} canEdit={can('employee:update')} self={self} />}
       {tab === 'security' && w.security && <Card><CardHeader title="Phiên đăng nhập đang hoạt động" sub={`Xác thực 2 bước: ${w.security.totpEnabled ? 'đang bật' : 'chưa bật'} · Đăng nhập sai liên tiếp: ${w.security.failedLogins}${w.security.lockedUntil ? ` · tạm khóa đến ${fmtDateTime(w.security.lockedUntil)}` : ''}`} actions={<>{!self && w.security.totpEnabled && can('employee:update') && <Button size="sm" variant="secondary" onClick={() => setOff2fa(true)}><ShieldOff className="h-4 w-4" />Gỡ 2FA</Button>}{!self && w.security.sessions.length > 0 && <Button size="sm" variant="secondary" onClick={() => setOut({})}>Đăng xuất tất cả</Button>}</>} />
         {!w.security.sessions.length ? <Empty title="Không có phiên nào đang hoạt động" /> : <TableWrap><thead><tr><Th>Bắt đầu</Th><Th>Hoạt động gần nhất</Th><Th>Địa chỉ IP</Th><Th>Thiết bị / trình duyệt</Th><Th>Hết hạn</Th><Th><span className="sr-only">Thao tác</span></Th></tr></thead><tbody>{w.security.sessions.map((s: any) => <tr key={s.id} className="border-t"><Td>{fmtDateTime(s.startedAt ?? s.createdAt)}</Td><Td>{fmtDateTime(s.lastActiveAt ?? s.createdAt)}</Td><Td className="tabular-nums">{s.ip ?? '—'}</Td><Td className="max-w-xs truncate text-xs" title={s.userAgent}>{s.userAgent ?? '—'}</Td><Td className="text-xs">{fmtDateTime(s.expiresAt)}</Td><Td className="text-right">{!self && <Button size="sm" variant="ghost" onClick={() => setOut({ sid: s.id })}>Thu hồi</Button>}</Td></tr>)}</tbody></TableWrap>}</Card>}
       {tab === 'activity' && w.activity && <Card><CardHeader title="Hoạt động gần đây" sub="Thao tác của nhân viên này và các thay đổi trên tài khoản (40 mục gần nhất)." />{!w.activity.length ? <Empty title="Chưa có hoạt động" /> : <ul className="divide-y">{w.activity.map((a: any) => <li key={a.id} className="flex flex-wrap items-baseline justify-between gap-2 px-4 py-2 text-sm"><span>{a.summary}<span className="ml-2 text-xs text-muted-foreground">{a.action}</span></span><span className="text-xs text-muted-foreground">{fmtDateTime(a.createdAt)}{a.ip ? ` · ${a.ip}` : ''}</span></li>)}</ul>}</Card>}
