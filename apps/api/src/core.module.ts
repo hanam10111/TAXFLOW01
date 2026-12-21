@@ -12,8 +12,9 @@ import { QueueService } from './queue/queue.service';
 import { StorageService } from './storage/storage.service';
 import { RequiredDocsService } from './common/required-docs.service';
 import { AuthTokensService } from './common/auth-tokens.service';
+import { BillingService } from './common/billing.service';
 
-const providers = [PrismaService, AccessService, AuditService, CounterService, SettingsService, UserContextService, NotificationsService, EmailService, QueueService, StorageService, RequiredDocsService, AuthTokensService];
+const providers = [PrismaService, AccessService, AuditService, CounterService, SettingsService, UserContextService, NotificationsService, EmailService, QueueService, StorageService, RequiredDocsService, AuthTokensService, BillingService];
 
 @Global()
 @Module({

@@ -8,7 +8,7 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.env.BASE || 'http://localhost:3000';
-const routes = ['dashboard','companies','tasks','calendar','obligations','documents','approvals','requests','employees','templates','workflow','automation','reports','imports','assistant','notifications','audit','backups','trash','settings','settings?tab=email','settings?tab=storage','settings?tab=audit','settings?tab=system','tools','design-system'];
+const routes = ['dashboard','companies','tasks','calendar','obligations','documents','approvals','requests','employees','templates','workflow','automation','reports','imports','assistant','notifications','audit','backups','trash','billing','support','support?tab=kb','settings','settings?tab=email','settings?tab=storage','settings?tab=audit','settings?tab=system','tools','design-system'];
 (async () => {
   const b = await chromium.launch(); const dark = process.argv[2] === 'dark';
   const ctx = await b.newContext({ viewport: { width: 1366, height: 800 }, colorScheme: dark ? 'dark' : 'light' }); const p = await ctx.newPage();

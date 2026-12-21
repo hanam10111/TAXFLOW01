@@ -8,6 +8,7 @@ import * as path from 'path';
 import * as ExcelJS from 'exceljs';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/audit.service';
+import { BillingService } from '../../common/billing.service';
 import { AccessService } from '../../common/access.service';
 import { SettingsService } from '../../common/settings.service';
 import { AuthUser } from '../../common/auth.types';
@@ -90,7 +91,7 @@ export class AiService implements OnModuleInit {
   private cfg = toolsConfig();
   private queueTimeoutMin = num(process.env.AI_QUEUE_TIMEOUT_MIN, 10);
   private maxActive = num(process.env.AI_MAX_ACTIVE_PER_ORG, 3);
-  constructor(private prisma: PrismaService, private audit: AuditService, private access: AccessService, private settings: SettingsService, private storage: StorageService, private queue: QueueService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private access: AccessService, private settings: SettingsService, private storage: StorageService, private queue: QueueService, private billing: BillingService) {}
 
   onModuleInit() {
     this.queue.register('ai-reconcile', () => this.reconcileAll());
@@ -128,6 +129,7 @@ export class AiService implements OnModuleInit {
     const ext = path.extname(ver.fileName).toLowerCase();
     const provider = this.pickProvider(dto.kind, ext, dto.provider);
     if (ver.size > st.maxFileMb * 1024 * 1024) throw new BadRequestException(`Tệp lớn hơn giới hạn ${st.maxFileMb} MB của tính năng AI/OCR.`);
+    await this.billing.assertCanAdd(u.orgId, 'aiJobs');
     const us = await this.usage(u);
     if (us.remaining <= 0) throw new ForbiddenException(`Đã dùng hết hạn mức ${us.monthlyJobLimit} lượt AI/OCR của tháng này.`);
     if (provider === 'worker-ocr') {

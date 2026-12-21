@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Injectable,
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/audit.service';
+import { BillingService } from '../../common/billing.service';
 import { AccessService } from '../../common/access.service';
 import { CounterService } from '../../common/counter.service';
 import { SettingsService } from '../../common/settings.service';
@@ -17,7 +18,7 @@ const COMPANY_FIELDS = ['code', 'name', 'taxCode', 'businessType', 'industry', '
 
 @Injectable()
 export class CompaniesService {
-  constructor(private prisma: PrismaService, private audit: AuditService, private access: AccessService, private counter: CounterService, private settings: SettingsService, private docs: RequiredDocsService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private access: AccessService, private counter: CounterService, private settings: SettingsService, private docs: RequiredDocsService, private billing: BillingService) {}
 
   // ───────── filters ─────────
   async buildWhere(u: AuthUser, q: Partial<CompanyQuery>): Promise<Prisma.CompanyWhereInput> {
@@ -128,6 +129,7 @@ export class CompaniesService {
     this.checkDates(dto);
     const taxCode = dto.taxCode.replace(/\s/g, '');
     await this.assertTaxCodeFree(u, taxCode);
+    await this.billing.assertCanAdd(u.orgId, 'companies');
     if (dto.members) await this.validateMembers(u, dto.members);
     if (dto.tagIds) await this.validateTags(u, dto.tagIds);
     const created = await this.prisma.$transaction(async (tx) => {
@@ -206,6 +208,7 @@ export class CompaniesService {
   async duplicate(u: AuthUser, id: string, dto: DuplicateDto) {
     const src = await this.access.requireCompany(u, id);
     await this.assertTaxCodeFree(u, dto.taxCode.replace(/\s/g, ''));
+    await this.billing.assertCanAdd(u.orgId, 'companies');
     const members = dto.copyMembers ? await this.prisma.companyMember.findMany({ where: { companyId: id } }) : [];
     const tags = await this.prisma.companyTag.findMany({ where: { companyId: id } });
     const out = await this.prisma.$transaction(async (tx) => {

@@ -6,6 +6,7 @@ import { ArrayMaxSize, IsArray, IsBoolean, IsDateString, IsEmail, IsIn, IsOption
 import { Type } from 'class-transformer';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/audit.service';
+import { BillingService } from '../../common/billing.service';
 import { AuthUser } from '../../common/auth.types';
 import { AccessService } from '../../common/access.service';
 import { UserContextService } from '../../common/user-context.service';
@@ -67,7 +68,7 @@ const SAFE = { id: true, email: true, fullName: true, phone: true, department: t
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService, private audit: AuditService, private ctx: UserContextService, private access: AccessService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private ctx: UserContextService, private access: AccessService, private billing: BillingService) {}
 
   /**
    * Phòng ban của nhân viên: ưu tiên departmentId (kiểm tra thuộc tổ chức, chưa xóa); chuỗi cũ `department` vẫn được chấp nhận
@@ -171,6 +172,7 @@ export class UsersService {
     const email = dto.email.trim().toLowerCase();
     if (await this.prisma.user.findFirst({ where: { organizationId: u.orgId, email } })) throw new ConflictException('Email đã được sử dụng trong tổ chức này.');
     await this.roleOrFail(u, dto.roleId);
+    await this.billing.assertCanAdd(u.orgId, 'users');
     const temp = dto.password ?? this.tempPassword();
     const created = await this.prisma.user.create({
       data: { organizationId: u.orgId, email, fullName: dto.fullName.trim(), phone: dto.phone, ...(await this.resolveDepartment(u, dto)), position: dto.position, roleId: dto.roleId, startDate: dto.startDate ? toDate(dto.startDate) : new Date(), passwordHash: await hash(temp, ARGON), ...(dto.password ? { passwordChangedAt: new Date() } : {}), mustChangePassword: true },

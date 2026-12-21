@@ -10,6 +10,7 @@ import { AuthUser } from '../../common/auth.types';
 import { ARGON, OrganizationsService } from '../organizations/organizations.service';
 import { SettingsService } from '../../common/settings.service';
 import { AuthTokensService } from '../../common/auth-tokens.service';
+import { BillingService } from '../../common/billing.service';
 import { hashRecovery, newRecoveryCodes, newSecret, openSecret, otpauthUri, sealSecret, stepOf, verifyTotp } from '../../common/totp';
 import * as QRCode from 'qrcode';
 
@@ -21,7 +22,7 @@ const LOCK_MIN = 15;
 @Injectable()
 export class AuthService {
   private dummyHash?: string;
-  constructor(private prisma: PrismaService, private jwt: JwtService, private audit: AuditService, private ctx: UserContextService, private orgs: OrganizationsService, private settings: SettingsService, private tokens: AuthTokensService) {}
+  constructor(private prisma: PrismaService, private jwt: JwtService, private audit: AuditService, private ctx: UserContextService, private orgs: OrganizationsService, private settings: SettingsService, private tokens: AuthTokensService, private billing: BillingService) {}
 
   private get refreshDays() { return Number(process.env.REFRESH_TTL_DAYS ?? 14); }
 
@@ -230,6 +231,7 @@ export class AuthService {
   async register(dto: { organizationName: string; fullName: string; email: string; password: string }, meta: { ip?: string; userAgent?: string }) {
     if (!this.selfRegOpen()) throw new ForbiddenException('Đăng ký tổ chức mới chưa được mở. Vui lòng liên hệ đơn vị cung cấp dịch vụ.');
     const { org, admin } = await this.orgs.create({ name: dto.organizationName.trim(), admin: { email: dto.email, fullName: dto.fullName.trim(), password: dto.password, emailVerified: false } });
+    await this.billing.startTrial(org.id); // tổ chức tự đăng ký bắt đầu bằng gói dùng thử
     await this.audit.record({ orgId: org.id, id: admin.id, fullName: dto.fullName, ...meta }, { action: 'org.register', entityType: 'organization', entityId: org.id, summary: `Đăng ký tổ chức mới "${org.name}" (chờ xác thực email)` });
     await this.sendVerification({ id: admin.id, organizationId: org.id, email: admin.email }, org.name);
     return { ok: true, message: 'Đã tạo tổ chức. Hãy mở email để xác thực địa chỉ trước khi đăng nhập.' };

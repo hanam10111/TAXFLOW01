@@ -37,6 +37,8 @@ describe('Quét cách ly tenant & phạm vi dữ liệu', () => {
     await b.http().post('/api/views').set(auth(A.admin)).send({ module: 'tasks', name: 'Bộ lọc A', filters: {} });
     await b.http().post('/api/requests').set(auth(A.admin)).send({ companyId: c.id, requesterName: 'Khách A', title: 'Yêu cầu A', content: 'x' });
     await b.http().post('/api/documents/upload').set(auth(A.admin)).field('companyId', c.id).attach('files', Buffer.from('%PDF-1.4\nsweep\n%%EOF'), 'sweep.pdf');
+    await b.http().post('/api/support/tickets').set(auth(A.admin)).send({ subject: 'Phiếu của A', description: 'Nội dung phiếu A' }).expect(201);
+    await b.http().post('/api/kb/articles').set(auth(A.admin)).send({ title: 'Bài của A', body: 'x', published: true }).expect(201);
     await b.http().post('/api/departments').set(auth(A.admin)).send({ name: uniq('Phòng A') }).expect(201);
     await b.http().post(`/api/companies/${c.id}/obligations`).set(auth(A.admin)).send({ kind: 'VAT', name: 'GTGT A', frequency: 'MONTHLY', dueRule: { monthsAfterPeriodEnd: 1, day: 20 }, effectiveFrom: '2026-01-01' }).expect(201);
     await createStaff(b, A.orgId, A.admin, 'STAFF');

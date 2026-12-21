@@ -117,3 +117,33 @@ Quyền hiệu lực của tài khoản = quyền của vai trò + quyền đư�
 |---|---|---|
 | `GET employees/:id/permissions` | `employee:view` + `role:manage` | quyền của vai trò, cấp thêm, chặn, hiệu lực, ghi chú |
 | `PUT employees/:id/permissions` | `employee:update` + `role:manage` | `{grant[], deny[], note?}` thay toàn bộ; cấp thêm chỉ trong tập quyền của chính người cấp; không tự sửa mình; không đặt cho Super Admin; ghi nhật ký `user.permissions_set` |
+
+
+## V5 – Thuê bao SaaS (Phase 6) và hỗ trợ khách hàng (Phase 7)
+
+Quyền mới: `billing:view`, `billing:manage`, `support:manage`, `kb:manage` (cấp sẵn cho Super Admin/Admin; tổ chức cũ được bổ sung bởi migration). Phiếu hỗ trợ và đọc hướng dẫn **không cần quyền riêng**: mọi người dùng đã đăng nhập tạo/xem phiếu của chính mình.
+
+| Endpoint | Quyền | Ghi chú |
+|---|---|---|
+| `GET billing/status` | đăng nhập | gọn: `managed`, `state`, `blocked`, `daysLeft` (cho biểu ngữ nhắc) |
+| `GET billing/overview` · `GET billing/plans` · `GET billing/invoices` | `billing:view` | gói, mức sử dụng (người dùng, doanh nghiệp, dung lượng, lượt AI/tháng) so với hạn mức; gói đang bán; hóa đơn |
+| `POST billing/change-request` | `billing:manage` | tạo phiếu hỗ trợ loại `BILLING` để quản trị nền tảng lập hóa đơn |
+| `POST billing/cancel` · `POST billing/resume` | `billing:manage` | không gia hạn khi hết kỳ / hoàn tác |
+| `POST billing/checkout` | `billing:manage` | luôn **409 `GATEWAY_NOT_INTEGRATED`** – chưa kết nối cổng thanh toán, không giả lập |
+| `GET/POST support/tickets` · `GET support/tickets/:id` · `POST support/tickets/:id/comments` · `POST support/tickets/:id/close` | đăng nhập | người dùng thường chỉ thấy phiếu của mình (phiếu người khác → 404); ghi chú nội bộ chỉ người có `support:manage` |
+| `PUT support/tickets/:id` | `support:manage` | trạng thái, ưu tiên, loại, người xử lý |
+| `GET support/onboarding` | đăng nhập | các bước bắt đầu, tính từ dữ liệu thật |
+| `GET kb/articles` · `GET kb/articles/:id` | đăng nhập | chỉ bài đã xuất bản (người có `kb:manage` xem thêm bản nháp với `all=1`) |
+| `POST/PUT/DELETE kb/articles[/:id]` | `kb:manage` | xóa mềm, ghi nhật ký |
+
+**Hạn mức & hết hạn** (`BillingService.assertCanAdd`): thêm nhân viên (trực tiếp hoặc mời), thêm/nhân bản doanh nghiệp, tải tài liệu, tạo lượt AI/OCR bị chặn bằng **HTTP 402** với `code` = `PLAN_LIMIT_REACHED` hoặc `SUBSCRIPTION_INACTIVE`. Thuê bao hết hạn/hủy vẫn **xem và xuất** dữ liệu được. Quá kỳ: `PAST_DUE` còn ân hạn `BILLING_GRACE_DAYS` ngày (mặc định 7) rồi `EXPIRED`. Tổ chức tự đăng ký (`auth/register`) bắt đầu bằng gói `trial` 14 ngày; tổ chức khác không bị gán thuê bao. Công việc nền `billing-sweep` (06:15 hằng ngày) cập nhật trạng thái và nhắc quản trị viên khi còn 7/3/1 ngày hoặc đã quá hạn.
+
+API quản trị nền tảng (token riêng, **không** đọc dữ liệu nghiệp vụ; chỉ thấy gói/hóa đơn, số lượng sử dụng và phiếu hỗ trợ do người dùng gửi):
+
+| Endpoint | Ghi chú |
+|---|---|
+| `GET platform-admin/plans` · `PUT platform-admin/plans/:key` | tạo/sửa gói (giá, hạn mức; `null` = không giới hạn) |
+| `GET/PUT platform-admin/organizations/:id/subscription` | xem tổng quan; gán gói/trạng thái thủ công |
+| `POST platform-admin/organizations/:id/invoices` · `…/invoices/:invoiceId/pay` · `…/void` | lập hóa đơn; ghi nhận đã nhận tiền (`BANK_TRANSFER`/`CASH`/`OTHER`) → kích hoạt/gia hạn đúng kỳ trên hóa đơn; hủy |
+| `POST platform-admin/billing/sweep` | chạy quét thủ công |
+| `GET platform-admin/tickets` · `GET …/organizations/:id/tickets/:ticketId` · `POST …/reply` | xem và trả lời phiếu (có ghi chú nội bộ nền tảng) |

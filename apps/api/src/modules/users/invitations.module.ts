@@ -6,6 +6,7 @@ import { randomBytes } from 'crypto';
 import { IsEmail, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/audit.service';
+import { BillingService } from '../../common/billing.service';
 import { AuthTokensService } from '../../common/auth-tokens.service';
 import { AuthUser } from '../../common/auth.types';
 import { CurrentUser, RequirePerms } from '../../common/decorators';
@@ -22,7 +23,7 @@ class InviteDto {
 /** Mời nhân viên qua email: tài khoản ở trạng thái INVITED (chưa đăng nhập được) cho tới khi người được mời đặt mật khẩu bằng liên kết một lần. */
 @Injectable()
 export class InvitationsService {
-  constructor(private prisma: PrismaService, private audit: AuditService, private tokens: AuthTokensService) {}
+  constructor(private prisma: PrismaService, private audit: AuditService, private tokens: AuthTokensService, private billing: BillingService) {}
 
   private async invitedOrFail(u: AuthUser, id: string) {
     const user = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, status: 'INVITED' }, include: { organization: { select: { name: true } }, role: { select: { name: true } } } });
@@ -53,6 +54,7 @@ export class InvitationsService {
       const inv = await this.invitedOrFail(u, existing.id); await this.send(u, inv); return { id: existing.id, resent: true };
     }
     if (dto.departmentId && !(await this.prisma.department.findFirst({ where: { id: dto.departmentId, organizationId: u.orgId, deletedAt: null } }))) throw new BadRequestException('Phòng ban không hợp lệ.');
+    await this.billing.assertCanAdd(u.orgId, 'users');
     const user = await this.prisma.user.create({
       data: { organizationId: u.orgId, email, fullName: dto.fullName.trim(), roleId: dto.roleId, position: dto.position, departmentId: dto.departmentId, status: 'INVITED', emailVerifiedAt: null, passwordHash: await hash(randomBytes(24).toString('base64url'), ARGON), mustChangePassword: false },
       include: { organization: { select: { name: true } } },

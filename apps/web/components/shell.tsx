@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
-import { Bell, Building2, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, ClipboardList, DatabaseBackup, FileText, FileUp, GitBranch, History, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, Trash2, Users, Workflow, Zap, BarChart3, MessageSquareWarning, X, Layers, Wrench, ScanText, PanelLeft, Rows3, Palette as PaletteIcon } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, CalendarDays, CheckCheck, ChevronDown, ClipboardList, DatabaseBackup, FileText, FileUp, GitBranch, History, LayoutDashboard, ListChecks, LogOut, Menu, Moon, Search, Settings, Sparkles, Sun, Trash2, Users, Workflow, Zap, BarChart3, MessageSquareWarning, X, Layers, Wrench, ScanText, PanelLeft, Rows3, Palette as PaletteIcon, LifeBuoy, CreditCard } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useGlobalFilter } from '@/lib/filters';
@@ -37,6 +37,8 @@ const NAV: { href: string; label: string; icon: any; perm?: string; group?: stri
   { href: '/audit', label: 'Nhật ký hoạt động', icon: History, perm: 'audit:view', group: 'Hệ thống' },
   { href: '/trash', label: 'Thùng rác', icon: Trash2, perm: 'trash:view', group: 'Hệ thống' },
   { href: '/backups', label: 'Sao lưu', icon: DatabaseBackup, perm: 'backup:manage', group: 'Hệ thống' },
+  { href: '/billing', label: 'Gói dịch vụ', icon: CreditCard, perm: 'billing:view', group: 'Hệ thống' },
+  { href: '/support', label: 'Hỗ trợ', icon: LifeBuoy, group: 'Hệ thống' },
   { href: '/settings', label: 'Cài đặt', icon: Settings, group: 'Hệ thống' },
 ];
 
@@ -66,7 +68,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground sm:max-w-sm"><Search className="h-4 w-4 shrink-0" /><span className="truncate">Tìm kiếm / lệnh nhanh…</span><kbd className="ml-auto hidden rounded border px-1.5 text-[10px] sm:block">Ctrl K</kbd></button>
         <div className="ml-auto flex items-center gap-1.5"><Switchers /><Notifications /><Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={toggleDense} aria-pressed={dense} aria-label={dense ? 'Bảng: chuyển sang mật độ thoải mái' : 'Bảng: chuyển sang mật độ gọn'} title={dense ? 'Mật độ gọn (đang bật)' : 'Mật độ thoải mái (đang bật)'}><Rows3 className="h-4 w-4" /></Button><ThemeToggle /><UserMenu onLogout={logout} /></div>
       </header>
-      <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5">{children}</main>
+      <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5"><SubscriptionBanner />{children}</main>
     </div>
     {me && !me.mustChangePassword && me.mustSetup2fa && <Modal open onClose={() => {}} title="Bật xác thực 2 bước" dismissible={false}><TwoFactorCard forced /></Modal>}
     {me?.mustChangePassword && <Modal open onClose={() => {}} title="Đổi mật khẩu" dismissible={false}><ChangePasswordForm forced onDone={() => reload()} /></Modal>}
@@ -136,3 +138,13 @@ function Palette({ open, onClose, items }: { open: boolean; onClose: () => void;
 }
 const Item = ({ children, onSelect, v }: { children: React.ReactNode; onSelect: () => void; v: string }) => <Command.Item value={v} onSelect={onSelect} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm aria-selected:bg-muted [&_small]:ml-auto [&_small]:truncate [&_small]:text-xs [&_small]:text-muted-foreground">{children}</Command.Item>;
 export { toast };
+
+/** Nhắc dùng thử sắp hết / thuê bao hết hạn (chỉ hiện khi tổ chức dùng thuê bao). */
+function SubscriptionBanner() {
+  const { can } = useAuth(); const q = useQuery({ queryKey: ['billing', 'status'], queryFn: () => api<any>('/billing/status'), staleTime: 300_000 });
+  const s = q.data; if (!s?.managed) return null;
+  const warn = s.blocked || s.state === 'PAST_DUE' || (s.state === 'TRIALING' && s.daysLeft !== null && s.daysLeft <= 7) || (s.state === 'ACTIVE' && s.daysLeft !== null && s.daysLeft <= 3);
+  if (!warn) return null;
+  const msg = s.blocked ? 'Thuê bao đã hết hạn hoặc bị hủy: bạn vẫn xem và xuất được dữ liệu nhưng chưa thêm mới được.' : s.state === 'PAST_DUE' ? 'Thuê bao đã quá hạn thanh toán. Hãy gia hạn để không bị khóa thao tác thêm mới.' : s.state === 'TRIALING' ? `Dùng thử còn ${s.daysLeft} ngày.` : `Gói dịch vụ còn ${s.daysLeft} ngày.`;
+  return <div role={s.blocked ? 'alert' : 'status'} className={cn('mb-3 flex flex-wrap items-center gap-2 rounded-md border p-3 text-sm', 'bg-card', s.blocked ? 'border-danger' : 'border-warn')}><span>{msg}</span>{can('billing:view') ? <Link href="/billing" className="font-medium underline">Xem gói dịch vụ</Link> : <span className="text-muted-foreground">Hãy báo quản trị viên của tổ chức.</span>}</div>;
+}

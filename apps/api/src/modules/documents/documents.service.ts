@@ -5,6 +5,7 @@ import { createHash, randomUUID } from 'crypto';
 import { OPEN_STATUSES } from '@taxflow/shared';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../../common/audit.service';
+import { BillingService } from '../../common/billing.service';
 import { AccessService } from '../../common/access.service';
 import { SettingsService } from '../../common/settings.service';
 import { NotificationsService } from '../../common/notifications.service';
@@ -39,12 +40,13 @@ export class DocumentsService {
   private log = new Logger('Documents');
   constructor(
     private prisma: PrismaService, private audit: AuditService, private access: AccessService, private settings: SettingsService, private storage: StorageService,
-    private classifier: ClassifierService, private periods: PeriodsService, private notif: NotificationsService, private docsReq: RequiredDocsService, private events: EventEmitter2,
+    private classifier: ClassifierService, private periods: PeriodsService, private notif: NotificationsService, private docsReq: RequiredDocsService, private events: EventEmitter2, private billing: BillingService,
   ) {}
 
   // ───────────────────────── upload ─────────────────────────
   async upload(u: AuthUser, files: RawFile[], dto: UploadDto): Promise<{ batchId: string; results: UploadResult[]; summary: { total: number; confirmed: number; needsConfirmation: number; failed: number; versions: number; skipped: number } }> {
     if (!files?.length) throw new BadRequestException('Chưa chọn file nào.');
+    await this.billing.assertCanAdd(u.orgId, 'storage', files.reduce((n, f) => n + (f.buffer?.length ?? 0), 0));
     const cfg = await this.settings.get(u.orgId, 'upload');
     const tz = await this.settings.tz(u.orgId);
     const known: { companyId?: string; periodId?: string; categoryId?: string; taskId?: string } = {};

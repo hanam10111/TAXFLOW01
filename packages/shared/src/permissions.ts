@@ -35,6 +35,8 @@ export const PERMISSIONS: { key: string; module: string; description: string }[]
   ['tag:manage', 'Quản lý tag'],
   ['trash:view', 'Xem thùng rác'], ['trash:restore', 'Khôi phục từ thùng rác'], ['trash:purge', 'Xóa vĩnh viễn'],
   ['ai:use', 'Dùng trợ lý AI'],
+  ['billing:view', 'Xem gói dịch vụ, mức sử dụng và hóa đơn'], ['billing:manage', 'Yêu cầu đổi gói / hủy gia hạn'],
+  ['support:manage', 'Xử lý phiếu hỗ trợ của cả tổ chức'], ['kb:manage', 'Quản lý kho kiến thức (hướng dẫn nội bộ)'],
   ['tool:use', 'Dùng công cụ nghiệp vụ (tờ khai hải quan, hóa đơn nước ngoài, tỷ giá, TaxAI)'],
 ].map(([key, description]) => ({ key, module: key.split(':')[0], description }));
 

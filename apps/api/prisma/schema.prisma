@@ -231,6 +231,11 @@ model Organization {
   auditLogs           AuditLog[]
   toolJobs            ToolJob[]
   aiJobs              AiJob[]
+  subscription        Subscription?
+  billingInvoices     BillingInvoice[]
+  supportTickets      SupportTicket[]
+  ticketComments      TicketComment[]
+  kbArticles          KbArticle[]
   aiResults           AiResult[]
   ocrResults          OcrResult[]
   settings            Setting[]
@@ -314,21 +319,21 @@ model User {
   departmentRef     Department?  @relation("DepartmentMembers", fields: [organizationId, departmentId], references: [organizationId, id], onDelete: NoAction, onUpdate: NoAction)
   departmentsHeaded Department[] @relation("DepartmentHead")
 
-  sessions         Session[]
-  teamMemberships  TeamMember[]
-  companyMembers   CompanyMember[]
-  notifications    Notification[]
-  savedViews       SavedView[]
-  tasksAssigned    Task[]               @relation("TaskAssignee")
-  tasksAssigned_by Task[]               @relation("TaskAssigner")
-  tasksReview      Task[]               @relation("TaskReviewer")
-  tasksApprove     Task[]               @relation("TaskApprover")
-  documents        Document[]
-  delegationsOut   ApprovalDelegation[] @relation("DelegationFrom")
-  delegationsIn    ApprovalDelegation[] @relation("DelegationTo")
-  comments         Comment[]
-  toolJobs         ToolJob[]
-  authTokens       AuthToken[]
+  sessions            Session[]
+  teamMemberships     TeamMember[]
+  companyMembers      CompanyMember[]
+  notifications       Notification[]
+  savedViews          SavedView[]
+  tasksAssigned       Task[]                   @relation("TaskAssignee")
+  tasksAssigned_by    Task[]                   @relation("TaskAssigner")
+  tasksReview         Task[]                   @relation("TaskReviewer")
+  tasksApprove        Task[]                   @relation("TaskApprover")
+  documents           Document[]
+  delegationsOut      ApprovalDelegation[]     @relation("DelegationFrom")
+  delegationsIn       ApprovalDelegation[]     @relation("DelegationTo")
+  comments            Comment[]
+  toolJobs            ToolJob[]
+  authTokens          AuthToken[]
   permissionOverrides UserPermissionOverride[]
 
   @@unique([organizationId, id])
@@ -1509,4 +1514,142 @@ model UserPermissionOverride {
   @@id([userId, permissionKey])
   @@index([organizationId])
   @@map("user_permission_overrides")
+}
+
+// ───────── V5 Phase 6: thuê bao SaaS ─────────
+/// Danh mục gói dịch vụ (toàn nền tảng, không thuộc tổ chức nào). limits: {maxUsers,maxCompanies,maxStorageMb,monthlyAiJobs}; null = không giới hạn.
+model Plan {
+  key          String   @id
+  name         String
+  description  String?
+  priceMonthly Int      @default(0)
+  priceYearly  Int      @default(0)
+  currency     String   @default("VND")
+  trialDays    Int      @default(0)
+  limits       Json     @default("{}") @db.JsonB
+  features     Json     @default("[]") @db.JsonB
+  isActive     Boolean  @default(true)
+  isPublic     Boolean  @default(true)
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+/// Mỗi tổ chức tối đa 1 thuê bao. Tổ chức KHÔNG có dòng này = không giới hạn (cài tự quản / dữ liệu cũ).
+model Subscription {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String    @unique @db.Uuid
+  planKey            String
+  status             String    @default("TRIALING") // TRIALING | ACTIVE | PAST_DUE | CANCELLED | EXPIRED
+  billingCycle       String    @default("MONTHLY") // MONTHLY | YEARLY
+  trialEndsAt        DateTime?
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  cancelAtPeriodEnd  Boolean   @default(false)
+  cancelledAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  plan         Plan         @relation(fields: [planKey], references: [key])
+
+  @@index([status, currentPeriodEnd])
+  @@map("subscriptions")
+}
+
+model BillingInvoice {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  number         String
+  planKey        String
+  billingCycle   String
+  periodStart    DateTime
+  periodEnd      DateTime
+  amount         Int
+  currency       String    @default("VND")
+  status         String    @default("OPEN") // OPEN | PAID | VOID
+  dueDate        DateTime?
+  paidAt         DateTime?
+  method         String? // BANK_TRANSFER | CASH | OTHER (cổng thanh toán: chưa kết nối)
+  reference      String?
+  note           String?
+  createdBy      String? // id quản trị nền tảng
+  createdAt      DateTime  @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, number])
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt])
+  @@map("billing_invoices")
+}
+
+// ───────── V5 Phase 7: hỗ trợ khách hàng ─────────
+model SupportTicket {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  code           String
+  subject        String
+  description    String
+  category       String    @default("OTHER") // QUESTION | ERROR | FEATURE | BILLING | OTHER
+  priority       String    @default("NORMAL") // LOW | NORMAL | HIGH | URGENT
+  status         String    @default("OPEN") // OPEN | PENDING | RESOLVED | CLOSED
+  requesterId    String    @db.Uuid
+  assigneeId     String?   @db.Uuid
+  companyId      String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  resolvedAt     DateTime?
+  closedAt       DateTime?
+
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  comments     TicketComment[]
+
+  @@unique([organizationId, id])
+  @@unique([organizationId, code])
+  @@index([organizationId, status, updatedAt])
+  @@index([organizationId, requesterId])
+  @@map("support_tickets")
+}
+
+model TicketComment {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String   @db.Uuid
+  ticketId       String   @db.Uuid
+  authorType     String   @default("USER") // USER | PLATFORM
+  authorId       String?
+  authorName     String
+  body           String
+  internal       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  organization Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  ticket       SupportTicket @relation(fields: [organizationId, ticketId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([organizationId, ticketId, createdAt])
+  @@map("ticket_comments")
+}
+
+model KbArticle {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @db.Uuid
+  title          String
+  category       String    @default("Chung")
+  body           String
+  published      Boolean   @default(false)
+  createdById    String    @db.Uuid
+  updatedById    String?   @db.Uuid
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  deletedAt      DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, id])
+  @@index([organizationId, published, category])
+  @@map("kb_articles")
 }

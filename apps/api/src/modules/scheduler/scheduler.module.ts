@@ -4,6 +4,7 @@ import { DONE_STATUSES, OPEN_STATUSES, addDays, diffDays, todayIn } from '@taxfl
 import { PrismaService } from '../../prisma/prisma.service';
 import { SettingsService } from '../../common/settings.service';
 import { NotificationsService } from '../../common/notifications.service';
+import { BillingService } from '../../common/billing.service';
 import { EmailService } from '../../common/email.service';
 import { QueueService } from '../../queue/queue.service';
 import { Events } from '../../common/events';
@@ -21,13 +22,15 @@ export function localParts(tz: string, now = new Date()) {
 @Injectable()
 export class JobsService implements OnModuleInit {
   private log = new Logger('Jobs');
-  constructor(private prisma: PrismaService, private settings: SettingsService, private notif: NotificationsService, private email: EmailService, private queue: QueueService, private templates: TemplatesService, private events: EventEmitter2) {}
+  constructor(private prisma: PrismaService, private settings: SettingsService, private notif: NotificationsService, private email: EmailService, private queue: QueueService, private templates: TemplatesService, private events: EventEmitter2, private billing: BillingService) {}
 
   onModuleInit() {
     this.queue.register('deadline-scan', (d) => this.deadlineScan(d?.orgId));
     this.queue.register('email-flush', () => this.email.flushOutbox(200));
     this.queue.register('template-generate', () => this.templates.runDue());
     this.queue.register('daily-briefing', () => this.briefingTick());
+    this.queue.register('billing-sweep', () => this.billing.sweep());
+    this.queue.schedule('billing-sweep', '15 6 * * *');
     this.queue.schedule('deadline-scan', '0 7 * * *');
     this.queue.schedule('email-flush', '* * * * *');
     this.queue.schedule('template-generate', '30 1 * * *');
