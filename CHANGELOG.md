@@ -2,6 +2,18 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## V5 – Phase 12 (Sẵn sàng bán thương mại)
+
+**Mới (DONE, có test):**
+- **Điều khoản công khai** `/terms`, `/privacy`, `/sla` (API `GET /api/legal[/:key]` không cần đăng nhập). Thông tin đơn vị lấy từ `.env` (`LEGAL_*`, `SUPPORT_*`, `SLA_UPTIME_TARGET`); chỗ chưa khai báo hiện rõ "[CHƯA KHAI BÁO …]" chứ không bịa; trang có cảnh báo **"bản mẫu chưa được luật sư rà soát"** cho đến khi đặt `LEGAL_REVIEWED=1`.
+- **Đăng ký bắt buộc đồng ý điều khoản** (`acceptTerms`, ô tick ở trang đăng ký, nút khóa tới khi tick); lưu `termsVersion` + `termsAcceptedAt` (migration `20261227090000_v5_phase12_terms`, chỉ thêm cột) và ghi nhật ký. *API đăng ký cũ không gửi `acceptTerms` sẽ bị từ chối 400.*
+- **Thông tin chuyển khoản** hiển thị ở *Gói dịch vụ → Cách thanh toán* (`BILLING_BANK_*`); không khai báo thì hướng dẫn liên hệ hỗ trợ. Cổng thanh toán vẫn **BLOCKED** (trả `GATEWAY_NOT_INTEGRATED`).
+- **Kiểm tra sẵn sàng ra mắt**: `GET /api/platform-admin/launch-readiness` (chỉ quản trị nền tảng) – ~25 mục OK/WARN/FAIL tự kiểm tra (cấu hình, SMTP, pháp lý, gói giá, tài khoản chuyển khoản, 2FA quản trị, tài khoản demo, email/tác vụ lỗi…) + 6 mục MANUAL cần người xác nhận; `scripts/kiem-tra-truoc-khi-chay.sh` thêm mục "Bán dịch vụ".
+- Tài liệu: `HUONG-DAN-SU-DUNG.md` (cho văn phòng kế toán), `docs/09-LAUNCH.md` (trạng thái từng hạng mục, danh sách go-live, quy trình thương mại/hỗ trợ, rủi ro R1–R10).
+- Kiểm thử: `launch-v5.spec.ts` (6 test: văn bản pháp lý, hành trình khách hàng đăng ký → xác thực → dùng thử → yêu cầu gói → hóa đơn → chuyển khoản → ACTIVE → hết hạn (vẫn xem/xuất) → tạm ngừng, kiểm tra sẵn sàng đúng/sai); trình duyệt thật `e2e/v5-phase12.js` 17/17 sáng/tối/mobile, axe sạch.
+
+**Chưa làm / rủi ro (ghi rõ):** văn bản pháp lý chỉ là **bản mẫu**, cần luật sư; **không có hóa đơn điện tử hợp lệ** (phiếu thu nội bộ ≠ hóa đơn thuế); cổng thanh toán BLOCKED (thu thủ công); **chưa có xóa vĩnh viễn tổ chức theo yêu cầu**; chưa bắt khách cũ đồng ý lại khi điều khoản đổi; tổ chức do quản trị nền tảng tạo không có ghi nhận đồng ý; chưa thử trên máy chủ/Docker thật; chưa pentest độc lập; cổng khách hàng NOT STARTED.
+
 ## V5 – Phase 10–11 (Hiệu năng & quy mô; Triển khai production)
 
 **Hiệu năng (DONE, có đo):**

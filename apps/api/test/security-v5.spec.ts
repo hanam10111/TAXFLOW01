@@ -13,7 +13,7 @@ function listRoutes(b: Boot) {
 const UUID = '11111111-1111-4111-8111-111111111111';
 /** Các route được phép gọi không cần đăng nhập (đăng nhập/đăng ký/quên mật khẩu/trạng thái/liên kết tải có chữ ký…). Thêm route công khai mới phải sửa danh sách này có chủ đích. */
 const PUBLIC_OK = [
-  'GET /api/health', 'GET /api/health/ready', 'GET /api/metrics' /* có token riêng; 404 nếu thiếu */, 'GET /api/auth/setup/status', 'POST /api/auth/setup', 'POST /api/auth/login', 'POST /api/auth/register', 'POST /api/auth/verify-email', 'POST /api/auth/resend-verification',
+  'GET /api/health', 'GET /api/legal', 'GET /api/health/ready', 'GET /api/metrics' /* có token riêng; 404 nếu thiếu */, 'GET /api/auth/setup/status', 'POST /api/auth/setup', 'POST /api/auth/login', 'POST /api/auth/register', 'POST /api/auth/verify-email', 'POST /api/auth/resend-verification',
   'POST /api/auth/forgot-password', 'POST /api/auth/reset-password', 'POST /api/auth/accept-invite', 'POST /api/auth/refresh', 'POST /api/auth/logout', 'POST /api/platform-admin/auth/login',
 ];
 

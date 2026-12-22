@@ -41,6 +41,14 @@ bd=$(val BACKUP_DIR); [ -z "$bd" ] && warn "BACKUP_DIR chưa đặt: bản sao l
 free_gb=$(df -Pk . 2>/dev/null | awk 'NR==2 {printf "%d", $4/1048576}'); [ -n "$free_gb" ] && { [ "$free_gb" -ge 10 ] && ok "Ổ đĩa còn ${free_gb} GB trống." || warn "Ổ đĩa chỉ còn ${free_gb} GB trống (nên ≥10 GB)."; }
 [ -n "$(val ERROR_WEBHOOK_URL)" ] && ok "Cảnh báo lỗi 5xx qua webhook đã bật." || warn "Chưa đặt ERROR_WEBHOOK_URL: lỗi máy chủ chỉ có trong nhật ký, không ai được báo (khuyến nghị đặt, và thêm giám sát uptime ngoài như UptimeRobot trỏ tới /api/health/ready)."
 
+echo "Bán dịch vụ (chỉ quan trọng khi SELF_REGISTRATION=1 hoặc bạn thu tiền khách)"
+if [ "$(val SELF_REGISTRATION)" = "1" ]; then
+  miss=""; for k in LEGAL_COMPANY_NAME LEGAL_ADDRESS SUPPORT_EMAIL SUPPORT_HOURS SLA_UPTIME_TARGET LEGAL_SUBPROCESSORS; do [ -n "$(val $k)" ] || miss="$miss $k"; done
+  [ -z "$miss" ] && ok "Đã khai báo thông tin đơn vị cho điều khoản/chính sách." || bad "Mở tự đăng ký nhưng thiếu thông tin pháp lý:$miss (điều khoản hiển thị cho khách sẽ có chỗ trống)."
+  [ "$(val LEGAL_REVIEWED)" = "1" ] && ok "LEGAL_REVIEWED=1 (đã có luật sư rà soát)." || bad "Văn bản pháp lý mới là BẢN MẪU chưa rà soát (LEGAL_REVIEWED≠1). Nhờ luật sư rà soát rồi đặt LEGAL_REVIEWED=1."
+  { [ -n "$(val BILLING_BANK_NAME)" ] && [ -n "$(val BILLING_BANK_ACCOUNT)" ] && [ -n "$(val BILLING_BANK_HOLDER)" ]; } && ok "Đã khai báo tài khoản nhận chuyển khoản." || warn "Chưa khai báo BILLING_BANK_NAME/ACCOUNT/HOLDER: khách không biết chuyển tiền vào đâu."
+else ok "Không mở tự đăng ký – bỏ qua kiểm tra pháp lý/thu tiền."; fi
+
 echo
 if [ "$FAIL" -gt 0 ]; then printf '\033[31mKẾT QUẢ: KHÔNG ĐẠT – %s lỗi, %s cảnh báo. Sửa lỗi trước khi dùng thật.\033[0m\n' "$FAIL" "$WARN"; exit 1; fi
 printf '\033[32mKẾT QUẢ: ĐẠT\033[0m – 0 lỗi, %s cảnh báo (cảnh báo là khuyến nghị, tự cân nhắc).\n' "$WARN"

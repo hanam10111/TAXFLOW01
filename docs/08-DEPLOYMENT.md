@@ -17,6 +17,8 @@ bash scripts/kiem-tra-truoc-khi-chay.sh        # đọc .env; thoát mã 1 nếu
 ```
 Kiểm tra: quyền file `.env`, mật khẩu CSDL & `JWT_SECRET` mạnh, tắt `SELF_REGISTRATION` nếu không muốn đăng ký mở, `METRICS_TOKEN` ≥16 ký tự, `APP_URL` dùng https và khớp `DOMAIN`, cổng web, `TRUST_PROXY`, SMTP, S3, lịch sao lưu (cron), `BACKUP_DIR`, dung lượng đĩa, `ERROR_WEBHOOK_URL`. Chỉ là công cụ cảnh báo, không thay cho việc tự rà soát.
 
+Kiểm tra sau khi chạy (cần đăng nhập quản trị nền tảng): `GET /api/platform-admin/launch-readiness` – xem `docs/09-LAUNCH.md`.
+
 ## 3. Tên miền & SSL
 Trỏ bản ghi A về IP máy chủ, đặt `DOMAIN` trong `.env`, chạy `scripts/may-chu.sh` (profile Caddy tự xin chứng chỉ Let's Encrypt). Cổng API chỉ mở `127.0.0.1`; web mở theo `WEB_BIND` (đặt `127.0.0.1` khi đã có Caddy/nginx phía trước). Caddy chặn `/api/metrics` từ Internet (trả 404).
 

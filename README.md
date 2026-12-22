@@ -7,6 +7,8 @@ Monorepo pnpm: `apps/api` (NestJS + Prisma + PostgreSQL + Redis/BullMQ), `apps/w
 
 **Cho cả team dùng qua Internet (tên miền + HTTPS): đọc [`HUONG-DAN-DAT-LEN-MAY-CHU.md`](HUONG-DAN-DAT-LEN-MAY-CHU.md).**
 
+**Người dùng cuối (văn phòng kế toán): đọc [`HUONG-DAN-SU-DUNG.md`](HUONG-DAN-SU-DUNG.md).** Bán dịch vụ cho nhiều văn phòng: đọc [`docs/09-LAUNCH.md`](docs/09-LAUNCH.md).
+
 **Dùng tab "Công cụ" (tờ khai hải quan, hóa đơn nước ngoài, tỷ giá, bảng kê GTGT, TaxAI): đọc [`HUONG-DAN-CONG-CU.md`](HUONG-DAN-CONG-CU.md).**
 
 **Không có máy chủ, muốn dùng máy tính cá nhân làm máy chủ: đọc [`HUONG-DAN-DUNG-MAY-TINH-CA-NHAN.md`](HUONG-DAN-DUNG-MAY-TINH-CA-NHAN.md).**

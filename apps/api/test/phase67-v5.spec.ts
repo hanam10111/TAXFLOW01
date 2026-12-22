@@ -49,7 +49,7 @@ describe('V5 Phase 6–7: thuê bao & hỗ trợ', () => {
     it('đăng ký tự phục vụ → bắt đầu dùng thử 14 ngày; vẫn tạo được dữ liệu', async () => {
       process.env.SELF_REGISTRATION = '1';
       const email = `${uniq('reg')}@test.local`;
-      await b.http().post('/api/auth/register').send({ organizationName: uniq('Công ty đăng ký'), fullName: 'Chủ', email, password: PASSWORD }).expect(202);
+      await b.http().post('/api/auth/register').send({ organizationName: uniq('Công ty đăng ký'), fullName: 'Chủ', email, password: PASSWORD, acceptTerms: true }).expect(202);
       const u = await b.prisma.user.findFirstOrThrow({ where: { email } });
       const sub = await b.prisma.subscription.findUniqueOrThrow({ where: { organizationId: u.organizationId } });
       expect(sub.status).toBe('TRIALING'); expect(sub.planKey).toBe('trial');

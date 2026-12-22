@@ -212,6 +212,8 @@ model Organization {
   status          OrgStatus @default(ACTIVE)
   suspendedAt     DateTime?
   suspendedReason String?
+  termsVersion    String? // phiên bản điều khoản đã chấp nhận khi tự đăng ký
+  termsAcceptedAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
   deletedAt       DateTime?

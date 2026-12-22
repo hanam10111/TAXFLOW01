@@ -1,4 +1,5 @@
 import { ForbiddenException, HttpException, HttpStatus, Injectable, UnauthorizedException, BadRequestException, NotFoundException } from '@nestjs/common';
+import { LEGAL_VERSION } from '../legal/legal.content';
 import { JwtService } from '@nestjs/jwt';
 import { Prisma } from '@prisma/client';
 import { hash, verify } from '@node-rs/argon2';
@@ -228,11 +229,13 @@ export class AuthService {
   private bgLog(e: unknown) { console.error('[auth] tác vụ nền thất bại:', e instanceof Error ? e.message : e); }
 
   /** Đăng ký tổ chức mới (tự phục vụ). Mặc định TẮT; bật bằng SELF_REGISTRATION=1. Chủ tổ chức phải xác thực email trước khi đăng nhập. */
-  async register(dto: { organizationName: string; fullName: string; email: string; password: string }, meta: { ip?: string; userAgent?: string }) {
+  async register(dto: { organizationName: string; fullName: string; email: string; password: string; acceptTerms: boolean }, meta: { ip?: string; userAgent?: string }) {
     if (!this.selfRegOpen()) throw new ForbiddenException('Đăng ký tổ chức mới chưa được mở. Vui lòng liên hệ đơn vị cung cấp dịch vụ.');
+    if (dto.acceptTerms !== true) throw new BadRequestException('Bạn cần đồng ý Điều khoản sử dụng và Chính sách bảo mật để đăng ký.');
     const { org, admin } = await this.orgs.create({ name: dto.organizationName.trim(), admin: { email: dto.email, fullName: dto.fullName.trim(), password: dto.password, emailVerified: false } });
+    await this.prisma.organization.update({ where: { id: org.id }, data: { termsVersion: LEGAL_VERSION, termsAcceptedAt: new Date() } });
     await this.billing.startTrial(org.id); // tổ chức tự đăng ký bắt đầu bằng gói dùng thử
-    await this.audit.record({ orgId: org.id, id: admin.id, fullName: dto.fullName, ...meta }, { action: 'org.register', entityType: 'organization', entityId: org.id, summary: `Đăng ký tổ chức mới "${org.name}" (chờ xác thực email)` });
+    await this.audit.record({ orgId: org.id, id: admin.id, fullName: dto.fullName, ...meta }, { action: 'org.register', entityType: 'organization', entityId: org.id, summary: `Đăng ký tổ chức mới "${org.name}" (chờ xác thực email; đồng ý điều khoản ${LEGAL_VERSION})` });
     await this.sendVerification({ id: admin.id, organizationId: org.id, email: admin.email }, org.name);
     return { ok: true, message: 'Đã tạo tổ chức. Hãy mở email để xác thực địa chỉ trước khi đăng nhập.' };
   }

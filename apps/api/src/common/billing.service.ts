@@ -115,7 +115,15 @@ export class BillingService {
         aiJobs: { used: usage.aiJobs, limit: lim('aiJobs') },
       },
       gateways: this.gateways(),
+      payment: this.payment(),
     };
+  }
+
+  /** Thông tin chuyển khoản (đặt qua biến môi trường BILLING_BANK_*). Chưa khai báo → configured=false, giao diện hướng dẫn liên hệ hỗ trợ. */
+  payment() {
+    const e = process.env; const bank = e.BILLING_BANK_NAME?.trim(), account = e.BILLING_BANK_ACCOUNT?.trim(), holder = e.BILLING_BANK_HOLDER?.trim();
+    const configured = !!(bank && account && holder);
+    return { method: 'BANK_TRANSFER', configured, bank: configured ? bank : null, account: configured ? account : null, holder: configured ? holder : null, memoHint: 'Ghi số hóa đơn (ví dụ HD-00001) vào nội dung chuyển khoản.', gateway: 'NOT_INTEGRATED' };
   }
 
   /** Cổng thanh toán trực tuyến: CHƯA kết nối (cần hợp đồng/khóa của nhà cung cấp). Không giả lập thanh toán. */

@@ -40,5 +40,6 @@ export default function LoginPage() {
       <Button type="submit" className="w-full" loading={busy}>{first ? 'Khởi tạo & đăng nhập' : 'Đăng nhập'}</Button>
     </form>}
     {!first && <div className="mt-4 flex flex-wrap justify-between gap-2 text-sm"><Link href="/forgot-password" className="text-primary underline-offset-2 hover:underline">Quên mật khẩu?</Link>{setup?.selfRegistration && <Link href="/register" className="text-primary underline-offset-2 hover:underline">Đăng ký tổ chức mới</Link>}</div>}
+    <p className="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-1 border-t pt-3 text-xs text-muted-foreground"><Link href="/terms" className="hover:underline">Điều khoản</Link><Link href="/privacy" className="hover:underline">Quyền riêng tư</Link><Link href="/sla" className="hover:underline">Hỗ trợ & cam kết dịch vụ</Link></p>
   </Card></div>;
 }

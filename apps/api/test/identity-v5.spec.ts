@@ -126,7 +126,7 @@ describe('V5 – danh tính & vòng đời tài khoản', () => {
   describe('đăng ký tổ chức + xác thực email', () => {
     it('mặc định tắt; khi bật: chưa xác thực thì không đăng nhập được; token một lần', async () => {
       delete process.env.SELF_REGISTRATION;
-      const body = { organizationName: uniq('Tổ chức mới '), fullName: 'Chủ Mới', email: `${uniq('chu')}@test.local`, password: PASSWORD };
+      const body = { organizationName: uniq('Tổ chức mới '), fullName: 'Chủ Mới', email: `${uniq('chu')}@test.local`, password: PASSWORD, acceptTerms: true };
       await post('/auth/register', body).expect(403);
       expect((await get('/auth/setup/status').expect(200)).body.selfRegistration).toBe(false);
       process.env.SELF_REGISTRATION = '1';

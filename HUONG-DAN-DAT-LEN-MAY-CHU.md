@@ -109,6 +109,9 @@ cd /opt/TaxFlow && bash scripts/cap-nhat.sh ~/TaxFlow-moi.zip
 
 Muốn quay lại bản cũ: `bash scripts/hoan-tac.sh` (xem danh sách), `bash scripts/hoan-tac.sh <mốc>` (mã nguồn), thêm `--db` để lùi cả dữ liệu. Trước khi chạy lần đầu nên kiểm tra cấu hình: `bash scripts/kiem-tra-truoc-khi-chay.sh`. Giám sát, cảnh báo lỗi, CI/CD: xem `docs/08-DEPLOYMENT.md`.
 
+### Bán dịch vụ cho nhiều văn phòng (tuỳ chọn)
+Mặc định chỉ bạn tạo tổ chức. Muốn người khác **tự đăng ký** và trả phí, đọc `docs/09-LAUNCH.md` và làm đủ danh sách go-live: điền thông tin đơn vị/hỗ trợ/tài khoản nhận tiền trong `.env` (mẫu ở `.env.example`), nhờ **luật sư rà soát điều khoản**, rồi mới đặt `SELF_REGISTRATION=1`. Kiểm tra bằng `bash scripts/kiem-tra-truoc-khi-chay.sh`.
+
 ### Quên mật khẩu quản trị
 
 ```bash

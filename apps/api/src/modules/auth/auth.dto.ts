@@ -1,4 +1,4 @@
-import { IsEmail, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { Equals, IsEmail, IsNotEmpty, IsObject, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 /** ≥10 ký tự, có chữ và số, và không phải mật khẩu phổ biến (từ thông dụng + vài chữ số/ký hiệu cuối). */
 export const PASSWORD_RULE = /^(?!(?:password|passw0rd|qwerty|qwertyuiop|admin|administrator|welcome|letmein|taxflow|iloveyou|vietnam|abcdefgh|abcdef|abc|123456|1234567890|0123456789)[0-9!@#$%^&*._-]*$)(?=.*[A-Za-z])(?=.*\d).{10,128}$/i;
@@ -34,6 +34,7 @@ export class RegisterDto {
   @IsString() @MinLength(2) @MaxLength(200) fullName: string;
   @IsEmail({}, { message: 'Email không đúng định dạng.' }) email: string;
   @Matches(PASSWORD_RULE, { message: PASSWORD_MSG }) password: string;
+  @Equals(true, { message: 'Bạn cần đồng ý Điều khoản sử dụng và Chính sách bảo mật để đăng ký.' }) acceptTerms: boolean;
 }
 export class EmailOnlyDto { @IsEmail({}, { message: 'Email không đúng định dạng.' }) email: string; }
 export class TokenDto { @IsString() @MaxLength(200) token: string; }
