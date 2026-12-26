@@ -69,7 +69,7 @@ export class ChecklistsService {
   async updateItem(u: AuthUser, itemId: string, dto: ChecklistItemDto) {
     const { item, t } = await this.itemWithTask(u, itemId);
     if (dto.assigneeId) {
-      if (!(await this.prisma.user.count({ where: { id: dto.assigneeId, organizationId: u.orgId, deletedAt: null, status: 'ACTIVE' } }))) throw new BadRequestException('Người thực hiện không hợp lệ.');
+      if (!(await this.prisma.user.count({ where: { id: dto.assigneeId, organizationId: u.orgId, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' } }))) throw new BadRequestException('Người thực hiện không hợp lệ.');
     }
     const data: any = {};
     if (dto.title !== undefined) data.title = dto.title.trim();

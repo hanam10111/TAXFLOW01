@@ -13,7 +13,7 @@ const cookieOpts = (maxAge: number) => ({ httpOnly: true, sameSite: 'strict' as 
 const meta = (req: Request) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 
 /** Chặn CSRF cho endpoint dùng cookie: nếu có Origin thì phải nằm trong allowlist. */
-function checkOrigin(req: Request) {
+export function checkOrigin(req: Request) {
   const o = req.headers.origin;
   if (!o) return;
   const allow = (process.env.CORS_ORIGINS ?? 'http://localhost:3000').split(',').map((s) => s.trim());

@@ -55,7 +55,7 @@ export class DepartmentsService {
         cur = p.parentId;
       }
     }
-    if (dto.headUserId && !(await this.prisma.user.count({ where: { id: dto.headUserId, organizationId: u.orgId, deletedAt: null } }))) throw new BadRequestException('Trưởng phòng không hợp lệ.');
+    if (dto.headUserId && !(await this.prisma.user.count({ where: { id: dto.headUserId, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' } }))) throw new BadRequestException('Trưởng phòng không hợp lệ.');
     return { name, code, description: dto.description?.trim() || null, parentId: dto.parentId ?? null, headUserId: dto.headUserId ?? null };
   }
 
@@ -96,7 +96,7 @@ export class DepartmentsService {
   async addMembers(u: AuthUser, id: string, dto: MembersDto) {
     const d = await this.get(u, id);
     const ids = [...new Set(dto.userIds)];
-    if (await this.prisma.user.count({ where: { id: { in: ids }, organizationId: u.orgId, deletedAt: null } }) !== ids.length) throw new BadRequestException('Có nhân viên không hợp lệ.');
+    if (await this.prisma.user.count({ where: { id: { in: ids }, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' } }) !== ids.length) throw new BadRequestException('Có nhân viên không hợp lệ.');
     await this.prisma.user.updateMany({ where: { id: { in: ids }, organizationId: u.orgId }, data: { departmentId: id, department: d.name } });
     await this.audit.record(u, { action: 'department.members', entityType: 'department', entityId: id, summary: `Chuyển ${ids.length} nhân viên vào phòng ban ${d.name}`, after: { userIds: ids } });
     return { ok: true, count: ids.length };

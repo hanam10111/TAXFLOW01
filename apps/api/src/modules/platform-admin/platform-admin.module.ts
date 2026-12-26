@@ -126,7 +126,7 @@ export class PlatformAdminService {
     const [rows, total] = await Promise.all([this.prisma.organization.findMany({ where, orderBy: { createdAt: 'desc' }, take: ps, skip: (page - 1) * ps, select: { id: true, name: true, slug: true, status: true, suspendedAt: true, suspendedReason: true, createdAt: true } }), this.prisma.organization.count({ where })]);
     const ids = rows.map((r) => r.id);
     const [users, companies] = ids.length ? await Promise.all([
-      this.prisma.user.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids }, deletedAt: null, status: 'ACTIVE' }, _count: { _all: true } }),
+      this.prisma.user.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids }, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' }, _count: { _all: true } }),
       this.prisma.company.groupBy({ by: ['organizationId'], where: { organizationId: { in: ids }, deletedAt: null }, _count: { _all: true } }),
     ]) : [[], []];
     const um = new Map(users.map((x) => [x.organizationId, x._count._all])); const cm = new Map(companies.map((x) => [x.organizationId, x._count._all]));

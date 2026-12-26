@@ -42,6 +42,7 @@ const TABLES: { t: string; sql: string; cfg?: boolean }[] = [
   { t: 'task_required_documents', sql: `SELECT * FROM task_required_documents WHERE "taskId" IN (${TASKS})` },
   { t: 'task_events', sql: `SELECT * FROM task_events WHERE "taskId" IN (${TASKS})` },
   { t: 'client_requests', sql: `SELECT * FROM client_requests WHERE "organizationId"=$1::uuid AND ${CO}` },
+  { t: 'client_request_messages', sql: `SELECT * FROM client_request_messages WHERE "organizationId"=$1::uuid AND "requestId" IN (SELECT id FROM client_requests WHERE "organizationId"=$1::uuid AND ${CO})` },
   { t: 'comments', sql: `SELECT * FROM comments WHERE "organizationId"=$1::uuid AND ("taskId" IN (${TASKS}) OR ("taskId" IS NULL AND ${CO} AND "companyId" IS NOT NULL))` },
   { t: 'documents', sql: `SELECT * FROM documents WHERE "organizationId"=$1::uuid AND ${CO}` },
   { t: 'document_versions', sql: `SELECT * FROM document_versions WHERE "documentId" IN (SELECT id FROM documents WHERE "organizationId"=$1::uuid AND ${CO})` },

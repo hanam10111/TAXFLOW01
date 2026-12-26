@@ -59,7 +59,7 @@ export class CompanyArchiveService {
       }),
       this.prisma.document.findMany({ where: { ...w, deletedAt: null }, orderBy: { createdAt: 'asc' }, take: 20000, select: { id: true, name: true, status: true, description: true, createdAt: true, category: { select: { name: true } }, period: { select: { label: true } }, task: { select: { code: true } }, uploader: { select: { fullName: true } }, versions: { orderBy: { version: 'desc' }, select: { version: true, fileName: true, size: true, sha256: true, storageKey: true, createdAt: true } } } }),
       this.prisma.deadline.findMany({ where: { ...w, deletedAt: null }, orderBy: { dueDate: 'asc' }, select: { title: true, dueDate: true, kind: true, description: true, legalBasis: true, legalSourceUrl: true } }),
-      this.prisma.clientRequest.findMany({ where: { ...w, deletedAt: null }, select: { code: true, title: true, content: true, requesterName: true, status: true, deadline: true, createdAt: true } }),
+      this.prisma.clientRequest.findMany({ where: { ...w, deletedAt: null }, select: { code: true, title: true, content: true, requesterName: true, status: true, deadline: true, createdAt: true, messages: { orderBy: { createdAt: 'asc' }, select: { authorName: true, fromClient: true, body: true, createdAt: true } } } }),
       this.prisma.companyMember.findMany({ where: w, select: { memberRole: true, user: { select: { fullName: true, email: true } } } }),
       this.prisma.companyTag.findMany({ where: { companyId: id }, select: { tag: { select: { name: true } } } }),
       this.prisma.auditLog.findMany({ where: { organizationId: u.orgId, companyId: id }, orderBy: { createdAt: 'desc' }, take: 2000, select: { actorName: true, action: true, summary: true, createdAt: true } }),

@@ -924,6 +924,7 @@ model Document {
   confidence           Float?
   suggestion           Json?     @db.JsonB // {companyId, periodId, categoryId, taskId, scores, reasons}
   uploaderId           String    @db.Uuid
+  clientSharedAt       DateTime? // chia sẻ cho tài khoản khách hàng của doanh nghiệp (Cổng khách hàng)
   createdAt            DateTime  @default(now())
   updatedAt            DateTime  @updatedAt
   deletedAt            DateTime?
@@ -1263,10 +1264,28 @@ model ClientRequest {
   updatedAt      DateTime      @updatedAt
   deletedAt      DateTime?
   company        Company       @relation(fields: [organizationId, companyId], references: [organizationId, id])
+  messages       ClientRequestMessage[]
 
   @@unique([organizationId, code])
+  @@unique([organizationId, id])
   @@index([organizationId, status, deadline])
   @@map("client_requests")
+}
+
+// Trao đổi giữa khách hàng và đơn vị kế toán trên một yêu cầu (Cổng khách hàng). Không sửa/xóa.
+model ClientRequestMessage {
+  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String        @db.Uuid
+  requestId      String        @db.Uuid
+  authorId       String        @db.Uuid
+  authorName     String
+  fromClient     Boolean       @default(false)
+  body           String
+  createdAt      DateTime      @default(now())
+  request        ClientRequest @relation(fields: [organizationId, requestId], references: [organizationId, id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([organizationId, requestId, createdAt])
+  @@map("client_request_messages")
 }
 
 // ───────────────────────────── AUDIT / REPORTS / BACKUP / IMPORT ─────────────────────────────

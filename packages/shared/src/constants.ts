@@ -58,20 +58,21 @@ export const NOTIFICATION_EVENTS: Record<string, string> = {
   'deadline.milestone': 'Mốc hạn nộp (luật định/tùy chỉnh) sắp đến',
   'document.needs_confirmation': 'Tài liệu cần xác nhận',
   'mention': 'Được nhắc tên trong bình luận',
+  'client.submitted': 'Khách hàng gửi yêu cầu / tài liệu',
 };
 
 const AUDIT_OBJ: Record<string, string> = {
   auth: 'Tài khoản', automation: 'Automation', backup: 'Sao lưu', checklist: 'Checklist', checklist_template: 'Mẫu checklist', comment: 'Bình luận', company: 'Doanh nghiệp',
   deadline: 'Deadline', department: 'Phòng ban', tax_obligation: 'Nghĩa vụ thuế', doc_category: 'Danh mục tài liệu', document: 'Tài liệu', employee: 'Nhân viên', import: 'Import', notification_rule: 'Quy tắc thông báo', org: 'Tổ chức',
   period: 'Kỳ kê khai', request: 'Yêu cầu khách hàng', role: 'Vai trò', settings: 'Cấu hình', tag: 'Tag', task: 'Công việc', task_type: 'Loại công việc', team: 'Team',
-  template: 'Template', tool: 'Công cụ', trash: 'Thùng rác', workflow: 'Workflow',
+  template: 'Template', tool: 'Công cụ', portal: 'Cổng khách hàng', trash: 'Thùng rác', workflow: 'Workflow',
 };
 const AUDIT_VERB: Record<string, string> = {
   login: 'đăng nhập', login_failed: 'đăng nhập thất bại', logout: 'đăng xuất', change_password: 'đổi mật khẩu', create: 'tạo', update: 'cập nhật', delete: 'xóa', confirm: 'xác nhận',
   reject: 'từ chối', upload: 'tải lên', download: 'tải xuống', version: 'thêm phiên bản', status: 'đổi trạng thái', tags: 'gán tag', members: 'cập nhật thành viên', companies: 'cập nhật doanh nghiệp',
   bulk_assign: 'phân công hàng loạt', duplicate: 'nhân bản', restore: 'khôi phục', purge: 'xóa vĩnh viễn', generate: 'sinh việc', generate_year: 'sinh kỳ cả năm', toggle: 'bật/tắt',
   reset_password: 'đặt lại mật khẩu', transfer: 'chuyển giao', setup: 'thiết lập ban đầu', default: 'đặt mặc định', from_template: 'tạo từ mẫu', item: 'cập nhật mục', assign_reviewer: 'gán người kiểm tra',
-  set_priority: 'đổi ưu tiên', set_status: 'đổi trạng thái', run: 'chạy', cancel: 'dừng', taxai_open: 'mở TaxAI',
+  set_priority: 'đổi ưu tiên', invite: 'mời', invite_resend: 'gửi lại lời mời', lock: 'khóa', unlock: 'mở khóa', remove: 'gỡ', request_create: 'gửi yêu cầu', message: 'trả lời', share: 'chia sẻ cho khách', unshare: 'ngừng chia sẻ', set_status: 'đổi trạng thái', run: 'chạy', cancel: 'dừng', taxai_open: 'mở TaxAI',
 };
 /** "task.status" → "Công việc · đổi trạng thái". Mã không biết giữ nguyên. */
 export function auditActionLabel(code: string): string {

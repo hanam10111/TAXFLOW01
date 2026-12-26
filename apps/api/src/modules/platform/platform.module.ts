@@ -164,7 +164,7 @@ export class SearchController {
       cIds.length ? this.prisma.company.findMany({ where: { AND: [await this.access.companyWhere(u), { id: { in: cIds } }] }, take: 8, select: { id: true, code: true, name: true, taxCode: true, status: true } }) : [],
       tIds.length ? this.prisma.task.findMany({ where: { AND: [await this.access.taskWhere(u), { id: { in: tIds } }] }, take: 8, orderBy: { deadline: 'asc' }, select: { id: true, code: true, title: true, status: true, company: { select: { name: true } } } }) : [],
       dIds.length ? this.prisma.document.findMany({ where: { AND: [await this.access.documentWhere(u), { id: { in: dIds } }] }, take: 8, select: { id: true, name: true, status: true, companyId: true, category: { select: { name: true } } } }) : [],
-      uIds.length ? this.prisma.user.findMany({ where: { id: { in: uIds }, organizationId: u.orgId, deletedAt: null }, take: 8, select: { id: true, fullName: true, email: true } }) : [],
+      uIds.length ? this.prisma.user.findMany({ where: { id: { in: uIds }, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, take: 8, select: { id: true, fullName: true, email: true } }) : [],
     ]);
     return { q, companies, tasks, documents, employees };
   }
@@ -286,6 +286,8 @@ export class TrashController {
         await this.prisma.$transaction([
           this.prisma.document.deleteMany({ where: { companyId: id } }), this.prisma.task.deleteMany({ where: { companyId: id } }),
           this.prisma.company.delete({ where: { id } }),
+          // Gỡ tài khoản khách của doanh nghiệp (giữ lại bản ghi cho nhật ký, giải phóng email).
+          this.prisma.$executeRaw`UPDATE users SET "deletedAt" = now(), status = 'LOCKED', email = 'deleted+' || id || '@deleted.invalid' WHERE "organizationId" = ${org}::uuid AND "userType" = 'CLIENT' AND "clientCompanyId" = ${id}::uuid AND "deletedAt" IS NULL`,
         ]);
         for (const d of docs) for (const v of d.versions) await this.storage.remove(v.storageKey).catch(() => undefined);
         await this.audit.record(u, { action: 'trash.purge', entityType: 'company', entityId: id, summary: `Xóa vĩnh viễn doanh nghiệp ${c.name} (${c.taxCode})` });
@@ -319,7 +321,7 @@ export class RequestsController {
   }
   private async check(u: AuthUser, b: RequestBody) {
     await this.access.requireCompany(u, b.companyId);
-    if (b.assigneeId && !(await this.prisma.user.count({ where: { id: b.assigneeId, organizationId: u.orgId, deletedAt: null, status: 'ACTIVE' } }))) throw new BadRequestException('Người xử lý không hợp lệ.');
+    if (b.assigneeId && !(await this.prisma.user.count({ where: { id: b.assigneeId, organizationId: u.orgId, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' } }))) throw new BadRequestException('Người xử lý không hợp lệ.');
   }
   @Post() @RequirePerms('request:manage')
   async create(@CurrentUser() u: AuthUser, @Body() b: RequestBody) {

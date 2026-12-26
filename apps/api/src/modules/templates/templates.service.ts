@@ -37,7 +37,7 @@ export class TemplatesService {
     if (dto.fixedMonth && (dto.fixedMonth < 1 || dto.fixedMonth > 12)) throw new BadRequestException('Tháng cố định không hợp lệ.');
     if (dto.fixedDay && (dto.fixedDay < 1 || dto.fixedDay > 31)) throw new BadRequestException('Ngày cố định không hợp lệ.');
     const users = [dto.defaultAssigneeId, dto.defaultReviewerId, dto.defaultApproverId].filter(Boolean) as string[];
-    if (users.length && (await this.prisma.user.count({ where: { id: { in: users }, organizationId: u.orgId, deletedAt: null } })) !== new Set(users).size) throw new BadRequestException('Nhân viên mặc định không hợp lệ.');
+    if (users.length && (await this.prisma.user.count({ where: { id: { in: users }, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' } })) !== new Set(users).size) throw new BadRequestException('Nhân viên mặc định không hợp lệ.');
     if (dto.scopeMode === 'SELECTED' && !dto.companyIds?.length) throw new BadRequestException('Chọn ít nhất một doanh nghiệp áp dụng.');
     if (dto.scopeMode === 'BY_TAG' && !dto.tagIds?.length) throw new BadRequestException('Chọn ít nhất một tag áp dụng.');
     if (dto.companyIds?.length && (await this.prisma.company.count({ where: { id: { in: dto.companyIds }, organizationId: u.orgId, deletedAt: null } })) !== new Set(dto.companyIds).size) throw new BadRequestException('Doanh nghiệp áp dụng không hợp lệ.');

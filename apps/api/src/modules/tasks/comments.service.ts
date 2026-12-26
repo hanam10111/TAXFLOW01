@@ -48,7 +48,7 @@ export class CommentsService {
   }
   async addToCompany(u: AuthUser, companyId: string, body: string, parentId?: string) {
     await this.access.requireCompany(u, companyId);
-    const mentioned = await this.parseMentions(u, body, async (id) => { try { const usr = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, status: 'ACTIVE' }, select: { id: true } }); return !!usr; } catch { return false; } });
+    const mentioned = await this.parseMentions(u, body, async (id) => { try { const usr = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' }, select: { id: true } }); return !!usr; } catch { return false; } });
     const c = await this.prisma.comment.create({ data: { organizationId: u.orgId, companyId, parentId, authorId: u.id, body: body.trim(), mentions: { create: mentioned.map((userId) => ({ userId })) } }, include: this.inc });
     if (mentioned.length) await this.notif.notify({ orgId: u.orgId, event: 'mention', category: 'TASK', userIds: mentioned, title: `${u.fullName} nhắc bạn trong trao đổi doanh nghiệp`, body: body.replace(MENTION, '@$1').slice(0, 200), link: `/companies/${companyId}?tab=discussion`, entityType: 'company', entityId: companyId, dedupeKey: `mention:${c.id}`, actorId: u.id, important: true });
     return this.shape(c);

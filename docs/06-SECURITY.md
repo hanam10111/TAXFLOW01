@@ -34,7 +34,7 @@ Bằng chứng = test tự động trong `apps/api/test/security-v5.spec.ts` (k�
 
 ## 2. Riêng tư dữ liệu (rà soát)
 
-**Dữ liệu cá nhân hệ thống giữ:** tài khoản nhân viên (email, họ tên, điện thoại, chức vụ, phòng ban, IP/trình duyệt của phiên), đầu mối liên hệ của doanh nghiệp khách hàng (họ tên, email, điện thoại, ghi chú), tài liệu khách hàng tải lên (có thể chứa dữ liệu cá nhân/tài chính), nhật ký hoạt động.
+**Dữ liệu cá nhân hệ thống giữ:** tài khoản nhân viên (email, họ tên, điện thoại, chức vụ, phòng ban, IP/trình duyệt của phiên), tài khoản Cổng khách hàng (email, họ tên, IP/trình duyệt của phiên) và nội dung trao đổi, đầu mối liên hệ của doanh nghiệp khách hàng (họ tên, email, điện thoại, ghi chú), tài liệu khách hàng tải lên (có thể chứa dữ liệu cá nhân/tài chính), nhật ký hoạt động.
 
 | Vấn đề | Hiện trạng |
 |---|---|

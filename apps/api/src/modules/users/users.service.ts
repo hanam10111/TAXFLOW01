@@ -1,3 +1,4 @@
+import { PORTAL_ROLE_KEY } from '../portal/portal.common';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { hash } from '@node-rs/argon2';
@@ -94,7 +95,7 @@ export class UsersService {
 
   private async roleOrFail(u: AuthUser, roleId: string) {
     const role = await this.prisma.role.findFirst({ where: { id: roleId, organizationId: u.orgId } });
-    if (!role) throw new BadRequestException('Vai trò không tồn tại.');
+    if (!role || role.key === PORTAL_ROLE_KEY) throw new BadRequestException('Vai trò không tồn tại.');
     // Chống leo thang đặc quyền: chỉ Super Admin được cấp vai trò Super Admin.
     if (role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Chỉ Super Admin mới được cấp vai trò Super Admin.');
     await assertOutranks(this.prisma, u, role, 'Không thể gán vai trò');
@@ -161,7 +162,7 @@ export class UsersService {
 
   async get(u: AuthUser, id: string) {
     const user = await this.prisma.user.findFirst({
-      where: { id, organizationId: u.orgId, deletedAt: null },
+      where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' },
       select: { ...SAFE, role: { select: { id: true, key: true, name: true, dataScope: true } }, teamMemberships: { select: { role: true, team: { select: { id: true, name: true } } } }, _count: { select: { companyMembers: true } } },
     });
     if (!user) throw new NotFoundException('Không tìm thấy nhân viên.');
@@ -183,7 +184,7 @@ export class UsersService {
   }
 
   async update(u: AuthUser, id: string, dto: UpdateEmployeeDto) {
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     if (cur.role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Không được sửa Super Admin.');
     if (dto.roleId && dto.roleId !== cur.roleId) {
@@ -205,7 +206,7 @@ export class UsersService {
 
   async setLocked(u: AuthUser, id: string, locked: boolean) {
     if (id === u.id) throw new BadRequestException('Không thể tự khóa chính mình.');
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     if (cur.status === 'INVITED') throw new BadRequestException('Tài khoản đang chờ chấp nhận lời mời. Hãy thu hồi hoặc gửi lại lời mời ở mục Lời mời.');
     if (cur.role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Không được khóa Super Admin.');
@@ -219,7 +220,7 @@ export class UsersService {
   }
 
   async resetPassword(u: AuthUser, id: string) {
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     if (cur.role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Không được đặt lại mật khẩu Super Admin.');
     if (id === u.id) throw new BadRequestException('Hãy dùng "Đổi mật khẩu" trong hồ sơ cá nhân để đổi mật khẩu của chính bạn.');
@@ -234,7 +235,7 @@ export class UsersService {
   /** Xóa mềm nhân viên. Có thể kèm `transferToId` để bàn giao việc + doanh nghiệp trong cùng thao tác (nghỉ việc). */
   async remove(u: AuthUser, id: string, transferToId?: string) {
     if (id === u.id) throw new BadRequestException('Không thể tự xóa chính mình.');
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     if (cur.role.key === 'SUPER_ADMIN') throw new ForbiddenException('Không được xóa Super Admin.');
     await this.assertCanManage(u, cur, 'Không thể xóa nhân viên này');
@@ -307,7 +308,7 @@ export class UsersService {
   }
 
   async sessions(u: AuthUser, id: string) {
-    const t = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, select: { id: true } });
+    const t = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, select: { id: true } });
     if (!t) throw new NotFoundException('Không tìm thấy nhân viên.');
     const rows = await this.prisma.session.findMany({ where: { userId: id, revokedAt: null, expiresAt: { gt: new Date() } }, orderBy: { createdAt: 'desc' }, take: 50, select: { id: true, familyId: true, ip: true, userAgent: true, createdAt: true, expiresAt: true } });
     const starts = rows.length ? await this.prisma.session.groupBy({ by: ['familyId'], where: { familyId: { in: rows.map((r) => r.familyId) } }, _min: { createdAt: true } }) : [];
@@ -317,7 +318,7 @@ export class UsersService {
 
   /** Quản trị viên gỡ xác thực 2 bước của nhân viên (mất điện thoại…): xóa khóa + mã khôi phục, buộc đăng xuất. */
   async reset2fa(u: AuthUser, id: string) {
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     if (id === u.id) throw new BadRequestException('Hãy tự tắt xác thực 2 bước trong hồ sơ cá nhân.');
     if (cur.role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Không được đặt lại 2FA của Super Admin.');
@@ -331,7 +332,7 @@ export class UsersService {
 
   /** Buộc đăng xuất: thu hồi một phiên (kèm cả họ refresh token) hoặc mọi phiên của nhân viên. */
   async forceLogout(u: AuthUser, id: string, sessionId?: string) {
-    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const cur = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!cur) throw new NotFoundException('Không tìm thấy nhân viên.');
     await this.assertCanManage(u, cur, 'Không thể buộc đăng xuất nhân viên này');
     let n: number;
@@ -424,10 +425,10 @@ export class UsersService {
   /** Chuyển toàn bộ việc đang mở + phụ trách công ty sang người khác. */
   async transfer(u: AuthUser, fromId: string, toId: string) {
     if (fromId === toId) throw new BadRequestException('Người nhận phải khác người chuyển.');
-    const from = await this.prisma.user.findFirst({ where: { id: fromId, organizationId: u.orgId, deletedAt: null }, include: { role: true } });
+    const from = await this.prisma.user.findFirst({ where: { id: fromId, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: true } });
     if (!from) throw new NotFoundException('Không tìm thấy nhân viên.');
     await this.assertCanManage(u, from, 'Không thể bàn giao công việc của nhân viên này');
-    const to = await this.prisma.user.findFirst({ where: { id: toId, organizationId: u.orgId, deletedAt: null, status: 'ACTIVE' } });
+    const to = await this.prisma.user.findFirst({ where: { id: toId, organizationId: u.orgId, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' } });
     if (!to) throw new BadRequestException('Người nhận không hợp lệ.');
     const open = { organizationId: u.orgId, deletedAt: null, status: { notIn: ['COMPLETED', 'LOCKED', 'CANCELLED'] as any } };
     const [a, r, p] = await this.prisma.$transaction([

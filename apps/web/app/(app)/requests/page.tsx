@@ -1,5 +1,7 @@
 'use client';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { RequestThread } from '@/components/portal/thread';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Plus, Trash2 } from 'lucide-react';
@@ -11,7 +13,9 @@ import { priorityLabel, useDebounced, useEmployees } from '@/lib/hooks';
 import { PRIORITY_TONE, fmtDate, qs } from '@/lib/utils';
 
 const ST: Record<string, string> = { OPEN: 'Mới', IN_PROGRESS: 'Đang xử lý', WAITING_CLIENT: 'Chờ khách hàng', DONE: 'Hoàn thành', CANCELLED: 'Đã hủy' };
-export default function RequestsPage() {
+export default function RequestsPage() { return <Suspense fallback={<Spinner />}><Requests /></Suspense>; }
+function Requests() {
+  const [open, setOpen] = useState<string | null>(useSearchParams().get('open')); // liên kết từ thông báo
   const { can } = useAuth(); const qc = useQueryClient(); const emps = useEmployees(); const [status, setStatus] = useState(''); const [q, setQ] = useState(''); const [page, setPage] = useState(1); const dq = useDebounced(q);
   const [form, setForm] = useState<any>(null); const [del, setDel] = useState<any>(null);
   const list = useQuery({ queryKey: ['requests', status, dq, page], queryFn: () => api<any>(`/client-requests${qs({ status, q: dq, page, pageSize: 25 })}`), placeholderData: (p) => p });
@@ -20,9 +24,10 @@ export default function RequestsPage() {
   const rm = useMutation({ mutationFn: (id: string) => api(`/client-requests/${id}`, { method: 'DELETE' }), onSuccess: () => { toast.success('Đã xóa yêu cầu.'); setDel(null); inv(); }, onError: (e: any) => toast.error(e.message) });
   return <div><PageHeader title="Yêu cầu của khách hàng" actions={can('request:manage') && <Button onClick={() => setForm({ companyId: '', companyName: '', requesterName: '', title: '', content: '', deadline: '', assigneeId: '', priority: 'NORMAL' })}><Plus className="h-4 w-4" />Ghi nhận yêu cầu</Button>} />
     <Card className="mb-3 flex flex-wrap items-center gap-2 p-3"><Input className="w-full sm:w-64" placeholder="Tìm mã, tiêu đề, doanh nghiệp…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} aria-label="Tìm yêu cầu" /><Select className="w-auto" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }} aria-label="Trạng thái"><option value="">Mọi trạng thái</option>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></Card>
-    <Card>{list.isLoading ? <Spinner /> : list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : !list.data.items.length ? <Empty title="Chưa có yêu cầu" hint="Ghi nhận yêu cầu khách hàng gửi qua điện thoại/Zalo/email để không bị sót." /> : <><TableWrap><thead><tr><Th>Mã</Th><Th>Yêu cầu</Th><Th>Doanh nghiệp</Th><Th>Người yêu cầu</Th><Th>Hạn</Th><Th>Trạng thái</Th><Th /></tr></thead><tbody>{list.data.items.map((r: any) => <tr key={r.id} className="border-t"><Td className="whitespace-nowrap">{r.code}</Td><Td><b className={PRIORITY_TONE[r.priority]}>{r.title}</b>{r.priority !== 'NORMAL' && <span className="ml-1 text-xs">({priorityLabel(r.priority)})</span>}<p className="line-clamp-2 text-xs text-muted-foreground">{r.content}</p></Td><Td>{r.company?.name}</Td><Td>{r.requesterName}</Td><Td>{fmtDate(r.deadline)}</Td>
+    <Card>{list.isLoading ? <Spinner /> : list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : !list.data.items.length ? <Empty title="Chưa có yêu cầu" hint="Ghi nhận yêu cầu khách hàng gửi qua điện thoại/Zalo/email để không bị sót." /> : <><TableWrap><thead><tr><Th>Mã</Th><Th>Yêu cầu</Th><Th>Doanh nghiệp</Th><Th>Người yêu cầu</Th><Th>Hạn</Th><Th>Trạng thái</Th><Th /></tr></thead><tbody>{list.data.items.map((r: any) => <tr key={r.id} className="border-t"><Td className="whitespace-nowrap">{r.code}</Td><Td><button type="button" onClick={() => setOpen(r.id)} className="text-left hover:underline"><b className={PRIORITY_TONE[r.priority]}>{r.title}</b></button>{r.priority !== 'NORMAL' && <span className="ml-1 text-xs">({priorityLabel(r.priority)})</span>}<p className="line-clamp-2 text-xs text-muted-foreground">{r.content}</p></Td><Td>{r.company?.name}</Td><Td>{r.requesterName}</Td><Td>{fmtDate(r.deadline)}</Td>
       <Td>{can('request:manage') ? <Select aria-label="Trạng thái" className="w-40" value={r.status} onChange={(e) => setSt.mutate({ id: r.id, status: e.target.value })}>{Object.entries(ST).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select> : <Badge className="bg-muted">{ST[r.status]}</Badge>}</Td><Td className="whitespace-nowrap">{can('request:manage') && <><Button size="sm" variant="ghost" onClick={() => setForm({ ...r, companyId: r.company.id, companyName: r.company.name, deadline: r.deadline ?? '', assigneeId: r.assigneeId ?? '', content: r.content ?? '' })}>Sửa</Button><Button size="sm" variant="ghost" aria-label="Xóa" onClick={() => setDel(r)}><Trash2 className="h-4 w-4" /></Button></>}</Td></tr>)}</tbody></TableWrap><Pagination page={page} pageSize={25} total={list.data.total} onPage={setPage} /></>}</Card>
     <ReqForm form={form} setForm={setForm} emps={emps.data ?? []} onDone={inv} />
+    <RequestThread id={open} onClose={() => setOpen(null)} />
     <Confirm open={!!del} onClose={() => setDel(null)} danger title="Xóa yêu cầu" message={`Xóa yêu cầu ${del?.code}?`} loading={rm.isPending} onConfirm={() => rm.mutate(del.id)} /></div>;
 }
 function ReqForm({ form, setForm, emps, onDone }: { form: any; setForm: (f: any) => void; emps: any[]; onDone: () => void }) {

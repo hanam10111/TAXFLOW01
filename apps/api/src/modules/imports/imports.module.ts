@@ -1,3 +1,4 @@
+import { PORTAL_ROLE_KEY } from '../portal/portal.common';
 import { BadRequestException, Body, Controller, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiConsumes, ApiTags } from '@nestjs/swagger';
@@ -189,9 +190,9 @@ export class ImportsService {
     const [cs, ts, us, tg, rl, au] = await Promise.all([
       this.prisma.company.findMany({ where: { organizationId: u.orgId, deletedAt: null }, select: { id: true, code: true, taxCode: true } }),
       this.prisma.taskType.findMany({ where: { organizationId: u.orgId, deletedAt: null }, select: { id: true, code: true } }),
-      this.prisma.user.findMany({ where: { organizationId: u.orgId, deletedAt: null, status: 'ACTIVE' }, select: { id: true, email: true } }),
+      this.prisma.user.findMany({ where: { organizationId: u.orgId, deletedAt: null, status: 'ACTIVE', userType: 'STAFF' }, select: { id: true, email: true } }),
       this.prisma.tag.findMany({ where: { organizationId: u.orgId }, select: { id: true, name: true } }),
-      this.prisma.role.findMany({ where: { organizationId: u.orgId }, select: { id: true, key: true, name: true } }),
+      this.prisma.role.findMany({ where: { organizationId: u.orgId, key: { not: PORTAL_ROLE_KEY } }, select: { id: true, key: true, name: true } }),
       this.prisma.user.findMany({ where: { organizationId: u.orgId, deletedAt: null }, select: { email: true } }),
     ]);
     return { company: new Map(cs.flatMap((c) => [[c.taxCode.replace(/-/g, ''), c.id], [c.code.toLowerCase(), c.id], [c.taxCode, c.id]] as [string, string][])), type: new Map(ts.map((t) => [t.code.toLowerCase(), t.id])), user: new Map(us.map((x) => [x.email.toLowerCase(), x.id])), tag: new Map(tg.map((x) => [x.name.trim().toLowerCase(), x.id])), role: new Map(rl.flatMap((x) => [[norm(x.name), x.id], [norm(x.key), x.id]] as [string, string][])), anyEmail: new Set(au.map((x) => x.email.toLowerCase())), autoTags: false };
@@ -368,7 +369,7 @@ export class ImportsController {
     const buf = await this.svc.template(u, entity);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); res.setHeader('Content-Disposition', `attachment; filename="mau-import-${entity}.xlsx"`); res.send(buf);
   }
-  @Post() @ApiConsumes('multipart/form-data') @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 } }))
+  @Post() @ApiConsumes('multipart/form-data') @UseInterceptors(FileInterceptor('file', { storage: memoryStorage(), limits: { fileSize: MAX_BYTES, files: 1 }, defParamCharset: 'utf8' } as any))
   upload(@CurrentUser() u: AuthUser, @UploadedFile() file: Express.Multer.File, @Body() b: UploadBody) { return this.svc.upload(u, file, b.entity); }
   @Get(':id') get(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.svc.get(u, id); }
   @Put(':id/mapping') mapping(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @Body() b: MappingBody) { return this.svc.setMapping(u, id, b.mapping); }

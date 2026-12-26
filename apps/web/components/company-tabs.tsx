@@ -84,7 +84,7 @@ export function CompanyRequests({ company }: { company: any }) {
   const q = useQuery({ queryKey: ['company-requests', company.id], queryFn: () => api<any>(`/client-requests?companyId=${company.id}&pageSize=50`) });
   if (q.isLoading) return <Spinner />; if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   return <Card><CardHeader title="Yêu cầu của khách hàng" actions={<Link href="/requests" className="text-xs text-primary hover:underline">Mở trang Yêu cầu khách hàng</Link>} />
-    {!q.data.items.length ? <Empty title="Chưa có yêu cầu" /> : <TableWrap><thead><tr><Th>Mã</Th><Th>Nội dung</Th><Th>Người yêu cầu</Th><Th>Hạn</Th><Th>Trạng thái</Th></tr></thead><tbody>{q.data.items.map((r: any) => <tr key={r.id} className="border-t"><Td>{r.code}</Td><Td>{r.title}</Td><Td>{r.requesterName}</Td><Td>{r.deadline ? fmtDate(r.deadline) : '—'}</Td><Td><Badge className="bg-muted">{REQ_STATUS[r.status] ?? r.status}</Badge></Td></tr>)}</tbody></TableWrap>}</Card>;
+    {!q.data.items.length ? <Empty title="Chưa có yêu cầu" /> : <TableWrap><thead><tr><Th>Mã</Th><Th>Nội dung</Th><Th>Người yêu cầu</Th><Th>Hạn</Th><Th>Trạng thái</Th></tr></thead><tbody>{q.data.items.map((r: any) => <tr key={r.id} className="border-t"><Td>{r.code}</Td><Td><Link href={`/requests?open=${r.id}`} className="hover:underline">{r.title}</Link></Td><Td>{r.requesterName}</Td><Td>{r.deadline ? fmtDate(r.deadline) : '—'}</Td><Td><Badge className="bg-muted">{REQ_STATUS[r.status] ?? r.status}</Badge></Td></tr>)}</tbody></TableWrap>}</Card>;
 }
 
 /** Tab "Lịch sử": mọi thay đổi liên quan đến doanh nghiệp (ai, làm gì, khi nào). */

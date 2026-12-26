@@ -57,7 +57,7 @@ pnpm --filter @taxflow/web build
 
 * **Tab Công cụ** (`apps/tools`, bản chuyển từ DOUBLE N TOOL v1.4.0): service Python (worker hàng đợi theo thư mục chung + TaxAI Flask nhúng tại `/taxai`). Đã kiểm thử bằng tiến trình thường trên Linux với dữ liệu mẫu tự sinh (tờ khai, tỷ giá, hóa đơn nước ngoài, TaxAI); **chưa** kiểm thử chế độ `vat`/`basic`/`tax` và OCR PDF scan với hóa đơn thật, chưa gọi Gemini thật, image Docker `tools` chưa được build ở môi trường phát triển (CI có bước build). OCR trên máy chủ là RapidOCR, không phải OCR Windows như bản gốc. Kết quả chỉ để tham khảo. Kho văn bản TaxAI dùng chung mọi tổ chức.
 
-* **Customer Portal**: chỉ có nền tảng dữ liệu (`userType=CLIENT`, `clientCompanyId`); chưa có UI/API cổng khách hàng.
+* **Cổng khách hàng** (`/portal`): đã có. Chưa có: ứng dụng di động riêng, thanh toán trực tuyến, ký số, một email dùng cho nhiều doanh nghiệp khách trong cùng đơn vị.
 * **Trợ lý AI** và **phân loại tài liệu** là luật/từ khóa + điểm tin cậy; **không** gọi LLM. Độ tin cậy thấp → `CẦN XÁC NHẬN`.
 * **Import Excel**: công ty, công việc, deadline (upload → map cột → kiểm tra → xem trước → xác nhận). Chưa import nhân viên/checklist; trùng MST bị bỏ qua (không có chế độ cập nhật).
 * **Export**: Excel/CSV từ server; PDF qua nút "In / PDF" (stylesheet in của trình duyệt → "Lưu dưới dạng PDF") ở Báo cáo, Công việc, chi tiết công việc. Chưa có PDF sinh phía server.

@@ -2,6 +2,18 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## Đợt 11 – Cổng khách hàng
+
+Doanh nghiệp được phục vụ có trang riêng `/portal` thay cho việc gửi chứng từ qua Zalo/email.
+
+- **Khách:** kích hoạt bằng liên kết mời, đăng nhập, quên/đổi mật khẩu; tổng quan (việc đang chờ, hạn 30 ngày); gửi yêu cầu và trao đổi; gửi chứng từ (kéo thả, tối đa 20 file mỗi lượt); tải hồ sơ được chia sẻ; xem tiến độ. Dùng được trên điện thoại.
+- **Nhân viên:** tab *Cổng khách hàng* trong hồ sơ doanh nghiệp (mời, gửi lại, khóa, gỡ); ngăn chi tiết yêu cầu có trao đổi và tài liệu kèm; nút *Chia sẻ cho khách hàng* trên tài liệu đã xác nhận; nhãn *Khách gửi* / *Đã chia sẻ*; thông báo khi khách gửi mới.
+- **Cách ly:** phiên khách tách hẳn phiên nhân viên (khóa ký, cookie riêng); tài khoản khách không đăng nhập được trang nhân viên và không xuất hiện trong danh sách nhân viên, vai trò, phân công. Có test cách ly giữa hai doanh nghiệp.
+- **Sửa lỗi cũ:** tên file tiếng Việt khi tải lên (tài liệu, import) bị lưu sai chữ (“Ghi chÃº…”). Sửa cho file tải từ nay; **tên đã lưu sai trước đó không tự sửa** (đổi tên trong chi tiết tài liệu).
+- Sửa độ tương phản nhãn *CẦN XÁC NHẬN* ở hồ sơ doanh nghiệp và chi tiết công việc.
+- **CSDL:** migration `20261229090000_v7_customer_portal`, chỉ thêm cột/bảng, không sửa dữ liệu cũ. Sao lưu trước khi cập nhật máy chủ.
+- **Cần lưu ý:** gửi email mời/đặt lại mật khẩu cần cấu hình SMTP (chưa có thì chép liên kết mời; khách quên mật khẩu thì gỡ tài khoản rồi mời lại). Khách đọc được tên công việc của doanh nghiệp mình. Một email gắn một doanh nghiệp khách trong một đơn vị. Chưa có ứng dụng riêng, chưa thử trên máy chủ thật.
+
 ## Tối ưu (đợt 10) – thao tác hàng loạt, tải trang, thư viện
 
 Đo trong môi trường thử với dữ liệu mô phỏng 1.000 doanh nghiệp (`apps/api/test/perf.spec.ts`); máy chủ thật có thể nhanh/chậm khác.

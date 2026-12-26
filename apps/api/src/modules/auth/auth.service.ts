@@ -60,12 +60,13 @@ export class AuthService {
     }
     const active = matched.filter((r) => r.organization.status === 'ACTIVE' && !r.organization.deletedAt);
     if (!active.length) throw new ForbiddenException({ message: 'Tổ chức của bạn đang bị tạm ngưng sử dụng. Vui lòng liên hệ đơn vị cung cấp dịch vụ.', code: 'ORG_SUSPENDED' });
-    if (active.length > 1) return { needsOrganization: true, organizations: active.map((r) => ({ id: r.organization.id, name: r.organization.name })) };
-    const user = active[0];
+    const staff = active.filter((r) => r.userType === 'STAFF');
+    if (!staff.length) throw new ForbiddenException({ message: 'Đây là tài khoản khách hàng. Hãy đăng nhập tại trang Cổng khách hàng (/portal).', code: 'PORTAL_ACCOUNT' });
+    if (staff.length > 1) return { needsOrganization: true, organizations: staff.map((r) => ({ id: r.organization.id, name: r.organization.name })) };
+    const user = staff[0];
     if (user.status === 'INVITED') throw new ForbiddenException({ message: 'Lời mời chưa được chấp nhận. Hãy dùng liên kết trong email mời để đặt mật khẩu.', code: 'INVITE_PENDING' });
     if (user.status === 'LOCKED') throw new ForbiddenException('Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.');
     if (!user.emailVerifiedAt) throw new ForbiddenException({ message: 'Email chưa được xác thực. Hãy mở liên kết trong email xác thực (hoặc yêu cầu gửi lại).', code: 'EMAIL_NOT_VERIFIED' });
-    if (user.userType !== 'STAFF') throw new ForbiddenException('Tài khoản này chưa được phép đăng nhập vào hệ thống nội bộ.');
     const sec = await this.settings.get(user.organizationId, 'security');
     if (user.totpEnabledAt && user.totpSecret) {
       if (!otp?.trim()) throw new UnauthorizedException({ message: 'Cần mã xác thực 2 bước (6 số từ ứng dụng xác thực, hoặc mã khôi phục).', code: 'TOTP_REQUIRED' });
@@ -144,7 +145,7 @@ export class AuthService {
   async refresh(token: string | undefined, meta: { ip?: string; userAgent?: string }) {
     if (!token) throw new UnauthorizedException('Phiên đăng nhập đã hết hạn.');
     const s = await this.prisma.session.findUnique({ where: { tokenHash: sha(token) }, include: { user: true } });
-    if (!s) throw new UnauthorizedException('Phiên đăng nhập đã hết hạn.');
+    if (!s || s.user.userType !== 'STAFF') throw new UnauthorizedException('Phiên đăng nhập đã hết hạn.');
     if (s.revokedAt) {
       // Refresh token đã dùng/thu hồi mà bị dùng lại → nghi ngờ bị đánh cắp: thu hồi cả họ phiên.
       await this.prisma.session.updateMany({ where: { familyId: s.familyId, revokedAt: null }, data: { revokedAt: new Date() } });

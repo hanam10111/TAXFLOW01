@@ -13,9 +13,11 @@ import { BulkDocDto, ConfirmDto, DocQuery, UpdateDocDto, UploadDto, VersionDto, 
 import { DocumentsService } from './documents.service';
 
 const limits = { fileSize: Number(process.env.MAX_UPLOAD_MB ?? 100) * 1024 * 1024, files: 300 };
+// Trình duyệt gửi tên file bằng UTF-8; mặc định multer đọc latin1 làm hỏng tên tiếng Việt.
+const charset = { defParamCharset: 'utf8' };
 /** Giới hạn tổng dung lượng một lượt upload (multer giữ file trong RAM nên phải chặn trước khi đọc thân yêu cầu). */
 @Injectable()
-class BatchSizeInterceptor implements NestInterceptor {
+export class BatchSizeInterceptor implements NestInterceptor {
   intercept(ctx: ExecutionContext, next: CallHandler) {
     const req = ctx.switchToHttp().getRequest(); const max = Number(process.env.MAX_UPLOAD_BATCH_MB ?? 300) * 1024 * 1024;
     const len = Number(req.headers['content-length']);
@@ -31,7 +33,7 @@ export class DocumentsController {
   constructor(private svc: DocumentsService, private prisma: PrismaService, private access: AccessService) {}
 
   @Post('upload') @RequirePerms('document:upload') @ApiConsumes('multipart/form-data')
-  @UseInterceptors(BatchSizeInterceptor, FilesInterceptor('files', 300, { storage: memoryStorage(), limits }))
+  @UseInterceptors(BatchSizeInterceptor, FilesInterceptor('files', 300, { storage: memoryStorage(), limits, ...charset }))
   upload(@CurrentUser() u: AuthUser, @UploadedFiles() files: Express.Multer.File[], @Body() dto: UploadDto) { return this.svc.upload(u, files, dto); }
 
   @Get() @RequirePerms('document:view') list(@CurrentUser() u: AuthUser, @Query() q: DocQuery) { return this.svc.list(u, q); }
@@ -58,7 +60,7 @@ export class DocumentsController {
   @Delete(':id') @RequirePerms('document:delete') remove(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) { return this.svc.remove(u, id); }
 
   @Post(':id/versions') @RequirePerms('document:upload') @ApiConsumes('multipart/form-data')
-  @UseInterceptors(BatchSizeInterceptor, FileInterceptor('file', { storage: memoryStorage(), limits }))
+  @UseInterceptors(BatchSizeInterceptor, FileInterceptor('file', { storage: memoryStorage(), limits, ...charset }))
   version(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string, @UploadedFile() file: Express.Multer.File, @Body() dto: VersionDto) {
     if (!file) throw new BadRequestException('Chưa chọn file.');
     return this.svc.addVersion(u, id, file, dto.changeNote);

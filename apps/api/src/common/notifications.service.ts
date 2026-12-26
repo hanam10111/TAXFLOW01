@@ -15,6 +15,7 @@ export const DEFAULT_RULES: Record<string, { inApp: boolean; email: boolean; rec
   'deadline.milestone': { inApp: true, email: true, recipients: ['CHIEF', 'MANAGER'] },
   'document.needs_confirmation': { inApp: true, email: false, recipients: [] },
   mention: { inApp: true, email: true, recipients: [] },
+  'client.submitted': { inApp: true, email: true, recipients: [] },
 };
 
 export interface NotifyInput {

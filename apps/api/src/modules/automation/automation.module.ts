@@ -63,7 +63,7 @@ export class AutomationService {
       if (a.type === 'SET_PRIORITY' && !PRIORITIES.includes(p.priority)) throw new BadRequestException('Mức ưu tiên không hợp lệ.');
       if (a.type === 'ADD_TAG' && !(typeof p.tagId === 'string' && UUID_RE.test(p.tagId) && (await this.prisma.tag.count({ where: { id: p.tagId, organizationId: orgId } })))) throw new BadRequestException('Tag không tồn tại.');
       if (a.type === 'ASSIGN_REVIEWER') {
-        if (!(typeof p.userId === 'string' && UUID_RE.test(p.userId) && (await this.prisma.user.count({ where: { id: p.userId, organizationId: orgId, deletedAt: null, status: 'ACTIVE' } })))) throw new BadRequestException('Người kiểm tra không hợp lệ.');
+        if (!(typeof p.userId === 'string' && UUID_RE.test(p.userId) && (await this.prisma.user.count({ where: { id: p.userId, organizationId: orgId, deletedAt: null, userType: 'STAFF', status: 'ACTIVE' } })))) throw new BadRequestException('Người kiểm tra không hợp lệ.');
         if ((await this.engine.unableToAct(orgId, [p.userId], 'task:review')).length) throw new BadRequestException('Người được chọn không có quyền kiểm tra công việc.');
       }
     }

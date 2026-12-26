@@ -229,7 +229,7 @@ export class CompanyWorkspaceService {
     await this.prisma.$transaction(async (tx) => {
       const mv = { companyId: dto.keepId };
       await tx.task.updateMany({ where: w, data: mv }); await tx.document.updateMany({ where: w, data: mv }); await tx.comment.updateMany({ where: w, data: mv });
-      await tx.deadline.updateMany({ where: w, data: mv }); await tx.clientRequest.updateMany({ where: w, data: mv }); await tx.taxObligation.updateMany({ where: { ...w, deletedAt: null }, data: mv });
+      await tx.deadline.updateMany({ where: w, data: mv }); await tx.clientRequest.updateMany({ where: w, data: mv }); await tx.user.updateMany({ where: { organizationId: org, userType: 'CLIENT', clientCompanyId: { in: mergeIds } }, data: { clientCompanyId: dto.keepId } }); await tx.taxObligation.updateMany({ where: { ...w, deletedAt: null }, data: mv });
       const hasPrimary = (await tx.companyContact.count({ where: { organizationId: org, companyId: dto.keepId, deletedAt: null, isPrimary: true } })) > 0;
       if (hasPrimary) await tx.companyContact.updateMany({ where: { ...w, isPrimary: true }, data: { isPrimary: false } });
       await tx.companyContact.updateMany({ where: { ...w, deletedAt: null }, data: mv });

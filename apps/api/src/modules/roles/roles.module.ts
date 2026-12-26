@@ -1,3 +1,4 @@
+import { PORTAL_ROLE_KEY } from '../portal/portal.common';
 import { BadRequestException, Body, Controller, Delete, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post, Put, ForbiddenException } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, IsArray, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
@@ -24,7 +25,7 @@ export class RolesService {
   constructor(private prisma: PrismaService, private audit: AuditService, private ctx: UserContextService, private access: AccessService) {}
   catalog() { return PERMISSIONS; }
   async list(u: AuthUser) {
-    const roles = await this.prisma.role.findMany({ where: { organizationId: u.orgId }, include: { permissions: { include: { permission: { select: { key: true } } } }, _count: { select: { users: true } } }, orderBy: { createdAt: 'asc' } });
+    const roles = await this.prisma.role.findMany({ where: { organizationId: u.orgId, key: { not: PORTAL_ROLE_KEY } }, include: { permissions: { include: { permission: { select: { key: true } } } }, _count: { select: { users: true } } }, orderBy: { createdAt: 'asc' } });
     return roles.map((r) => ({ id: r.id, key: r.key, name: r.name, description: r.description, dataScope: r.dataScope, isSystem: r.isSystem, userCount: r._count.users, permissionKeys: r.permissions.map((p) => p.permission.key).sort() }));
   }
   /**
@@ -61,13 +62,14 @@ export class RolesService {
   }
   /** Nhân bản vai trò (kể cả vai trò hệ thống) thành vai trò tùy chỉnh mới — chỉ được sao chép quyền mà bản thân có. */
   async clone(u: AuthUser, id: string, dto: CloneRoleDto) {
-    const src = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId }, include: { permissions: { include: { permission: { select: { key: true } } } } } });
+    const src = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId, key: { not: PORTAL_ROLE_KEY } }, include: { permissions: { include: { permission: { select: { key: true } } } } } });
     if (!src) throw new NotFoundException('Không tìm thấy vai trò.');
     if (src.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Chỉ Super Admin được nhân bản vai trò Super Admin.');
     return this.create(u, { key: dto.key, name: dto.name, description: src.description ?? undefined, dataScope: src.dataScope, permissionKeys: src.permissions.map((p) => p.permission.key) });
   }
   async create(u: AuthUser, dto: CreateRoleDto) {
     this.assertScope(u, dto.dataScope);
+    if (dto.key === PORTAL_ROLE_KEY) throw new BadRequestException('Mã vai trò này dành riêng cho hệ thống.');
     if (await this.prisma.role.findUnique({ where: { organizationId_key: { organizationId: u.orgId, key: dto.key } } })) throw new BadRequestException('Mã vai trò đã tồn tại.');
     const ids = await this.resolveKeys(u, dto.permissionKeys);
     const role = await this.prisma.role.create({ data: { organizationId: u.orgId, key: dto.key, name: dto.name, description: dto.description, dataScope: dto.dataScope, permissions: { create: ids.map((permissionId) => ({ permissionId })) } } });
@@ -75,7 +77,7 @@ export class RolesService {
     return role;
   }
   async update(u: AuthUser, id: string, dto: RoleDto) {
-    const role = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId }, include: { permissions: { include: { permission: true } } } });
+    const role = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId, key: { not: PORTAL_ROLE_KEY } }, include: { permissions: { include: { permission: true } } } });
     if (!role) throw new NotFoundException('Không tìm thấy vai trò.');
     if (role.key === 'SUPER_ADMIN') throw new ForbiddenException('Không được sửa vai trò Super Admin.');
     if (role.key === u.roleKey && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Không được sửa vai trò của chính mình.');
@@ -93,7 +95,7 @@ export class RolesService {
     return { ok: true };
   }
   async remove(u: AuthUser, id: string) {
-    const role = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId }, include: { _count: { select: { users: true } } } });
+    const role = await this.prisma.role.findFirst({ where: { id, organizationId: u.orgId, key: { not: PORTAL_ROLE_KEY } }, include: { _count: { select: { users: true } } } });
     if (!role) throw new NotFoundException('Không tìm thấy vai trò.');
     if (role.isSystem) throw new ForbiddenException('Không được xóa vai trò hệ thống.');
     await assertOutranks(this.prisma, u, role, 'Không thể xóa vai trò này');

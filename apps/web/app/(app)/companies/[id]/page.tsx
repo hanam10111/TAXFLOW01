@@ -9,7 +9,7 @@ import { COMPANY_STATUS_LABEL, MEMBER_ROLE_LABEL, RISK_LABEL, TASK_STATUS_LABEL 
 import { api, download } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useGlobalFilter } from '@/lib/filters';
-import { Breadcrumbs, Badge, Button, Card, CardHeader, Confirm, Empty, ErrorBox, Field, Modal, PageHeader, Select, Spinner, Stat, Tabs, TableWrap, Td, Textarea, Th } from '@/components/ui';
+import { Breadcrumbs, Badge, Button, Card, CardHeader, Confirm, Empty, ErrorBox, Field, Modal, PageHeader, Select, Spinner, Stat, Tabs, TableWrap, Td, Textarea, Th, Tag } from '@/components/ui';
 import { Uploader } from '@/components/uploader';
 import { DeadlineText, StatusBadge, useEmployees } from '@/lib/hooks';
 import { LEVEL_TONE, fmtBytes, fmtDate, fmtDateTime } from '@/lib/utils';
@@ -18,8 +18,9 @@ import { CompanyObligations } from '@/components/obligations';
 import { CompanyActivity, CompanyContacts, CompanyDeadlines, CompanyPeriods, CompanyProfile, CompanyRequests } from '@/components/company-tabs';
 import { CompanyBranches, DeleteCompanyDialog } from '@/components/company-branches';
 import { TaskFormModal } from '../../tasks/task-form';
+import { PortalAccounts } from '@/components/portal/accounts';
 
-const TAB_KEYS = ['overview', 'profile', 'contacts', 'branches', 'members', 'obligations', 'periods', 'deadlines', 'tasks', 'docs', 'requests', 'notes', 'activity'];
+const TAB_KEYS = ['overview', 'profile', 'contacts', 'branches', 'members', 'obligations', 'periods', 'deadlines', 'tasks', 'docs', 'requests', 'portal', 'notes', 'activity'];
 export default function CompanyWorkspacePage() { return <Suspense fallback={<Spinner />}><CompanyWorkspace /></Suspense>; }
 
 function CompanyWorkspace() {
@@ -46,7 +47,7 @@ function CompanyWorkspace() {
       { key: 'overview', label: 'Tổng quan' }, { key: 'profile', label: 'Hồ sơ & dịch vụ' }, { key: 'contacts', label: 'Liên hệ' }, { key: 'branches', label: 'Chi nhánh' }, { key: 'members', label: 'Nhân sự phụ trách' },
       ...(can('obligation:view') ? [{ key: 'obligations', label: 'Nghĩa vụ thuế' }] : []), { key: 'periods', label: 'Kỳ thuế' }, { key: 'deadlines', label: 'Hạn nộp' },
       { key: 'tasks', label: 'Công việc', count: tasks.total }, { key: 'docs', label: 'Tài liệu', count: pendingConfirm || undefined },
-      ...(can('request:view') ? [{ key: 'requests', label: 'Yêu cầu KH' }] : []), { key: 'notes', label: 'Ghi chú nội bộ' }, { key: 'activity', label: 'Lịch sử' }]} />
+      ...(can('request:view') ? [{ key: 'requests', label: 'Yêu cầu KH' }] : []), ...(can('company:update') ? [{ key: 'portal', label: 'Cổng khách hàng' }] : []), { key: 'notes', label: 'Ghi chú nội bộ' }, { key: 'activity', label: 'Lịch sử' }]} />
     <div className="mt-4">
       {tab === 'overview' && <div className="space-y-4">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4"><Stat label="Tổng số việc" value={tasks.total} /><Stat label="Quá hạn" value={tasks.overdue} tone={tasks.overdue ? 'danger' : undefined} /><Stat label="Việc thiếu hồ sơ" value={missingDocs.length} tone={missingDocs.length ? 'warn' : undefined} /><Stat label="Tài liệu cần xác nhận" value={pendingConfirm} tone={pendingConfirm ? 'warn' : undefined} onClick={() => setTab('docs')} /></div>
@@ -63,6 +64,7 @@ function CompanyWorkspace() {
       {tab === 'deadlines' && <CompanyDeadlines company={c} />}
       {tab === 'requests' && can('request:view') && <CompanyRequests company={c} />}
       {tab === 'activity' && <CompanyActivity company={c} />}
+      {tab === 'portal' && can('company:update') && <PortalAccounts company={c} />}
       {tab === 'tasks' && <CompanyTasks id={id} />}
       {tab === 'docs' && <CompanyDocs company={c} locked={c.isLocked} />}
       {tab === 'members' && <Card><CardHeader title="Nhân sự phụ trách" actions={can('company:assign') && !c.isLocked ? <Button size="sm" variant="secondary" onClick={() => setMembers(true)}>Thay đổi</Button> : undefined} />{!c.members.length ? <Empty title="Chưa giao ai phụ trách" /> : <ul className="divide-y">{c.members.map((m: any) => <li key={m.userId + m.memberRole} className="flex justify-between px-4 py-2.5 text-sm"><span>{m.fullName}</span><Badge className="bg-muted">{(MEMBER_ROLE_LABEL as any)[m.memberRole]}</Badge></li>)}</ul>}</Card>}
@@ -92,7 +94,7 @@ function CompanyDocs({ company, locked }: { company: any; locked: boolean }) {
     <Card className="h-fit"><CardHeader title="Thư mục" /><ul className="p-1 text-sm"><li><button onClick={() => setCat('')} className={`flex w-full justify-between rounded px-3 py-1.5 hover:bg-muted ${!cat ? 'bg-primary/10 font-medium text-primary' : ''}`}>Tất cả</button></li>{vault.data?.map((v) => <li key={v.id}><button onClick={() => setCat(v.id)} className={`flex w-full justify-between rounded px-3 py-1.5 text-left hover:bg-muted ${cat === v.id ? 'bg-primary/10 font-medium text-primary' : ''}`}><span className="truncate">{v.name}</span><span className="text-muted-foreground">{v.count}</span></button></li>)}</ul></Card>
     <div className="space-y-3 lg:col-span-3">
       {can('document:upload') && !locked && <Card className="p-3"><div className="mb-2 max-w-xs"><Field label="Kỳ áp dụng cho file tải lên" hint="Để trống: hệ thống đoán kỳ từ tên file.">{(i) => <Select id={i} value={periodId} onChange={(e) => setPeriodId(e.target.value)}><option value="">— Tự nhận diện —</option>{periods.data?.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</Select>}</Field></div><Uploader ctx={{ companyId: company.id, periodId: periodId || undefined, categoryId: cat || undefined }} /></Card>}
-      <Card>{docs.isLoading ? <Spinner /> : !docs.data?.items.length ? <Empty title="Chưa có tài liệu" /> : <ul className="divide-y">{docs.data.items.map((d: any) => <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm"><div className="min-w-0 flex-1"><p className="truncate font-medium">{d.name}</p><p className="text-xs text-muted-foreground">{d.category?.name ?? 'Chưa phân loại'} · {d.period?.label ?? 'Không theo kỳ'} · v{d.currentVersion} · {d.size ? fmtBytes(d.size) : ''}</p></div>{d.status === 'NEEDS_CONFIRMATION' && <Badge className="bg-warn/15 text-warn">CẦN XÁC NHẬN</Badge>}{can('document:download') && <Button size="sm" variant="ghost" aria-label={`Tải ${d.name}`} onClick={() => download(`/documents/${d.id}/download`, d.name).catch((e) => toast.error(e.message))}><Download className="h-4 w-4" /></Button>}</li>)}</ul>}</Card></div></div>;
+      <Card>{docs.isLoading ? <Spinner /> : !docs.data?.items.length ? <Empty title="Chưa có tài liệu" /> : <ul className="divide-y">{docs.data.items.map((d: any) => <li key={d.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 text-sm"><div className="min-w-0 flex-1"><p className="truncate font-medium">{d.name}</p><p className="text-xs text-muted-foreground">{d.category?.name ?? 'Chưa phân loại'} · {d.period?.label ?? 'Không theo kỳ'} · v{d.currentVersion} · {d.size ? fmtBytes(d.size) : ''}</p></div>{d.fromClient && <Tag tone="info">Khách gửi</Tag>}{d.sharedWithClient && <Tag tone="success">Đã chia sẻ</Tag>}{d.status === 'NEEDS_CONFIRMATION' && <Tag tone="warn">CẦN XÁC NHẬN</Tag>}{can('document:download') && <Button size="sm" variant="ghost" aria-label={`Tải ${d.name}`} onClick={() => download(`/documents/${d.id}/download`, d.name).catch((e) => toast.error(e.message))}><Download className="h-4 w-4" /></Button>}</li>)}</ul>}</Card></div></div>;
 }
 
 function Notes({ companyId }: { companyId: string }) {

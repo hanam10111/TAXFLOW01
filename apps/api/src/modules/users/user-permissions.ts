@@ -20,7 +20,7 @@ export class UserPermissionsService {
   constructor(private prisma: PrismaService, private audit: AuditService, private ctx: UserContextService) {}
 
   private async target(u: AuthUser, id: string) {
-    const t = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null }, include: { role: { include: { permissions: { include: { permission: { select: { key: true } } } } } }, permissionOverrides: true } });
+    const t = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' }, include: { role: { include: { permissions: { include: { permission: { select: { key: true } } } } } }, permissionOverrides: true } });
     if (!t) throw new NotFoundException('Không tìm thấy nhân viên.');
     return t;
   }

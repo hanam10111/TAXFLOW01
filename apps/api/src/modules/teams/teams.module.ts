@@ -56,7 +56,7 @@ export class TeamsService {
   async setMembers(u: AuthUser, id: string, dto: MembersDto) {
     await this.get(u, id);
     const ids = [...new Set(dto.members.map((m) => m.userId))];
-    const valid = await this.prisma.user.count({ where: { id: { in: ids }, organizationId: u.orgId, deletedAt: null } });
+    const valid = await this.prisma.user.count({ where: { id: { in: ids }, organizationId: u.orgId, deletedAt: null, userType: 'STAFF' } });
     if (valid !== ids.length) throw new BadRequestException('Có nhân viên không hợp lệ.');
     await this.prisma.$transaction([
       this.prisma.teamMember.deleteMany({ where: { teamId: id } }),

@@ -280,7 +280,7 @@ export class DocumentsService {
   // ───────────────────────── query ─────────────────────────
   private readonly listInclude = {
     company: { select: { id: true, code: true, name: true } }, period: { select: { id: true, label: true } }, category: { select: { id: true, name: true } },
-    task: { select: { id: true, code: true, title: true } }, uploader: { select: { id: true, fullName: true } },
+    task: { select: { id: true, code: true, title: true } }, uploader: { select: { id: true, fullName: true, userType: true } },
     versions: { orderBy: { version: 'desc' as const }, take: 1, select: { version: true, size: true, mimeType: true, fileName: true, createdAt: true } },
   } satisfies Prisma.DocumentInclude;
 
@@ -298,7 +298,7 @@ export class DocumentsService {
     const v = d.versions?.[0];
     return {
       id: d.id, name: d.name, description: d.description, status: d.status, confidence: d.confidence, classificationSource: d.classificationSource, currentVersion: d.currentVersion,
-      size: v?.size, mimeType: v?.mimeType, company: d.company, period: d.period, category: d.category, task: d.task, uploader: d.uploader, createdAt: d.createdAt, updatedAt: d.updatedAt,
+      size: v?.size, mimeType: v?.mimeType, company: d.company, period: d.period, category: d.category, task: d.task, uploader: d.uploader && { id: d.uploader.id, fullName: d.uploader.fullName }, fromClient: d.uploader?.userType === 'CLIENT', sharedWithClient: !!d.clientSharedAt, clientRequestId: d.clientRequestId, createdAt: d.createdAt, updatedAt: d.updatedAt,
       suggestion: d.status === 'NEEDS_CONFIRMATION' ? this.scopeSuggestion(d.suggestion, scope) : undefined,
     };
   }

@@ -1,3 +1,4 @@
+import { PORTAL_ROLE_KEY } from '../portal/portal.common';
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
@@ -26,7 +27,7 @@ export class InvitationsService {
   constructor(private prisma: PrismaService, private audit: AuditService, private tokens: AuthTokensService, private billing: BillingService) {}
 
   private async invitedOrFail(u: AuthUser, id: string) {
-    const user = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, status: 'INVITED' }, include: { organization: { select: { name: true } }, role: { select: { name: true } } } });
+    const user = await this.prisma.user.findFirst({ where: { id, organizationId: u.orgId, deletedAt: null, status: 'INVITED', userType: 'STAFF' }, include: { organization: { select: { name: true } }, role: { select: { name: true } } } });
     if (!user) throw new NotFoundException('Không tìm thấy lời mời đang chờ.');
     return user;
   }
@@ -37,7 +38,7 @@ export class InvitationsService {
   }
 
   async list(u: AuthUser) {
-    const rows = await this.prisma.user.findMany({ where: { organizationId: u.orgId, deletedAt: null, status: 'INVITED' }, select: { id: true, email: true, fullName: true, position: true, createdAt: true, role: { select: { id: true, name: true } } }, orderBy: { createdAt: 'desc' }, take: 500 });
+    const rows = await this.prisma.user.findMany({ where: { organizationId: u.orgId, deletedAt: null, status: 'INVITED', userType: 'STAFF' }, select: { id: true, email: true, fullName: true, position: true, createdAt: true, role: { select: { id: true, name: true } } }, orderBy: { createdAt: 'desc' }, take: 500 });
     const toks = rows.length ? await this.prisma.authToken.findMany({ where: { userId: { in: rows.map((r) => r.id) }, purpose: 'INVITE', usedAt: null }, select: { userId: true, expiresAt: true } }) : [];
     const exp = new Map(toks.map((t) => [t.userId, t.expiresAt]));
     return rows.map((r) => { const e = exp.get(r.id) ?? null; return { ...r, expiresAt: e, expired: !e || e < new Date() }; });
@@ -46,11 +47,11 @@ export class InvitationsService {
   async create(u: AuthUser, dto: InviteDto) {
     const email = dto.email.trim().toLowerCase();
     const role = await this.prisma.role.findFirst({ where: { id: dto.roleId, organizationId: u.orgId } });
-    if (!role) throw new BadRequestException('Vai trò không hợp lệ.');
+    if (!role || role.key === PORTAL_ROLE_KEY) throw new BadRequestException('Vai trò không hợp lệ.');
     if (role.key === 'SUPER_ADMIN' && u.roleKey !== 'SUPER_ADMIN') throw new ForbiddenException('Chỉ Super Admin được mời người vào vai trò Super Admin.');
     const existing = await this.prisma.user.findFirst({ where: { organizationId: u.orgId, email, deletedAt: null } });
     if (existing) {
-      if (existing.status !== 'INVITED') throw new ConflictException('Email này đã có tài khoản trong tổ chức.');
+      if (existing.status !== 'INVITED' || existing.userType !== 'STAFF') throw new ConflictException('Email này đã có tài khoản trong tổ chức.');
       const inv = await this.invitedOrFail(u, existing.id); await this.send(u, inv); return { id: existing.id, resent: true };
     }
     if (dto.departmentId && !(await this.prisma.department.findFirst({ where: { id: dto.departmentId, organizationId: u.orgId, deletedAt: null } }))) throw new BadRequestException('Phòng ban không hợp lệ.');

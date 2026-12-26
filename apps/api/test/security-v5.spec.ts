@@ -15,6 +15,8 @@ const UUID = '11111111-1111-4111-8111-111111111111';
 const PUBLIC_OK = [
   'GET /api/health', 'GET /api/legal', 'GET /api/health/ready', 'GET /api/metrics' /* có token riêng; 404 nếu thiếu */, 'GET /api/auth/setup/status', 'POST /api/auth/setup', 'POST /api/auth/login', 'POST /api/auth/register', 'POST /api/auth/verify-email', 'POST /api/auth/resend-verification',
   'POST /api/auth/forgot-password', 'POST /api/auth/reset-password', 'POST /api/auth/accept-invite', 'POST /api/auth/refresh', 'POST /api/auth/logout', 'POST /api/platform-admin/auth/login',
+  // Cổng khách hàng: đăng nhập / đăng xuất / quên mật khẩu (mọi API còn lại đòi token của khách)
+  'POST /api/portal/auth/login', 'POST /api/portal/auth/logout', 'POST /api/portal/auth/forgot-password',
 ];
 
 describe('Bảo mật chủ động (OWASP ASVS)', () => {
