@@ -1,4 +1,5 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
+import { forEachGrouped } from '../../common/concurrency';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { Prisma } from '@prisma/client';
 import { Type } from 'class-transformer';
@@ -312,12 +313,12 @@ export class ObligationsService {
     for (const r of c.rows) if (!['MISSING', 'HAS_TASK'].includes(r.state)) blocked[r.state] = (blocked[r.state] ?? 0) + 1;
     const batch = missing.slice(0, GENERATE_BATCH);
     const res = { period: c.period.label, dryRun: !!dto.dryRun, candidates: missing.length, processed: batch.length, remaining: missing.length - batch.length, created: 0, skippedExisting: 0, withoutAssignee: 0, blocked, errors: [] as { company: string; obligation: string; error: string }[], sample: [] as any[] };
-    for (const r of batch) {
+    await forEachGrouped(batch, (r) => r.company.id, async (r) => {
       const pick = (roles: string[]) => { for (const role of roles) { const m = r.members.find((x: { memberRole: string }) => x.memberRole === role); if (m) return m.userId; } return undefined; };
       const assigneeId = pick(['PRIMARY', 'ASSISTANT']); const reviewerId = pick(['REVIEWER']); const approverId = pick(['APPROVER']);
       if (!assigneeId) res.withoutAssignee++;
       const title = `${r.name} – ${c.period.label} – ${r.company.name}`;
-      if (dto.dryRun) { res.created++; if (res.sample.length < 8) res.sample.push({ company: r.company.name, title, deadline: r.dueDate, assigneeId: assigneeId ?? null }); continue; }
+      if (dto.dryRun) { res.created++; if (res.sample.length < 8) res.sample.push({ company: r.company.name, title, deadline: r.dueDate, assigneeId: assigneeId ?? null }); return; }
       try {
         const ctx = { orgId: u.orgId, actor: u };
         const task = await this.tasks.createCore(ctx, { title, companyId: r.company.id, periodId: dto.periodId, taskTypeId: r.taskTypeId!, deadline: r.dueDate, assigneeId, reviewerId, approverId, obligationId: r.obligationId });
@@ -326,7 +327,7 @@ export class ObligationsService {
       } catch (e: any) {
         if (e?.code === 'P2002') res.skippedExisting++; else res.errors.push({ company: r.company.name, obligation: r.name, error: e?.response?.message ?? e?.message ?? 'Lỗi' });
       }
-    }
+    }, dto.dryRun ? 1 : undefined);
     if (!dto.dryRun) await this.audit.record(u, { action: 'tax_obligation.generate_tasks', entityType: 'tax_period', entityId: dto.periodId, summary: `Tạo việc từ nghĩa vụ đã xác nhận – ${c.period.label}: tạo ${res.created}, bỏ qua ${res.skippedExisting}, lỗi ${res.errors.length}`, after: { created: res.created, errors: res.errors.length } });
     return res;
   }
@@ -354,7 +355,7 @@ export class ObligationsService {
       if (lockedCo.has(r.company.id)) { res.skipped.companyLocked++; continue; }
       if (res.sample.length < 8) res.sample.push({ task: r.task!.code, company: r.company.name, from: r.task!.deadline, to: r.dueDate });
       if (dto.dryRun) { res.updated++; continue; }
-      try { await this.tasks.update(u, r.task!.id, { deadline: r.dueDate, reason: `Đồng bộ theo quy tắc nghĩa vụ "${r.name}"` } as any); res.updated++; }
+      try { await this.tasks.update(u, r.task!.id, { deadline: r.dueDate, reason: `Đồng bộ theo quy tắc nghĩa vụ "${r.name}"` } as any, true); res.updated++; }
       catch (e: any) { res.errors.push({ task: r.task!.code, error: [].concat(e?.response?.message ?? e?.message ?? 'Lỗi').join('; ') }); }
     }
     if (!dto.dryRun) await this.audit.record(u, { action: 'tax_obligation.sync_deadlines', entityType: 'tax_period', entityId: dto.periodId, summary: `Đồng bộ hạn theo quy tắc nghĩa vụ – ${c.period.label}: cập nhật ${res.updated}, lỗi ${res.errors.length}`, after: { updated: res.updated, errors: res.errors.length } });

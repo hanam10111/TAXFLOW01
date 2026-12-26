@@ -1,4 +1,5 @@
 import { BadRequestException, Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, ParseUUIDPipe, Post, Query } from '@nestjs/common';
+import { forEachGrouped } from '../../common/concurrency';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { ArrayMaxSize, ArrayNotEmpty, IsArray, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 import { Prisma, TaskStatus } from '@prisma/client';
@@ -102,24 +103,25 @@ export class ApprovalsController {
     const ids = [...new Set(dto.ids)];
     if (dto.decision === 'reject' && !dto.note?.trim()) throw new BadRequestException('Trả lại để sửa phải ghi rõ lý do.');
     const rows = await this.prisma.task.findMany({ where: { AND: [await this.access.taskWhere(u), { id: { in: ids } }] }, select: { id: true, code: true, organizationId: true, companyId: true, workflowId: true, status: true, assigneeId: true, reviewerId: true, approverId: true, assignerId: true } });
-    const byId = new Map(rows.map((r) => [r.id, r])); const failed: Array<{ id: string; code?: string; reason: string }> = []; let ok = 0;
-    for (const id of ids) {
+    const byId = new Map(rows.map((r) => [r.id, r])); const errors: Array<{ id: string; code?: string; reason: string } | undefined> = new Array(ids.length); let ok = 0;
+    await forEachGrouped(ids, (id) => byId.get(id)?.companyId ?? id, async (id, i) => {
       const t = byId.get(id);
-      if (!t) { failed.push({ id, reason: 'Không tìm thấy công việc.' }); continue; }
-      if (!WAITING.includes(t.status)) { failed.push({ id, code: t.code, reason: `Công việc không còn ở trạng thái chờ duyệt (đang "${TASK_STATUS_LABEL[t.status]}").` }); continue; }
+      if (!t) { errors[i] = { id, reason: 'Không tìm thấy công việc.' }; return; }
+      if (!WAITING.includes(t.status)) { errors[i] = { id, code: t.code, reason: `Công việc không còn ở trạng thái chờ duyệt (đang "${TASK_STATUS_LABEL[t.status]}").` }; return; }
       try {
         let to: TaskStatus;
         if (dto.decision === 'reject') to = 'NEEDS_REVISION';
         else {
           const allowed = (await this.engine.allowed(u, t)).filter((x) => x.to === 'COMPLETED' || x.to === 'WAITING_APPROVAL');
           const usable = allowed.find((x) => !x.blocked);
-          if (!usable) { failed.push({ id, code: t.code, reason: allowed[0]?.blocked ?? 'Bạn không có quyền duyệt công việc này.' }); continue; }
+          if (!usable) { errors[i] = { id, code: t.code, reason: allowed[0]?.blocked ?? 'Bạn không có quyền duyệt công việc này.' }; return; }
           to = usable.to as TaskStatus;
         }
-        await this.tasks.changeStatus(u, id, { to, note: dto.note });
+        await this.tasks.changeStatus(u, id, { to, note: dto.note }, true);
         ok++;
-      } catch (e: any) { failed.push({ id, code: t.code, reason: e?.response?.message ?? e.message ?? 'Lỗi không xác định.' }); }
-    }
+      } catch (e: any) { errors[i] = { id, code: t.code, reason: e?.response?.message ?? e.message ?? 'Lỗi không xác định.' }; }
+    });
+    const failed = errors.filter((e): e is NonNullable<typeof e> => !!e);
     await this.audit.record(u, { action: 'approval.bulk', entityType: 'task', summary: `${dto.decision === 'approve' ? 'Duyệt' : 'Trả lại'} hàng loạt ${ids.length} việc: ${ok} thành công, ${failed.length} lỗi`, after: { decision: dto.decision, ok, failed: failed.length } });
     return { decision: dto.decision, matched: ids.length, ok, failedCount: failed.length, failed: failed.slice(0, 200) };
   }

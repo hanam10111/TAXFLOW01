@@ -25,7 +25,7 @@ docker compose up -d --build  # postgres, redis, migrate, api, worker, web, tool
 docker compose run --rm bootstrap   # tạo tổ chức + SUPER_ADMIN đầu tiên (KHÔNG có dữ liệu mẫu)
 ```
 
-Web: `http://localhost:3000` · API/Swagger: `http://localhost:4000/api/docs`.
+Web: `http://localhost:3000` · API: `http://localhost:4000/api` (Swagger `/api/docs` cần `SWAGGER=1` khi chạy bằng Docker).
 Web proxy `/api/*` sang API cùng origin; địa chỉ API được đóng vào bản build qua build-arg `API_URL` (biến `WEB_API_URL` trong compose, mặc định `http://api:4000`). `APP_URL` phải đúng origin mà trình duyệt dùng (dùng cho kiểm tra Origin/CORS và link trong email).
 File lưu ở volume `files`; dùng S3/MinIO: `STORAGE_DRIVER=s3` + `S3_*` (profile `minio`). Email: cấu hình `SMTP_*`, nếu không email được đánh dấu `SKIPPED` (không giả vờ đã gửi).
 
@@ -63,5 +63,5 @@ pnpm --filter @taxflow/web build
 * **Export**: Excel/CSV từ server; PDF qua nút "In / PDF" (stylesheet in của trình duyệt → "Lưu dưới dạng PDF") ở Báo cáo, Công việc, chi tiết công việc. Chưa có PDF sinh phía server.
 * **Quét virus** (ClamAV) chưa tích hợp; hiện kiểm tra loại/đuôi/kích thước file.
 * **Cách ly tenant** ở tầng ứng dụng + test; DB chưa có composite FK `(organizationId, id)`. Audit log bất biến bằng trigger DB; nên thêm `REVOKE UPDATE, DELETE` cho role ứng dụng khi triển khai thật.
-* Swagger bật ở mọi môi trường; hãy chặn `/api/docs` ở reverse proxy nếu không muốn công khai.
+* Swagger (`/api/docs`) mặc định **tắt** ở bản chạy thật (`NODE_ENV=production`); đặt `SWAGGER=1` trong `.env` nếu cần.
 * Các test giao diện (Playwright) đã chạy thủ công (đăng nhập, luồng nhân viên → kiểm tra → hoàn thành, upload, import, backup, template, automation, lịch, 390px/dark mode); chưa nằm trong repo/CI.

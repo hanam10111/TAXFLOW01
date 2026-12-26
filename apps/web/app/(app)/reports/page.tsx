@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Download } from 'lucide-react';
-import { VBarChart } from '@/components/charts';
+import { VBarChart } from '@/components/charts-lazy';
 import { RISK_LABEL } from '@taxflow/shared';
 import { api, download } from '@/lib/api';
 import { useAuth } from '@/lib/auth';

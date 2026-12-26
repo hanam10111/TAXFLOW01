@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
-import { DonutChart, HBarChart, TrendChart } from '@/components/charts';
+import { DonutChart, HBarChart, TrendChart } from '@/components/charts-lazy';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Button, Card, CardHeader, Empty, ErrorBox, PageHeader, Spinner, Stat, Badge } from '@/components/ui';

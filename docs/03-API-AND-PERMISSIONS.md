@@ -1,6 +1,6 @@
 # 03 — API Architecture & Permission Matrix
 
-Swagger/OpenAPI: `GET /api/docs` (hiện bật ở mọi môi trường; khi triển khai công khai nên chặn đường dẫn này ở reverse proxy). Tiền tố mọi route: `/api`. Tất cả route (trừ `auth/login|refresh|setup`, `settings/public`, `health`) yêu cầu `Authorization: Bearer <access token>`.
+Swagger/OpenAPI: `GET /api/docs` (mặc định tắt khi `NODE_ENV=production`; bật bằng `SWAGGER=1`). Tiền tố mọi route: `/api`. Tất cả route (trừ `auth/login|refresh|setup`, `settings/public`, `health`) yêu cầu `Authorization: Bearer <access token>`.
 
 ## Lớp xử lý một request
 

@@ -2,6 +2,25 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## Tối ưu (đợt 10) – thao tác hàng loạt, tải trang, thư viện
+
+Đo trong môi trường thử với dữ liệu mô phỏng 1.000 doanh nghiệp (`apps/api/test/perf.spec.ts`); máy chủ thật có thể nhanh/chậm khác.
+
+| Việc | Trước | Sau |
+|---|---|---|
+| Thao tác hàng loạt ~1.400 công việc | 24,6 giây | 3,9 giây |
+| Tạo 500 việc từ nghĩa vụ thuế | 9,3 giây | 4,0 giây |
+| Xóa hàng loạt ~1.000 tài liệu | 5,4 giây | 1,9 giây |
+| Duyệt hàng loạt 100 việc | 2,7 giây | 0,55 giây |
+| Mã tải lần đầu trang Tổng quan / Báo cáo | 258 / 271 kB | 143 / 156 kB |
+
+- Hàng loạt (công việc, phê duyệt, tài liệu, tạo việc): chạy song song giữa **các doanh nghiệp khác nhau** (tối đa 4, luôn chừa kết nối CSDL; cùng một doanh nghiệp vẫn tuần tự), bỏ bước đọc lại chi tiết không ai dùng. `BULK_CONCURRENCY=1` để chạy tuần tự như cũ. Chọn việc của một doanh nghiệp duy nhất thì lợi ít hơn bảng trên.
+- Biểu đồ chỉ tải khi cần vẽ.
+- `pnpm audit --prod`: từ 4 lỗ hổng (2 cao, 2 vừa) còn 0. Gỡ 7 gói không dùng; ghim `effect`, `deepmerge-ts` bản đã vá.
+- **Đổi hành vi:** tài liệu API `/api/docs` mặc định tắt ở bản chạy thật (đặt `SWAGGER=1` để bật).
+- Nhật ký Docker của mỗi dịch vụ giới hạn 3 × 10 MB để không đầy ổ đĩa.
+- Chưa tăng tốc: quét deadline thủ công cỡ lớn (~20 giây, đã chạy nền khi có Redis). Chưa thử trên Docker/máy chủ thật (CI chỉ dựng image).
+
 ## Nâng cấp sau V5 – Quản trị trên web, xóa tổ chức, đồng ý điều khoản
 
 **Mới (có test):**

@@ -1,3 +1,4 @@
+import { forEachGrouped } from '../../common/concurrency';
 import { randomUUID } from 'crypto';
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
@@ -284,12 +285,13 @@ export class TasksService {
     }
   }
   private async ensureMembers(tx: Tx, orgId: string, companyId: string, pairs: [string | null | undefined, 'ASSISTANT' | 'REVIEWER' | 'APPROVER'][]) {
+    let added = false;
     for (const [userId, role] of pairs) {
       if (!userId) continue;
       const has = await tx.companyMember.findFirst({ where: { companyId, userId } });
-      if (!has) await tx.companyMember.create({ data: { organizationId: orgId, companyId, userId, memberRole: role } });
+      if (!has) { await tx.companyMember.create({ data: { organizationId: orgId, companyId, userId, memberRole: role } }); added = true; }
     }
-    this.access.invalidate();
+    if (added) this.access.invalidate();
   }
 
   /** Lõi tạo task – dùng cho API, template generator, import. Không kiểm tra scope (caller lo). */
@@ -367,7 +369,8 @@ export class TasksService {
     if (p?.isClosed) throw new ConflictException(`Kỳ ${p.label} đã đóng. Hãy mở lại kỳ trước khi chỉnh sửa công việc trong kỳ.`);
   }
 
-  async update(u: AuthUser, id: string, dto: UpdateTaskDto) {
+  /** `quiet`: dùng trong thao tác hàng loạt – bỏ bước đọc lại toàn bộ chi tiết việc (kết quả không ai dùng). */
+  async update(u: AuthUser, id: string, dto: UpdateTaskDto, quiet = false) {
     const t = await this.access.requireTask(u, id);
     await this.guardMutable(u, t);
     if (dto.version !== undefined && dto.version !== t.version) throw new ConflictException('Công việc vừa được người khác cập nhật. Vui lòng tải lại.');
@@ -419,11 +422,11 @@ export class TasksService {
     }
     if (res.changed.includes('deadline')) await this.notif.notifyTask({ orgId: u.orgId, taskId: id, event: 'deadline.alert', category: 'DEADLINE', title: `Deadline ${t.code} đã đổi sang ${dto.deadline}`, actorId: u.id, dedupeKey: `deadline-changed:${id}:${dto.deadline}` });
     if (res.changed.length) this.events.emit(Events.TASK_UPDATED, { orgId: u.orgId, taskId: id, actorId: u.id });
-    return this.get(u, id);
+    return quiet ? undefined : this.get(u, id);
   }
 
   // ───────────────────────── workflow ─────────────────────────
-  async changeStatus(u: AuthUser, id: string, dto: StatusDto) {
+  async changeStatus(u: AuthUser, id: string, dto: StatusDto, quiet = false) {
     const t = await this.access.requireTask(u, id);
     if (!(TASK_STATUSES as readonly string[]).includes(dto.to)) throw new BadRequestException('Trạng thái không hợp lệ.');
     const to = dto.to as TaskStatus;
@@ -449,7 +452,7 @@ export class TasksService {
     });
     this.events.emit(Events.TASK_STATUS_CHANGED, { orgId: u.orgId, taskId: id, actorId: u.id, from, to });
     await this.notifyStatus(u, t, to, dto.note);
-    return this.get(u, id);
+    return quiet ? undefined : this.get(u, id);
   }
 
   private async notifyStatus(u: AuthUser, t: { id: string; code: string; reviewerId?: string | null; approverId?: string | null }, to: TaskStatus, note?: string) {
@@ -545,24 +548,25 @@ export class TasksService {
     const tasks = await this.prisma.task.findMany({ where, take: MAX + 1, select: { id: true, organizationId: true, code: true, status: true, version: true, companyId: true, workflowId: true, assigneeId: true, reviewerId: true, approverId: true, assignerId: true, assignedDate: true, deadline: true, priority: true } });
     if (tasks.length > MAX) throw new BadRequestException(`Tối đa ${MAX} công việc mỗi lần${dto.background || dto.dryRun ? '' : ' (chạy nền được tới 10.000)'} — hãy thu hẹp bộ lọc.`);
     if (dto.background && !dto.dryRun && tasks.length > 0) return this.startBulkJob(u, dto, tasks);
-    const ok: string[] = []; const failed: { id: string; code: string; reason: string }[] = [];
-    for (const t of tasks) {
+    const errors: (string | undefined)[] = new Array(tasks.length);
+    await forEachGrouped(tasks, (t) => t.companyId, async (t, i) => {
       try {
         if (dto.dryRun) await this.precheck(u, t, dto.action, p);
         else await this.bulkOne(u, dto.action, p, t);
-        ok.push(t.id);
-      } catch (e: any) { failed.push({ id: t.id, code: t.code, reason: e?.response?.message ?? e?.message ?? 'Lỗi' }); }
-    }
+      } catch (e: any) { errors[i] = e?.response?.message ?? e?.message ?? 'Lỗi'; }
+    });
+    const ok: string[] = []; const failed: { id: string; code: string; reason: string }[] = [];
+    tasks.forEach((t, i) => { if (errors[i] === undefined) ok.push(t.id); else failed.push({ id: t.id, code: t.code, reason: errors[i]! }); });
     if (!dto.dryRun) await this.audit.record(u, { action: `task.bulk_${dto.action}`, entityType: 'task', summary: `Thao tác hàng loạt "${dto.action}": thành công ${ok.length}, lỗi ${failed.length}`, after: { params: p, ok: ok.length, failed: failed.length } });
     return { ok: ok.length, failed: failed.slice(0, 200), failedCount: failed.length, matched: tasks.length, dryRun: !!dto.dryRun };
   }
 
   private async bulkOne(u: AuthUser, action: string, p: Record<string, any>, t: { id: string; companyId: string }) {
     switch (action) {
-          case 'assign': await this.update(u, t.id, { assigneeId: p.assigneeId, reviewerId: p.reviewerId, approverId: p.approverId }); break;
-          case 'status': await this.changeStatus(u, t.id, { to: p.to, note: p.note }); break;
-          case 'deadline': await this.update(u, t.id, { deadline: p.deadline, reason: p.reason }); break;
-          case 'priority': await this.update(u, t.id, { priority: p.priority }); break;
+          case 'assign': await this.update(u, t.id, { assigneeId: p.assigneeId, reviewerId: p.reviewerId, approverId: p.approverId }, true); break;
+          case 'status': await this.changeStatus(u, t.id, { to: p.to, note: p.note }, true); break;
+          case 'deadline': await this.update(u, t.id, { deadline: p.deadline, reason: p.reason }, true); break;
+          case 'priority': await this.update(u, t.id, { priority: p.priority }, true); break;
           case 'tag': case 'untag': {
             await this.assertCompanyOpen(u, t.companyId);
             const ids: string[] = p.tagIds;
@@ -584,12 +588,12 @@ export class TasksService {
     const job = { id: randomUUID(), userId: u.id, orgId: u.orgId, action: dto.action, status: 'RUNNING' as const, total: tasks.length, processed: 0, ok: 0, failedCount: 0, failed: [] as { id: string; code: string; reason: string }[], startedAt: now, finishedAt: undefined as number | undefined, cancel: false } as any;
     jobs.set(job.id, job);
     void (async () => {
-      for (const t of tasks) {
-        if (job.cancel) break;
+      await forEachGrouped(tasks, (t: any) => t.companyId, async (t: any) => {
+        if (job.cancel) return;
         try { await this.bulkOne(u, dto.action, dto.params ?? {}, t); job.ok++; }
         catch (e: any) { job.failedCount++; if (job.failed.length < 200) job.failed.push({ id: t.id, code: t.code, reason: e?.response?.message ?? e?.message ?? 'Lỗi' }); }
         job.processed++;
-      }
+      });
       job.status = job.cancel ? 'CANCELLED' : 'DONE'; job.finishedAt = Date.now();
       await this.audit.record(u, { action: `task.bulk_${dto.action}`, entityType: 'task', summary: `Thao tác hàng loạt chạy nền "${dto.action}": thành công ${job.ok}, lỗi ${job.failedCount}${job.cancel ? ' (đã dừng giữa chừng)' : ''}`, after: { params: dto.params, ok: job.ok, failed: job.failedCount, total: job.total } }).catch(() => undefined);
     })();

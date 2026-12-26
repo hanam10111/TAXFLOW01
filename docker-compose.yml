@@ -3,6 +3,8 @@
 #   docker compose run --rm bootstrap        # tạo tổ chức + tài khoản SUPER_ADMIN đầu tiên (không có dữ liệu mẫu)
 # Lưu trữ file: mặc định volume cục bộ; đặt STORAGE_DRIVER=s3 (+ S3_*) để dùng S3/MinIO (profile "minio").
 name: taxflow
+# Giới hạn nhật ký của từng dịch vụ (tối đa 3 tệp × 10 MB) để chạy lâu ngày không đầy ổ đĩa.
+x-logging: &logging { driver: json-file, options: { max-size: "10m", max-file: "3" } }
 x-api-env: &api-env
   NODE_ENV: production
   DATABASE_URL: postgresql://taxflow:${POSTGRES_PASSWORD:?đặt POSTGRES_PASSWORD}@postgres:5432/taxflow?schema=public
@@ -48,18 +50,22 @@ x-api-env: &api-env
   SLA_UPTIME_TARGET: ${SLA_UPTIME_TARGET:-}
   JOB_RUN_KEEP_DAYS: ${JOB_RUN_KEEP_DAYS:-30}
   SCAN_CONCURRENCY: ${SCAN_CONCURRENCY:-6}
+  BULK_CONCURRENCY: ${BULK_CONCURRENCY:-}        # số việc xử lý song song trong thao tác hàng loạt; để trống = tự chọn (tối đa 4)
+  SWAGGER: ${SWAGGER:-0}                          # 1 = mở tài liệu kỹ thuật API tại /api/docs (mặc định tắt)
   JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-900}
   REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:-14}
   METRICS_TOKEN: ${METRICS_TOKEN:-}                  # đặt ≥16 ký tự để bật GET /api/metrics (Prometheus); để trống = tắt
   ERROR_WEBHOOK_URL: ${ERROR_WEBHOOK_URL:-}          # tuỳ chọn: nhận cảnh báo lỗi 5xx (Slack/Discord/Teams webhook); để trống = không gửi gì ra ngoài
 services:
   postgres:
+    logging: *logging
     image: postgres:16-alpine
     restart: unless-stopped
     environment: { POSTGRES_USER: taxflow, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}", POSTGRES_DB: taxflow }
     volumes: [pgdata:/var/lib/postgresql/data]
     healthcheck: { test: ["CMD-SHELL", "pg_isready -U taxflow"], interval: 5s, timeout: 3s, retries: 20 }
   redis:
+    logging: *logging
     image: redis:7-alpine
     restart: unless-stopped
     command: ["redis-server", "--appendonly", "yes"]
@@ -72,6 +78,7 @@ services:
     depends_on: { postgres: { condition: service_healthy } }
     restart: "no"
   api:
+    logging: *logging
     build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     environment: { <<: *api-env, DISABLE_WORKERS: "1" }
@@ -79,12 +86,14 @@ services:
     ports: ["127.0.0.1:${API_PORT:-4000}:4000"]
     depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
   web:
+    logging: *logging
     build: { context: ., dockerfile: apps/web/Dockerfile, args: { API_URL: "${WEB_API_URL:-http://api:4000}", TAXAI_URL: "${WEB_TAXAI_URL:-http://taxai:5000}" } }
     restart: unless-stopped
     ports: ["${WEB_BIND:-0.0.0.0}:${WEB_PORT:-3000}:3000"]
     depends_on: [api, taxai]
   # Chỉ bật khi chạy trên máy chủ thật (COMPOSE_PROFILES=server trong .env): tự cấp HTTPS cho tên miền ${DOMAIN}.
   caddy:
+    logging: *logging
     image: caddy:2-alpine
     profiles: ["server"]
     restart: unless-stopped
@@ -94,6 +103,7 @@ services:
     depends_on: [web]
   # Chỉ bật khi dùng máy tính cá nhân làm máy chủ qua Cloudflare Tunnel (truy-cap-tu-xa-*): COMPOSE_PROFILES=tunnel + TUNNEL_TOKEN trong .env.
   cloudflared:
+    logging: *logging
     image: cloudflare/cloudflared:latest
     profiles: ["tunnel"]
     restart: unless-stopped
@@ -101,6 +111,7 @@ services:
     environment: { TUNNEL_TOKEN: "${TUNNEL_TOKEN:-}" }
     depends_on: [web]
   worker:
+    logging: *logging
     build: { context: ., dockerfile: apps/api/Dockerfile }
     restart: unless-stopped
     environment: { <<: *api-env, WORKER_ONLY: "1" }
@@ -108,6 +119,7 @@ services:
     depends_on: { migrate: { condition: service_completed_successfully }, redis: { condition: service_healthy } }
   # Dịch vụ "Công cụ": worker chạy tờ khai/hóa đơn/tỷ giá (đọc/ghi thư mục việc chung với api qua volume toolsdata, không mở cổng mạng).
   tools:
+    logging: *logging
     build: { context: ., dockerfile: apps/tools/Dockerfile }
     restart: unless-stopped
     cpus: "${TOOLS_CPUS:-2}"          # trần CPU của công cụ (OCR rất nặng): máy vẫn dùng bình thường khi đang xử lý. Máy mạnh/máy chủ riêng có thể tăng.
@@ -116,6 +128,7 @@ services:
     depends_on: [api]
   # TaxAI (tra cứu văn bản thuế): chỉ nhận người đã đăng nhập TaxFlow (cookie ký bằng JWT_SECRET), truy cập qua web tại /taxai.
   taxai:
+    logging: *logging
     build: { context: ., dockerfile: apps/tools/Dockerfile }
     restart: unless-stopped
     command: ["gunicorn", "-b", "0.0.0.0:5000", "--workers", "1", "--threads", "4", "--timeout", "120", "tools_service.taxai_host:application"]
@@ -154,6 +167,7 @@ services:
     depends_on: { migrate: { condition: service_completed_successfully } }
     restart: "no"
   minio:
+    logging: *logging
     image: minio/minio:latest
     profiles: ["minio"]
     command: server /data --console-address ":9001"

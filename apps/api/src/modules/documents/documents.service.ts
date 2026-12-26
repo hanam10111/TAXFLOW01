@@ -1,4 +1,5 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { forEachGrouped } from '../../common/concurrency';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
 import { createHash, randomUUID } from 'crypto';
@@ -223,7 +224,7 @@ export class DocumentsService {
   }
 
   // ───────────────────────── confirm / update / delete ─────────────────────────
-  async confirm(u: AuthUser, id: string, dto: ConfirmDto) {
+  async confirm(u: AuthUser, id: string, dto: ConfirmDto, quiet = false) {
     const doc = await this.access.requireDocument(u, id);
     if (doc.status === 'CONFIRMED') throw new ConflictException('Tài liệu đã được xác nhận.');
     const target = await this.access.requireCompany(u, dto.companyId);
@@ -238,7 +239,7 @@ export class DocumentsService {
     await this.prisma.document.update({ where: { id }, data: { status: 'CONFIRMED', companyId: dto.companyId, categoryId: dto.categoryId, periodId: periodId ?? null, taskId: dto.taskId ?? doc.taskId, classificationSource: 'USER', confidence: 1 } });
     await this.audit.record(u, { action: 'document.confirm', entityType: 'document', entityId: id, companyId: dto.companyId, summary: `Xác nhận phân loại tài liệu ${doc.name}`, before: { companyId: doc.companyId, categoryId: doc.categoryId, periodId: doc.periodId, confidence: doc.confidence }, after: dto });
     await this.afterConfirmed(u.orgId, id, dto.companyId, periodId ?? null, before);
-    return this.get(u, id);
+    return quiet ? undefined : this.get(u, id);
   }
   async reject(u: AuthUser, id: string) {
     const doc = await this.access.requireDocument(u, id);
@@ -249,7 +250,7 @@ export class DocumentsService {
     await this.audit.record(u, { action: 'document.reject', entityType: 'document', entityId: id, companyId: doc.companyId, summary: `Từ chối tài liệu ${doc.name}` });
     return { ok: true };
   }
-  async update(u: AuthUser, id: string, dto: UpdateDocDto) {
+  async update(u: AuthUser, id: string, dto: UpdateDocDto, quiet = false) {
     const doc = await this.access.requireDocument(u, id);
     if (doc.status !== 'CONFIRMED') throw new BadRequestException('Hãy xác nhận phân loại trước khi chỉnh sửa.');
     await this.assertMutable(u, doc, dto.periodId);
@@ -266,7 +267,7 @@ export class DocumentsService {
     if (dto.taskId) { const t = await this.access.requireTask(u, dto.taskId); if (t.companyId !== doc.companyId) throw new BadRequestException('Công việc không thuộc doanh nghiệp của tài liệu.'); data.taskId = dto.taskId; }
     await this.prisma.document.update({ where: { id }, data });
     await this.audit.record(u, { action: 'document.update', entityType: 'document', entityId: id, companyId: doc.companyId, summary: `Cập nhật tài liệu ${doc.name}`, before: { name: doc.name, categoryId: doc.categoryId, periodId: doc.periodId }, after: dto });
-    return this.get(u, id);
+    return quiet ? undefined : this.get(u, id);
   }
   async remove(u: AuthUser, id: string) {
     const doc = await this.access.requireDocument(u, id);
@@ -434,16 +435,18 @@ export class DocumentsService {
     const p = dto.params ?? {};
     if (dto.action === 'confirm' && (!p.companyId || !p.categoryId)) throw new BadRequestException('Xác nhận hàng loạt cần chọn doanh nghiệp và loại tài liệu.');
     if (dto.action === 'move' && !p.categoryId && !p.periodId && !p.taskId) throw new BadRequestException('Chọn loại tài liệu, kỳ hoặc công việc cần chuyển tới.');
-    const names = new Map((await this.prisma.document.findMany({ where: { organizationId: u.orgId, id: { in: ids } }, select: { id: true, name: true } })).map((d) => [d.id, d.name]));
-    const failed: { id: string; name: string; reason: string }[] = []; let ok = 0;
-    for (const id of ids) {
+    const names = new Map((await this.prisma.document.findMany({ where: { organizationId: u.orgId, id: { in: ids } }, select: { id: true, name: true, companyId: true } })).map((d) => [d.id, d]));
+    const errors: ({ id: string; name: string; reason: string } | undefined)[] = new Array(ids.length); let ok = 0;
+    // Xác nhận dồn về một doanh nghiệp đích nên chạy tuần tự; xóa/chuyển thì song song giữa các doanh nghiệp khác nhau.
+    await forEachGrouped(ids, (id) => (dto.action === 'confirm' ? p.companyId! : names.get(id)?.companyId ?? id), async (id, i) => {
       try {
         if (dto.action === 'delete') await this.remove(u, id);
-        else if (dto.action === 'confirm') await this.confirm(u, id, { companyId: p.companyId!, categoryId: p.categoryId!, periodId: p.periodId, taskId: p.taskId });
-        else await this.update(u, id, { categoryId: p.categoryId, periodId: p.periodId, taskId: p.taskId });
+        else if (dto.action === 'confirm') await this.confirm(u, id, { companyId: p.companyId!, categoryId: p.categoryId!, periodId: p.periodId, taskId: p.taskId }, true);
+        else await this.update(u, id, { categoryId: p.categoryId, periodId: p.periodId, taskId: p.taskId }, true);
         ok++;
-      } catch (e: any) { failed.push({ id, name: names.get(id) ?? id, reason: e?.response?.message ?? e?.message ?? 'Lỗi' }); }
-    }
+      } catch (e: any) { errors[i] = { id, name: names.get(id)?.name ?? id, reason: e?.response?.message ?? e?.message ?? 'Lỗi' }; }
+    });
+    const failed = errors.filter((e): e is NonNullable<typeof e> => !!e);
     await this.audit.record(u, { action: 'document.bulk', entityType: 'document', summary: `Hàng loạt ${dto.action} ${ids.length} tài liệu: ${ok} thành công, ${failed.length} lỗi`, after: { action: dto.action, params: p, total: ids.length, ok, failed: failed.length } });
     return { action: dto.action, matched: ids.length, ok, failedCount: failed.length, failed: failed.slice(0, 200) };
   }

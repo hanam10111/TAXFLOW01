@@ -31,10 +31,14 @@ async function bootstrap() {
   }
   const app = await NestFactory.create(AppModule, { bufferLogs: false });
   await configureApp(app);
-  const doc = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('TaxFlow API').setDescription('Hệ thống quản lý công việc Kế toán – Thuế đa doanh nghiệp').setVersion('1.0').addBearerAuth().build());
-  SwaggerModule.setup('api/docs', app, doc);
+  // Tài liệu kỹ thuật API liệt kê mọi đường dẫn nên mặc định tắt ở bản chạy thật (cả khi truy cập từ xa qua Cloudflare, không qua Caddy).
+  const docs = process.env.NODE_ENV !== 'production' || process.env.SWAGGER === '1';
+  if (docs) {
+    const doc = SwaggerModule.createDocument(app, new DocumentBuilder().setTitle('TaxFlow API').setDescription('Hệ thống quản lý công việc Kế toán – Thuế đa doanh nghiệp').setVersion('1.0').addBearerAuth().build());
+    SwaggerModule.setup('api/docs', app, doc);
+  }
   const port = Number(process.env.PORT ?? 4000);
   await app.listen(port, '0.0.0.0');
-  console.log(`TaxFlow API: http://localhost:${port}/api  ·  Swagger: /api/docs`);
+  console.log(`TaxFlow API: http://localhost:${port}/api${docs ? '  ·  Swagger: /api/docs' : ''}`);
 }
 if (require.main === module) bootstrap();
