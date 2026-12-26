@@ -16,7 +16,9 @@
 | Phân quyền theo tài khoản, cách ly tổ chức | **DONE** | `user-permissions`, `tenant-sweep` (5.644 lượt gọi chéo tổ chức), `security-v5` |
 | Hỗ trợ khách hàng (phiếu, kho hướng dẫn, nền tảng xem/trả lời) | **DONE** | Phase 7; quy trình vận hành ở mục 5 |
 | Dữ liệu: xuất/sao lưu của khách, sao lưu máy chủ, diễn tập khôi phục | **DONE** (mức script) | `backup.spec`, `kiem-tra-khoi-phuc-db.sh` chạy thật ĐẠT; chưa thử trên máy chủ thật |
-| Xóa vĩnh viễn toàn bộ dữ liệu một tổ chức theo yêu cầu | **NOT STARTED** | Chỉ có tạm ngừng + thùng rác từng mục. Xem rủi ro R8 |
+| Xóa vĩnh viễn toàn bộ dữ liệu một tổ chức theo yêu cầu | **DONE** | `/platform` → tổ chức → *Xóa vĩnh viễn* (phải tạm ngưng ≥7 ngày, gõ tên, nhập lại mật khẩu). Dữ liệu cá nhân trong TaxAI được worker xóa theo sau (cần dịch vụ `tools` đang chạy). Bản sao lưu máy chủ và TaxAI cũ còn chứa dữ liệu tới hết vòng lưu |
+| Giao diện web cho quản trị nền tảng | **DONE** | `https://tên-miền/platform`: tổng quan, sẵn sàng bán, tổ chức, hóa đơn, gói, phiếu hỗ trợ, tác vụ, nhật ký, 2FA |
+| Đồng ý lại điều khoản khi đổi phiên bản | **DONE** | Người quản lý gói thấy lời mời đồng ý (không chặn công việc); chỉ áp dụng tổ chức có thuê bao |
 | Tài liệu người dùng | **DONE** | `HUONG-DAN-SU-DUNG.md`, `HUONG-DAN-CONG-CU.md`, `HUONG-DAN-DAT-LEN-MAY-CHU.md` |
 | Quy trình sự cố | **DONE** (tài liệu) | `docs/07-INCIDENT-RESPONSE.md` – chưa từng diễn tập thật |
 | Kiểm tra sẵn sàng ra mắt tự động | **DONE** | `GET /api/platform-admin/launch-readiness` (OK/WARN/FAIL/MANUAL) + `scripts/kiem-tra-truoc-khi-chay.sh` |
@@ -35,10 +37,10 @@
 **B. Pháp lý** (không thay thế luật sư)
 1. Điền `LEGAL_COMPANY_NAME`, `LEGAL_ADDRESS`, `SUPPORT_EMAIL`, `SUPPORT_HOURS`, `SLA_UPTIME_TARGET` (**chỉ ghi con số bạn thật sự làm được**), `LEGAL_SUBPROCESSORS`, `LEGAL_RETENTION_DAYS` trong `.env`.
 2. Nhờ luật sư rà soát ba văn bản (xem `apps/api/src/modules/legal/legal.content.ts`) – các điểm cần hỏi: giới hạn trách nhiệm; điều khoản về kết quả AI/tính thuế; vai trò bên kiểm soát/bên xử lý theo Nghị định 13/2023/NĐ-CP; hồ sơ đánh giá tác động xử lý dữ liệu cá nhân; chuyển dữ liệu ra nước ngoài (nếu dùng AI/OCR/S3 ngoài VN); thời hạn lưu hóa đơn/chứng từ; hợp đồng mẫu với khách trả phí.
-3. Sau khi sửa, **đổi `LEGAL_VERSION`** (hằng số trong `legal.content.ts`, định dạng ngày) và đặt `LEGAL_REVIEWED=1`. Tổ chức đăng ký sau đó sẽ ghi nhận phiên bản mới; tổ chức cũ giữ phiên bản đã đồng ý. *(Chưa có luồng bắt khách cũ đồng ý lại – xem R9.)*
+3. Sau khi sửa, **đổi `LEGAL_VERSION`** (hằng số trong `legal.content.ts`, định dạng ngày) và đặt `LEGAL_REVIEWED=1`. Tổ chức đăng ký sau đó ghi nhận phiên bản mới; tổ chức cũ có thuê bao sẽ thấy lời mời đồng ý lại (người quản lý gói).
 
 **C. Thương mại**
-1. Đặt giá các gói (PUT `/api/platform-admin/plans/:key`), kiểm tra `trial` ngắn hạn.
+1. Đặt giá các gói (`/platform` → *Gói dịch vụ*), kiểm tra `trial` ngắn hạn.
 2. Khai báo `BILLING_BANK_NAME/ACCOUNT/HOLDER`.
 3. Thử trọn vòng **với một tổ chức thử và khoản tiền nhỏ**: đăng ký → yêu cầu gói → lập hóa đơn → chuyển khoản → ghi nhận → xác nhận email/thuê bao ACTIVE → để hết hạn → kiểm tra bị chặn thêm mới nhưng vẫn xuất được dữ liệu.
 4. Chuẩn bị quy trình xuất hóa đơn điện tử hợp lệ cho khách (ngoài hệ thống).
@@ -46,7 +48,7 @@
 **D. Trước khi mở cửa**
 1. Xóa/khóa mọi tài khoản demo (`@demo.local`, `@test.local`).
 2. Bật 2FA cho mọi quản trị nền tảng.
-3. `GET /api/platform-admin/launch-readiness` → `canLaunch: true`, và xử lý hết mục `MANUAL`.
+3. `/platform` → *Tổng quan* → *Sẵn sàng bán*: không còn mục "Chặn ra mắt", và người phụ trách xác nhận các mục còn lại.
 4. **Soft launch:** mời 3–5 văn phòng quen, theo dõi 2–4 tuần (mục 6) rồi mới mở tự đăng ký (`SELF_REGISTRATION=1`).
 
 ## 3. Quy trình thương mại thủ công (hiện tại)
@@ -62,7 +64,7 @@
 
 ## 4. Dữ liệu & quyền riêng tư – điều hệ thống làm và chưa làm
 - Làm: cách ly dữ liệu giữa tổ chức; mật khẩu băm Argon2; nhật ký append-only; quản trị nền tảng **không** đọc dữ liệu nghiệp vụ của tổ chức (chỉ gói/hóa đơn/số lượng/phiếu hỗ trợ khách gửi); khách tự xuất dữ liệu bất kỳ lúc nào, kể cả khi hết hạn.
-- Chưa làm: xóa vĩnh viễn một tổ chức; tự động hết hạn lưu giữ; bắt đồng ý lại khi điều khoản đổi; ghi nhận đồng ý cho tổ chức tạo bởi quản trị nền tảng (không qua tự đăng ký) – cần ký hợp đồng giấy/điện tử riêng.
+- Chưa làm: tự động hết hạn lưu giữ (xóa vĩnh viễn là thao tác tay ở `/platform`); đồng ý điều khoản không bắt buộc (không chặn). Nhật ký hoạt động của một tổ chức chỉ bị xóa khi xóa vĩnh viễn cả tổ chức đó; nhật ký quản trị nền tảng giữ lại việc xóa cùng danh sách hóa đơn.
 
 ## 5. Vận hành hỗ trợ
 1. **Tiếp nhận:** `GET /platform-admin/tickets` (lọc theo trạng thái/ưu tiên); phản hồi lần đầu theo mục tiêu trong *Cam kết dịch vụ*.
@@ -84,6 +86,7 @@
 | R5 | Không có Postgres RLS (cách ly dựa tầng ứng dụng) | TB | Test chéo tổ chức rộng; làm RLS ở bản sau |
 | R6 | Chưa pentest độc lập | TB | Thuê pentest trước khi bán số lượng lớn |
 | R7 | Sao lưu cùng máy chủ | **Cao nếu bỏ qua** | Chép ra ngoài; snapshot VPS |
-| R8 | Chưa có xóa vĩnh viễn tổ chức theo yêu cầu (Nghị định 13/2023 có quyền xóa dữ liệu) | TB–Cao | Làm thủ công có kiểm soát theo yêu cầu đầu tiên + luật sư; lên kế hoạch tính năng |
-| R9 | Điều khoản đổi không bắt khách cũ đồng ý lại | Thấp–TB | Thông báo email thủ công; tính năng ở bản sau |
+| R8 | Dữ liệu đã xóa vĩnh viễn vẫn còn trong bản sao lưu máy chủ cũ | Thấp–TB | Ghi rõ vòng lưu (mặc định 14 ngày) cho khách; không khôi phục bản sao lưu cũ mà không xóa lại tổ chức đã yêu cầu |
+| R9 | Lời mời đồng ý điều khoản mới không chặn sử dụng | Thấp | Theo dõi ở `/platform` (mỗi tổ chức ghi rõ phiên bản đã đồng ý); nhắc khách chưa đồng ý. Hỏi luật sư có cần chặn không |
+| R11 | Trang `/platform` mở ra Internet | TB | Bắt buộc 2FA (production đã ép), mật khẩu dài riêng; nếu được, giới hạn IP cho `/platform` và `/api/platform-admin` ở Caddy |
 | R10 | Một nhà vận hành, không có trực 24/7 | TB | Nói rõ giờ hỗ trợ trong SLA; uptime monitor + webhook |

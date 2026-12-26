@@ -11,6 +11,7 @@ import sys
 import time
 
 from . import paths
+from .platform_ops import purge_org
 
 log = logging.getLogger("tools.worker")
 CANCEL_GRACE = 60          # giây: sau khi có yêu cầu dừng mà tiến trình vẫn chạy thì buộc dừng
@@ -63,6 +64,7 @@ def main():
     recover()
     running = {}        # job_id -> (Popen, started)
     last_clean = 0.0
+    last_purge = 0.0
     log.info("Worker sẵn sàng (đồng thời tối đa %s, lưu kết quả %s ngày)", paths.CONCURRENCY, paths.RETENTION_DAYS)
     while True:
         now = time.time()
@@ -108,6 +110,9 @@ def main():
                 if claim(jd):
                     log.info("Chạy job %s", name)
                     running[name] = (subprocess.Popen([sys.executable, "-m", "tools_service.run_job", jd], cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), now)
+        if now - last_purge > 30:
+            last_purge = now
+            purge_org.process_requests(paths.DATA)
         if now - last_clean > 3600:
             last_clean = now
             cleanup()

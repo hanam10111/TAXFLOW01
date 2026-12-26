@@ -79,7 +79,9 @@ Xong, mở trình duyệt vào **`https://tên-miền-của-bạn`** và đăng 
 
 **Quản trị nền tảng (chủ sản phẩm, không phải kế toán của từng văn phòng):** tạo tài khoản đầu bằng
 `PLATFORM_ADMIN_EMAIL=... PLATFORM_ADMIN_PASSWORD=... docker compose --profile tools run --rm create-platform-admin`
-rồi dùng API `/api/platform-admin/*` (xem `docs/05-V5-IDENTITY.md`) để tạo/tạm ngưng/kích hoạt tổ chức. Tài khoản này **không đọc được dữ liệu nghiệp vụ** của các tổ chức. Chưa có giao diện web cho phần này. Ở môi trường production, quản trị nền tảng bắt buộc bật 2FA trước khi dùng các chức năng khác.
+rồi mở **`https://tên-miền-của-bạn/platform`** và đăng nhập (trang này không có đường dẫn từ màn hình thường). Ở đó bạn tạo/tạm ngưng tổ chức, lập hóa đơn và bấm **Đã nhận tiền**, sửa giá gói, trả lời phiếu hỗ trợ, xem mục **Sẵn sàng bán**. Tài khoản này **không đọc được dữ liệu nghiệp vụ** của các tổ chức. Ở môi trường thật bắt buộc bật xác thực 2 bước ngay lần đầu (tab *Bảo mật*). Mất điện thoại xác thực: chạy lại lệnh trên kèm `PLATFORM_ADMIN_RESET_2FA=1`.
+
+**Xóa vĩnh viễn một tổ chức** (khi khách yêu cầu): `/platform` → *Tổ chức* → *Quản lý* → tạm ngưng → chờ 7 ngày (đổi bằng `PURGE_MIN_SUSPENDED_DAYS`) → *Kiểm tra điều kiện xóa*. Không khôi phục được; bản sao lưu máy chủ cũ còn giữ dữ liệu cho tới hết vòng lưu.
 
 ---
 

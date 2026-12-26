@@ -24,3 +24,6 @@ html[data-density=compact] td, html[data-density=compact] th { padding-top: 0.25
   .overflow-x-auto { overflow: visible !important; }
   tr, .rounded-lg { break-inside: avoid; }
 }
+
+/* Thông báo nổi: màu chữ mặc định của thư viện (richColors) chưa đạt độ tương phản WCAG AA trên nền sáng. */
+[data-sonner-toaster][data-theme='light'][data-theme] { --success-text: hsl(140 100% 20%); --error-text: hsl(360 100% 38%); --warning-text: hsl(31 92% 30%); --info-text: hsl(210 92% 36%); }

@@ -40,6 +40,7 @@ x-api-env: &api-env
   LEGAL_COMPANY_NAME: ${LEGAL_COMPANY_NAME:-}
   LEGAL_ADDRESS: ${LEGAL_ADDRESS:-}
   LEGAL_RETENTION_DAYS: ${LEGAL_RETENTION_DAYS:-30}
+  PURGE_MIN_SUSPENDED_DAYS: ${PURGE_MIN_SUSPENDED_DAYS:-7}
   LEGAL_SUBPROCESSORS: ${LEGAL_SUBPROCESSORS:-}
   LEGAL_REVIEWED: ${LEGAL_REVIEWED:-0}
   SUPPORT_EMAIL: ${SUPPORT_EMAIL:-}
@@ -148,7 +149,7 @@ services:
   create-platform-admin:
     build: { context: ., dockerfile: apps/api/Dockerfile }
     profiles: ["tools"]
-    environment: { <<: *api-env, PLATFORM_ADMIN_EMAIL: "${PLATFORM_ADMIN_EMAIL:-}", PLATFORM_ADMIN_PASSWORD: "${PLATFORM_ADMIN_PASSWORD:-}", PLATFORM_ADMIN_NAME: "${PLATFORM_ADMIN_NAME:-Quản trị nền tảng}" }
+    environment: { <<: *api-env, PLATFORM_ADMIN_EMAIL: "${PLATFORM_ADMIN_EMAIL:-}", PLATFORM_ADMIN_PASSWORD: "${PLATFORM_ADMIN_PASSWORD:-}", PLATFORM_ADMIN_NAME: "${PLATFORM_ADMIN_NAME:-Quản trị nền tảng}", PLATFORM_ADMIN_RESET_2FA: "${PLATFORM_ADMIN_RESET_2FA:-}" }
     command: ["node", "dist/cli/create-platform-admin.js"]
     depends_on: { migrate: { condition: service_completed_successfully } }
     restart: "no"

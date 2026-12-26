@@ -13,6 +13,8 @@ class ChangeRequestDto {
   @IsOptional() @IsString() @MaxLength(1000) note?: string;
 }
 
+class AcceptTermsDto { @IsString() @MaxLength(32) version: string; }
+
 @ApiTags('billing') @ApiBearerAuth() @Controller('billing')
 export class BillingController {
   constructor(private svc: BillingService, private audit: AuditService, private support: SupportService) {}
@@ -38,6 +40,12 @@ export class BillingController {
     const s = await this.svc.cancelAtEnd(u.orgId, false);
     await this.audit.record(u, { action: 'billing.resume', entityType: 'subscription', entityId: s.id, summary: 'Hủy yêu cầu không gia hạn' });
     return { ok: true, cancelAtPeriodEnd: false };
+  }
+  /** Người có quyền quản lý gói đồng ý điều khoản thay mặt tổ chức (phiên bản mới, hoặc tổ chức được tạo hộ). */
+  @RequirePerms('billing:manage') @HttpCode(200) @Post('accept-terms') async acceptTerms(@CurrentUser() u: AuthUser, @Body() dto: AcceptTermsDto) {
+    const r = await this.svc.acceptTerms(u.orgId, dto.version);
+    await this.audit.record(u, { action: 'org.terms_accept', entityType: 'organization', entityId: u.orgId, summary: `Đồng ý điều khoản phiên bản ${dto.version}` });
+    return r;
   }
   /** Thanh toán trực tuyến: chưa kết nối cổng nào → trả lỗi rõ ràng, KHÔNG giả lập thanh toán. */
   @RequirePerms('billing:manage') @Post('checkout') checkout() {

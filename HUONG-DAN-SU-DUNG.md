@@ -51,7 +51,7 @@ Phạm vi dữ liệu có thể giới hạn theo **chi nhánh/phòng ban/team**
 
 ## 6. Dữ liệu của bạn
 - **Xuất dữ liệu:** *Sao lưu → Tạo bản sao lưu* rồi tải về; *Báo cáo* và danh sách đều xuất Excel/CSV. Nên tải bản sao lưu về máy định kỳ (hằng tuần).
-- **Chấm dứt dịch vụ:** dữ liệu được giữ một thời gian (ghi trong Điều khoản) để bạn xuất, sau đó xóa. Muốn xóa sớm hơn hoặc theo yêu cầu về dữ liệu cá nhân: gửi phiếu *Hỗ trợ* hoặc email liên hệ trong Chính sách bảo mật.
+- **Chấm dứt dịch vụ:** dữ liệu được giữ một thời gian (ghi trong Điều khoản) để bạn xuất, sau đó xóa. Muốn xóa sớm hơn hoặc theo yêu cầu về dữ liệu cá nhân (kể cả xóa vĩnh viễn toàn bộ dữ liệu của văn phòng): gửi phiếu *Hỗ trợ* hoặc email liên hệ trong Chính sách bảo mật.
 - Dữ liệu của mỗi văn phòng **tách biệt hoàn toàn** với văn phòng khác.
 
 ## 7. Cần giúp đỡ

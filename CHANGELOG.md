@@ -2,6 +2,18 @@
 
 > Các báo cáo từng đợt (`*-BAO-CAO-*.md`, `TAXFLOW-V5-PHASE-0-AUDIT.md`) đã được gỡ khỏi cây thư mục cho gọn; xem lại trong lịch sử git (commit `b6d14cd`). Báo cáo nêu ở các mục dưới đây nằm trong commit đó.
 
+## Nâng cấp sau V5 – Quản trị trên web, xóa tổ chức, đồng ý điều khoản
+
+**Mới (có test):**
+- **Trang quản trị nền tảng `/platform`** (trước đây chỉ có API): đăng nhập + xác thực 2 bước, tổng quan và *Sẵn sàng bán*, tổ chức (tạo, tạm ngưng, gán gói, lập hóa đơn, ghi nhận đã thu, hủy), gói dịch vụ, phiếu hỗ trợ, tác vụ tự động, nhật ký quản trị.
+- **Xóa vĩnh viễn tổ chức**: chỉ khi đã tạm ngưng ≥ `PURGE_MIN_SUSPENDED_DAYS` (7) ngày, không còn hóa đơn chờ, gõ đúng tên, ghi lý do, nhập lại mật khẩu (và mã 2 bước). Xóa trong một giao dịch, rồi xóa tệp; hóa đơn được chép vào nhật ký quản trị. Dữ liệu cá nhân trong TaxAI (hội thoại, tính thử, hồ sơ mẫu biểu, học tập) do worker của dịch vụ Công cụ xóa sau đó ít phút. Migration `20261228090000_v6_org_purge`: nhật ký vẫn chỉ-ghi-thêm, ngoại lệ duy nhất là việc xóa này.
+- **Đồng ý lại điều khoản**: tổ chức có thuê bao mà chưa đồng ý phiên bản hiện hành thấy lời mời (người quản lý gói). `LEGAL_VERSION` đổi thành `2026-12-26` vì chính sách bảo mật được sửa câu về nhật ký.
+- Lệnh tạo quản trị nhận `PLATFORM_ADMIN_RESET_2FA=1` (mất điện thoại xác thực).
+- Sửa độ tương phản chữ của thông báo nổi (trợ năng).
+- Kiểm thử: `platform-v6.spec.ts`, `apps/tools/tests/test_purge_org.py`, `apps/web/e2e/v6-platform.js`.
+
+**Lưu ý:** dữ liệu đã xóa vĩnh viễn còn trong bản sao lưu máy chủ cũ cho tới hết vòng lưu; chưa thử trên Docker/máy chủ thật.
+
 ## V5 – Phase 12 (Sẵn sàng bán thương mại)
 
 **Mới (DONE, có test):**

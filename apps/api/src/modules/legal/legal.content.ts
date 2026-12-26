@@ -3,7 +3,7 @@
  * ĐÂY LÀ BẢN NHÁP KỸ THUẬT, KHÔNG PHẢI TƯ VẤN PHÁP LÝ: đơn vị vận hành phải để luật sư rà soát/điều chỉnh
  * rồi đặt LEGAL_REVIEWED=1 trước khi bán. Chỗ trống {{...}} lấy từ biến môi trường LEGAL_* / SUPPORT_EMAIL.
  */
-export const LEGAL_VERSION = '2026-12-22';
+export const LEGAL_VERSION = '2026-12-26';
 export type LegalKey = 'terms' | 'privacy' | 'sla';
 export const LEGAL_KEYS: LegalKey[] = ['terms', 'privacy', 'sla'];
 
@@ -56,7 +56,7 @@ Cung cấp, bảo mật, hỗ trợ và lập hóa đơn dịch vụ; gửi thô
 Dữ liệu chỉ được chia sẻ khi cần để vận hành: nhà cung cấp máy chủ/lưu trữ, dịch vụ gửi email, và (chỉ khi Khách hàng bật) dịch vụ AI/OCR bên ngoài. Danh sách bên xử lý phụ hiện hành: {{BEN_XU_LY_PHU}}. Dữ liệu cũng có thể được cung cấp cho cơ quan nhà nước có thẩm quyền khi pháp luật yêu cầu.
 
 ## 5. Bảo mật
-Mật khẩu băm Argon2; kết nối mã hóa HTTPS; mỗi tổ chức được cách ly dữ liệu; phân quyền theo vai trò; nhật ký hoạt động không thể sửa/xóa; sao lưu định kỳ; khóa tài khoản khi đăng nhập sai nhiều lần; xác thực hai lớp tùy chọn. Không có hệ thống nào an toàn tuyệt đối; khi xảy ra sự cố ảnh hưởng dữ liệu, chúng tôi thông báo cho Khách hàng không chậm trễ theo quy trình ứng phó sự cố.
+Mật khẩu băm Argon2; kết nối mã hóa HTTPS; mỗi tổ chức được cách ly dữ liệu; phân quyền theo vai trò; nhật ký hoạt động không thể sửa/xóa trong thời gian sử dụng dịch vụ (chỉ bị xóa cùng toàn bộ dữ liệu khi tổ chức được xóa vĩnh viễn); sao lưu định kỳ; khóa tài khoản khi đăng nhập sai nhiều lần; xác thực hai lớp tùy chọn. Không có hệ thống nào an toàn tuyệt đối; khi xảy ra sự cố ảnh hưởng dữ liệu, chúng tôi thông báo cho Khách hàng không chậm trễ theo quy trình ứng phó sự cố.
 
 ## 6. Thời gian lưu và xóa
 Dữ liệu được lưu trong thời gian thuê bao. Sau khi chấm dứt, dữ liệu được giữ {{THOI_HAN_LUU}} ngày để Khách hàng xuất rồi xóa; bản sao lưu hết hạn luân phiên theo chu kỳ sao lưu. Hóa đơn và nhật ký phục vụ nghĩa vụ kế toán/pháp lý được lưu theo thời hạn luật định.

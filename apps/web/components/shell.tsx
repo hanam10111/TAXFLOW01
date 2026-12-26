@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <button onClick={() => setPalette(true)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-3 text-sm text-muted-foreground sm:max-w-sm"><Search className="h-4 w-4 shrink-0" /><span className="truncate">Tìm kiếm / lệnh nhanh…</span><kbd className="ml-auto hidden rounded border px-1.5 text-[10px] sm:block">Ctrl K</kbd></button>
         <div className="ml-auto flex items-center gap-1.5"><Switchers /><Notifications /><Button variant="ghost" size="icon" className="hidden sm:inline-flex" onClick={toggleDense} aria-pressed={dense} aria-label={dense ? 'Bảng: chuyển sang mật độ thoải mái' : 'Bảng: chuyển sang mật độ gọn'} title={dense ? 'Mật độ gọn (đang bật)' : 'Mật độ thoải mái (đang bật)'}><Rows3 className="h-4 w-4" /></Button><ThemeToggle /><UserMenu onLogout={logout} /></div>
       </header>
-      <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5"><SubscriptionBanner />{children}</main>
+      <main id="noi-dung" tabIndex={-1} className="min-w-0 flex-1 p-3 outline-none sm:p-5"><TermsBanner /><SubscriptionBanner />{children}</main>
     </div>
     {me && !me.mustChangePassword && me.mustSetup2fa && <Modal open onClose={() => {}} title="Bật xác thực 2 bước" dismissible={false}><TwoFactorCard forced /></Modal>}
     {me?.mustChangePassword && <Modal open onClose={() => {}} title="Đổi mật khẩu" dismissible={false}><ChangePasswordForm forced onDone={() => reload()} /></Modal>}
@@ -139,6 +139,19 @@ function Palette({ open, onClose, items }: { open: boolean; onClose: () => void;
 }
 const Item = ({ children, onSelect, v }: { children: React.ReactNode; onSelect: () => void; v: string }) => <Command.Item value={v} onSelect={onSelect} className="flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm aria-selected:bg-muted [&_small]:ml-auto [&_small]:truncate [&_small]:text-xs [&_small]:text-muted-foreground">{children}</Command.Item>;
 export { toast };
+
+/** Điều khoản có phiên bản mới (hoặc tổ chức được tạo hộ, chưa đồng ý): người quản lý gói được mời đọc và đồng ý. Không chặn công việc. */
+function TermsBanner() {
+  const { can } = useAuth(); const qc = useQueryClient(); const [checked, setChecked] = useState(false);
+  const q = useQuery({ queryKey: ['billing', 'status'], queryFn: () => api<any>('/billing/status'), staleTime: 300_000 });
+  const m = useMutation({ mutationFn: () => api('/billing/accept-terms', { body: { version: q.data.termsVersion } }), onSuccess: () => { toast.success('Đã ghi nhận đồng ý điều khoản.'); qc.invalidateQueries({ queryKey: ['billing', 'status'] }); }, onError: (e: any) => toast.error(e.message) });
+  if (!q.data?.termsRequired || !can('billing:manage')) return null;
+  const link = (href: string, text: string) => <Link href={href} target="_blank" className="font-medium underline">{text}</Link>;
+  return <div role="region" aria-label="Đồng ý điều khoản" className="mb-3 flex flex-wrap items-center gap-3 rounded-md border border-warn bg-card p-3 text-sm">
+    <label className="flex min-w-0 flex-1 items-start gap-2"><input type="checkbox" className="mt-1" checked={checked} onChange={(e) => setChecked(e.target.checked)} /><span>Thay mặt tổ chức, tôi đã đọc và đồng ý {link('/terms', 'Điều khoản sử dụng')}, {link('/privacy', 'Chính sách quyền riêng tư')} (bản {q.data.termsVersion}).</span></label>
+    <Button size="sm" disabled={!checked} loading={m.isPending} onClick={() => m.mutate()}>Đồng ý</Button>
+  </div>;
+}
 
 /** Nhắc dùng thử sắp hết / thuê bao hết hạn (chỉ hiện khi tổ chức dùng thuê bao). */
 function SubscriptionBanner() {

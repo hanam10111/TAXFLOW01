@@ -1,3 +1,4 @@
+import { LEGAL_VERSION } from '../modules/legal/legal.content';
 import { BadRequestException, ConflictException, HttpException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -87,7 +88,15 @@ export class BillingService {
   /** Dạng gọn cho mọi người dùng đã đăng nhập (hiện biểu ngữ nhắc dùng thử / hết hạn). */
   async status(orgId: string) {
     const { sub, eff } = await this.get(orgId);
-    return { managed: !!sub, state: eff.state, blocked: eff.blocked, daysLeft: eff.daysLeft, endsAt: eff.endsAt, planName: sub?.plan.name ?? null, planKey: sub?.planKey ?? null };
+    // Chỉ tổ chức dùng dịch vụ thuê bao mới cần chấp nhận điều khoản (bản cài tự quản thì không).
+    const org = sub ? await this.prisma.organization.findUnique({ where: { id: orgId }, select: { termsVersion: true } }) : null;
+    return { termsRequired: !!sub && org?.termsVersion !== LEGAL_VERSION, termsVersion: LEGAL_VERSION, managed: !!sub, state: eff.state, blocked: eff.blocked, daysLeft: eff.daysLeft, endsAt: eff.endsAt, planName: sub?.plan.name ?? null, planKey: sub?.planKey ?? null };
+  }
+
+  async acceptTerms(orgId: string, version: string) {
+    if (version !== LEGAL_VERSION) throw new BadRequestException('Điều khoản đã có phiên bản khác. Hãy tải lại trang và đọc bản mới.');
+    await this.prisma.organization.update({ where: { id: orgId }, data: { termsVersion: version, termsAcceptedAt: new Date() } });
+    return { ok: true, version };
   }
 
   async usage(orgId: string, now = new Date()) {

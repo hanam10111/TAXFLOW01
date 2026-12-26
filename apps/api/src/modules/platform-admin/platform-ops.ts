@@ -69,7 +69,7 @@ class PlatformOpsService {
     await this.prisma.platformAuditLog.create({ data: { adminId: a.id, adminEmail: a.email, action, targetType: target.type, targetId: target.id, summary, meta: meta as any, ip } });
   }
   async subscription(orgId: string) {
-    const o = await this.prisma.organization.findFirst({ where: { id: orgId, deletedAt: null }, select: { id: true, name: true } });
+    const o = await this.prisma.organization.findFirst({ where: { id: orgId, deletedAt: null }, select: { id: true, name: true, status: true, suspendedAt: true, suspendedReason: true, createdAt: true, termsVersion: true, termsAcceptedAt: true } });
     if (!o) throw new NotFoundException('Không tìm thấy tổ chức.');
     const [ov, invoices] = await Promise.all([this.billing.overview(orgId), this.billing.invoices(orgId)]);
     return { organization: o, ...ov, invoices };

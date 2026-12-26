@@ -172,7 +172,7 @@ export class PlatformAdminController {
   @UseGuards(PlatformGuard) @HttpCode(200) @Post('auth/logout-all') logoutAll(@Req() req: Request) { return this.svc.logoutAll(adminOf(req), req.ip); }
   @UseGuards(PlatformGuard) @HttpCode(200) @Post('auth/2fa/setup') setup2fa(@Req() req: Request) { return this.svc.twoFactorSetup(adminOf(req)); }
   @UseGuards(PlatformGuard) @Throttle({ default: { limit: 10, ttl: 60_000 } }) @HttpCode(200) @Post('auth/2fa/enable') enable2fa(@Req() req: Request, @Body() dto: CodeDto) { return this.svc.twoFactorEnable(adminOf(req), dto.code, req.ip); }
-  @UseGuards(PlatformGuard) @Get('me') me(@Req() req: Request) { return adminOf(req); }
+  @UseGuards(PlatformGuard) @Get('me') me(@Req() req: Request) { return { ...adminOf(req), twoFactorRequired: process.env.NODE_ENV === 'production' }; }
   @UseGuards(PlatformGuard) @Get('organizations') orgs(@Query() q: OrgQuery) { return this.svc.listOrgs(q); }
   @UseGuards(PlatformGuard) @Throttle({ default: { limit: 20, ttl: 60_000 } }) @Post('organizations') create(@Req() req: Request, @Body() dto: CreateOrgDto) { return this.svc.createOrg(adminOf(req), dto, req.ip); }
   @UseGuards(PlatformGuard) @HttpCode(200) @Post('organizations/:id/suspend') suspend(@Req() req: Request, @Param('id', ParseUUIDPipe) id: string, @Body() dto: SuspendDto) { return this.svc.suspend(adminOf(req), id, dto.reason, req.ip); }
